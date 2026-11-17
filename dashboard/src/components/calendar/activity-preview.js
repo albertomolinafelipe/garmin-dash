@@ -1,0 +1,48 @@
+import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
+import { lazy, Suspense, useMemo } from "react";
+import { categoryColor, categoryIcon, categoryOf } from "@/lib/activity-types";
+import { fmtDistance, fmtDuration } from "@/lib/format";
+import { num, useActivity, useActivitySamples } from "@/lib/queries";
+import { buildSamplePoints } from "@/lib/samples";
+import { eventInfo } from "./model";
+// Leaflet drags in its own CSS bundle, so keep it out of the main chunk: the
+// preview is the only calendar surface that needs a map.
+const RoutePreviewMap = lazy(() => import("./route-preview-map").then((m) => ({ default: m.RoutePreviewMap })));
+// Recharts is large and the calendar itself never charts anything, so keep the
+// profile out of the calendar chunk too.
+const ElevationSparkline = lazy(() => import("./elevation-sparkline").then((m) => ({
+    default: m.ElevationSparkline,
+})));
+const PREVIEW_HEIGHT = "h-40";
+const PROFILE_HEIGHT = "h-16";
+function Stat({ label, value }) {
+    return (_jsxs("div", { className: "flex flex-col", children: [_jsx("span", { className: "text-muted-foreground text-[10px] tracking-wide uppercase", children: label }), _jsx("span", { className: "text-sm font-semibold tabular-nums", children: value })] }));
+}
+// Hover body for a calendar activity: its route when the activity has GPS,
+// plus the headline numbers. Mounted only while the card is open, so the detail
+// query and the map bundle are both deferred until hover. `showProfile` trims it
+// to the route and the numbers, for surfaces that only want the card itself.
+export function ActivityPreview({ id, showProfile = true, }) {
+    const { data: activity, isPending } = useActivity(id);
+    const { data: samplesData } = useActivitySamples(id);
+    const sample = useMemo(() => buildSamplePoints(samplesData?.activity_samples ?? []), [samplesData]);
+    if (isPending) {
+        return (_jsx("div", { className: `text-muted-foreground flex ${PREVIEW_HEIGHT} items-center justify-center text-sm`, children: "Loading\u2026" }));
+    }
+    if (!activity)
+        return null;
+    const category = categoryOf(activity.activity_type, activity.subtype);
+    const Icon = categoryIcon[category];
+    // Prefer full-resolution samples (distance-scaled profile, full-detail track);
+    // fall back to the legacy stream payload for activities predating them.
+    const useSamples = sample.points.length > 0;
+    const streamPayload = activity.activity_streams[0]?.payload;
+    const track = useSamples ? sample.track : (streamPayload?.track ?? []);
+    const profile = useSamples
+        ? sample.points.flatMap((p) => p.elevation == null ? [] : [{ x: p.d, v: p.elevation }])
+        : (streamPayload?.elevation ?? []).map((s) => ({ x: s.t, v: s.v }));
+    const distance = num(activity.distance_m);
+    const duration = num(activity.duration_s);
+    const elevation = num(activity.elevation_gain_m);
+    return (_jsxs("div", { className: "flex flex-col", children: [track.length > 1 ? (_jsx(Suspense, { fallback: _jsx("div", { className: `text-muted-foreground flex ${PREVIEW_HEIGHT} items-center justify-center text-sm`, children: "Loading map\u2026" }), children: _jsx(RoutePreviewMap, { track: track, className: PREVIEW_HEIGHT }) })) : null, _jsxs("div", { className: "flex flex-col gap-2 p-3", children: [_jsxs("div", { className: "flex items-center gap-2", children: [_jsx(Icon, { size: 16, className: "shrink-0", style: { color: categoryColor[category] } }), _jsx("span", { className: "truncate text-sm font-medium", children: activity.name ?? activity.activity_type ?? "Activity" })] }), distance || duration || elevation ? (_jsxs("div", { className: "flex gap-4", children: [distance ? (_jsx(Stat, { label: "Distance", value: fmtDistance(distance) })) : null, duration ? (_jsx(Stat, { label: "Time", value: fmtDuration(duration) })) : null, elevation ? (_jsx(Stat, { label: "Vert", value: `${Math.round(elevation)} m` })) : null] })) : (_jsx("span", { className: "text-muted-foreground text-xs", children: eventInfo(activity) }))] }), showProfile && profile.length > 1 ? (_jsx(Suspense, { fallback: _jsx("div", { className: PROFILE_HEIGHT }), children: _jsx(ElevationSparkline, { points: profile, className: `${PROFILE_HEIGHT} w-full` }) })) : null] }));
+}

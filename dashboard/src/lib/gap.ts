@@ -75,3 +75,12 @@ export function stravaFactor(gradePct: number): number {
 	}
 	return STRAVA_FACTORS[STRAVA_FACTORS.length - 1][1];
 }
+
+// Grade adjusted distance over distance for a run, or null where it has no
+// samples (or isn't a run) and so no GAP.
+export function gapRatio(activity: {
+	gap?: { gap_ratio: number | string | null } | null;
+}): number | null {
+	const ratio = activity.gap?.gap_ratio;
+	return ratio == null ? null : Number(ratio);
+}

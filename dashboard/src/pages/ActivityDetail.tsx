@@ -1,6 +1,5 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import {
-	Bolt,
 	Check,
 	Clock3,
 	Flame,
@@ -25,6 +24,7 @@ import {
 } from "recharts";
 
 import { DaySleepPanel } from "@/components/day-sleep-panel";
+import { ActivitySummary } from "@/components/activity-summary";
 import { GradeLegend } from "@/components/grade-legend";
 import { ClimbingAnnotation } from "@/components/annotations/ClimbingAnnotation";
 import { RunningAnnotation } from "@/components/annotations/RunningAnnotation";
@@ -88,6 +88,7 @@ import {
 	profileStops,
 	routeSegments,
 } from "@/lib/grade";
+import { gapRatio } from "@/lib/gap";
 import { type SamplePoint, buildSamplePoints } from "@/lib/samples";
 import { raceIcon as RaceIcon } from "@/lib/plans";
 
@@ -96,94 +97,10 @@ const ExpandIcon = iconifyIcon("mdi:arrow-expand");
 const CollapseIcon = iconifyIcon("mdi:arrow-collapse");
 const ELEVATION = "#7AA89F";
 
-function formatPace(speed: number): string {
-	if (!speed) return "—";
-	const seconds = 1000 / speed;
-	const minutes = Math.floor(seconds / 60);
-	return `${minutes}:${String(Math.round(seconds % 60)).padStart(2, "0")} /km`;
-}
-
 function elapsed(seconds: number): string {
 	const hours = Math.floor(seconds / 3600);
 	const minutes = Math.floor((seconds % 3600) / 60);
 	return hours ? `${hours}:${String(minutes).padStart(2, "0")}` : `${minutes}m`;
-}
-
-interface Metric {
-	label: string;
-	value: string;
-	icon: typeof Route;
-}
-
-function Metrics({ activity }: { activity: Activity }) {
-	const metrics = (
-		[
-			num(activity.distance_m)
-				? {
-						label: "Distance",
-						value: fmtDistance(num(activity.distance_m)),
-						icon: Route,
-					}
-				: null,
-			num(activity.duration_s)
-				? {
-						label: "Duration",
-						value: fmtDuration(num(activity.duration_s)),
-						icon: Clock3,
-					}
-				: null,
-			num(activity.avg_speed_mps)
-				? {
-						label: "Average pace",
-						value: formatPace(num(activity.avg_speed_mps)),
-						icon: Gauge,
-					}
-				: null,
-			activity.avg_hr
-				? { label: "Average HR", value: `${activity.avg_hr} bpm`, icon: Heart }
-				: null,
-			activity.max_hr
-				? { label: "Maximum HR", value: `${activity.max_hr} bpm`, icon: Heart }
-				: null,
-			num(activity.elevation_gain_m)
-				? {
-						label: "Elevation gain",
-						value: `${Math.round(num(activity.elevation_gain_m))} m`,
-						icon: Mountain,
-					}
-				: null,
-			activity.calories
-				? { label: "Calories", value: `${activity.calories} kcal`, icon: Flame }
-				: null,
-			num(activity.avg_power_w)
-				? {
-						label: "Average power",
-						value: `${Math.round(num(activity.avg_power_w))} W`,
-						icon: Bolt,
-					}
-				: null,
-		] satisfies (Metric | null)[]
-	).filter((metric): metric is Metric => metric !== null);
-
-	const color =
-		categoryColor[categoryOf(activity.activity_type, activity.subtype)];
-	return (
-		<div className="grid w-full grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-4">
-			{metrics.map((metric) => (
-				<div key={metric.label} className="flex min-w-0 items-center gap-3">
-					<div className="bg-muted flex size-10 shrink-0 items-center justify-center rounded-lg">
-						<metric.icon className="size-5" style={{ color }} />
-					</div>
-					<div className="min-w-0">
-						<div className="truncate font-semibold tabular-nums">{metric.value}</div>
-						<div className="text-muted-foreground truncate text-xs">
-							{metric.label}
-						</div>
-					</div>
-				</div>
-			))}
-		</div>
-	);
 }
 
 type MapMode = "2d" | "3d";
@@ -687,11 +604,8 @@ function ActivityShell() {
 	return (
 		<div className="space-y-4 p-4" aria-busy="true" aria-label="Loading activity">
 			<div className="flex flex-col gap-4 lg:flex-row lg:items-stretch">
-				<div className="grid flex-1 gap-4 sm:grid-cols-3 lg:min-h-[13rem]">
-					<Card className="sm:col-span-1" />
-					<Card className="sm:col-span-2" />
-				</div>
-				<Card className="aspect-square w-full max-w-[14rem] lg:size-52 lg:max-w-none" />
+				<Card className="flex-1 lg:min-h-[10rem]" />
+				<Card className="aspect-square w-full max-w-[14rem] lg:size-40 lg:max-w-none" />
 			</div>
 			<div className="grid items-stretch gap-4 lg:grid-cols-2">
 				<Card className="min-h-[392px]" />
@@ -729,7 +643,7 @@ function EditableName({
 		<div className="flex min-w-0 items-center gap-2">
 			<Input
 				aria-label="Activity name"
-				className="border-muted-foreground/40 hover:border-muted-foreground/70 focus-visible:border-primary h-auto rounded-none border-0 border-b border-dashed px-0 text-xl font-semibold shadow-none focus-visible:ring-0 md:text-xl"
+				className="border-muted-foreground/40 hover:border-muted-foreground/70 focus-visible:border-primary field-sizing-content h-auto w-auto max-w-full min-w-[10ch] rounded-none border-0 border-b border-dashed px-0 text-xl font-semibold shadow-none focus-visible:ring-0 md:text-xl"
 				value={name}
 				placeholder="Activity name"
 				title="Click to edit name"
@@ -887,62 +801,23 @@ export function ActivityDetail() {
 				</Dialog>
 			)}
 			<div className="flex flex-col gap-4 lg:flex-row lg:items-stretch">
-				<div className="grid flex-1 gap-4 sm:grid-cols-3 lg:min-h-[13rem]">
-					<Card
-						className="justify-center gap-3 border-l-4 py-4 sm:col-span-1"
-						style={{ borderLeftColor: categoryColor[category] }}
-					>
-						<CardHeader className="px-4">
-							<CardTitle>
-								<EditableName
-									key={String(activity.id)}
-									activity={activity}
-									onSave={save}
-								/>
-							</CardTitle>
-						</CardHeader>
-						<CardContent className="flex flex-wrap items-center gap-2 px-4">
-							<span className="text-foreground text-base font-medium">
-								{fmtDate(activity.start_time)}
-							</span>
-							{(() => {
-								const Icon = categoryIcon[category];
-								const sub = effectiveSubtype(activity.activity_type, activity.subtype);
-								return (
-									<span className="flex items-center gap-1.5">
-										<Icon size={30} style={{ color: categoryColor[category] }} />
-										{sub && (
-											<span className="text-muted-foreground text-xs tracking-wide uppercase">
-												{sub}
-											</span>
-										)}
-									</span>
-								);
-							})()}
-							{(() => {
-								const race = raceForStartTime(racesByDay, activity.start_time);
-								return race ? (
-									<Badge variant="outline" className="text-race border-race gap-1">
-										<RaceIcon className="size-3.5" />
-										{race.name}
-									</Badge>
-								) : null;
-							})()}
-							{needsAnnotation(activity) && (
-								<Badge variant="secondary">needs annotation</Badge>
-							)}
-						</CardContent>
-					</Card>
-					<Card className="justify-center py-4 sm:col-span-2">
-						<CardContent className="flex items-center px-4">
-							<Metrics activity={activity} />
-						</CardContent>
-					</Card>
+				<div className="flex-1 lg:min-h-[10rem]">
+					<ActivitySummary
+						activity={activity}
+						racesByDay={racesByDay}
+						name={
+							<EditableName
+								key={String(activity.id)}
+								activity={activity}
+								onSave={save}
+							/>
+						}
+					/>
 				</div>
 				{activity.start_time && (
 					<DaySleepPanel
 						date={dayKey(new Date(activity.start_time))}
-						className="w-full max-w-[14rem] lg:size-52 lg:max-w-none"
+						className="w-full max-w-[14rem] lg:size-40 lg:max-w-none"
 					/>
 				)}
 			</div>

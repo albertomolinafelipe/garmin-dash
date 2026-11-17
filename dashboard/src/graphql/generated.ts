@@ -136,6 +136,8 @@ export type Activities = {
   focus?: Maybe<Scalars['String']['output']>;
   food_after?: Maybe<Array<Scalars['String']['output']>>;
   food_during?: Maybe<Array<Scalars['String']['output']>>;
+  /** An object relationship */
+  gap?: Maybe<Activity_Gap>;
   garmin_activity_id: Scalars['bigint']['output'];
   hard_tries?: Maybe<Scalars['Int']['output']>;
   id: Scalars['bigint']['output'];
@@ -385,6 +387,7 @@ export type Activities_Bool_Exp = {
   focus?: InputMaybe<String_Comparison_Exp>;
   food_after?: InputMaybe<String_Array_Comparison_Exp>;
   food_during?: InputMaybe<String_Array_Comparison_Exp>;
+  gap?: InputMaybe<Activity_Gap_Bool_Exp>;
   garmin_activity_id?: InputMaybe<Bigint_Comparison_Exp>;
   hard_tries?: InputMaybe<Int_Comparison_Exp>;
   id?: InputMaybe<Bigint_Comparison_Exp>;
@@ -462,6 +465,7 @@ export type Activities_Insert_Input = {
   focus?: InputMaybe<Scalars['String']['input']>;
   food_after?: InputMaybe<Array<Scalars['String']['input']>>;
   food_during?: InputMaybe<Array<Scalars['String']['input']>>;
+  gap?: InputMaybe<Activity_Gap_Obj_Rel_Insert_Input>;
   garmin_activity_id?: InputMaybe<Scalars['bigint']['input']>;
   hard_tries?: InputMaybe<Scalars['Int']['input']>;
   max_hr?: InputMaybe<Scalars['Int']['input']>;
@@ -649,6 +653,7 @@ export type Activities_Order_By = {
   focus?: InputMaybe<Order_By>;
   food_after?: InputMaybe<Order_By>;
   food_during?: InputMaybe<Order_By>;
+  gap?: InputMaybe<Activity_Gap_Order_By>;
   garmin_activity_id?: InputMaybe<Order_By>;
   hard_tries?: InputMaybe<Order_By>;
   id?: InputMaybe<Order_By>;
@@ -1320,6 +1325,184 @@ export type Activities_Variance_Order_By = {
   shoe_id?: InputMaybe<Order_By>;
   start_lat?: InputMaybe<Order_By>;
   start_lng?: InputMaybe<Order_By>;
+};
+
+/** columns and relationships of "activity_gap" */
+export type Activity_Gap = {
+  __typename?: 'activity_gap';
+  activity_id?: Maybe<Scalars['bigint']['output']>;
+  gap_ratio?: Maybe<Scalars['Float']['output']>;
+};
+
+/** aggregated selection of "activity_gap" */
+export type Activity_Gap_Aggregate = {
+  __typename?: 'activity_gap_aggregate';
+  aggregate?: Maybe<Activity_Gap_Aggregate_Fields>;
+  nodes: Array<Activity_Gap>;
+};
+
+/** aggregate fields of "activity_gap" */
+export type Activity_Gap_Aggregate_Fields = {
+  __typename?: 'activity_gap_aggregate_fields';
+  avg?: Maybe<Activity_Gap_Avg_Fields>;
+  count: Scalars['Int']['output'];
+  max?: Maybe<Activity_Gap_Max_Fields>;
+  min?: Maybe<Activity_Gap_Min_Fields>;
+  stddev?: Maybe<Activity_Gap_Stddev_Fields>;
+  stddev_pop?: Maybe<Activity_Gap_Stddev_Pop_Fields>;
+  stddev_samp?: Maybe<Activity_Gap_Stddev_Samp_Fields>;
+  sum?: Maybe<Activity_Gap_Sum_Fields>;
+  var_pop?: Maybe<Activity_Gap_Var_Pop_Fields>;
+  var_samp?: Maybe<Activity_Gap_Var_Samp_Fields>;
+  variance?: Maybe<Activity_Gap_Variance_Fields>;
+};
+
+
+/** aggregate fields of "activity_gap" */
+export type Activity_Gap_Aggregate_FieldsCountArgs = {
+  columns?: InputMaybe<Array<Activity_Gap_Select_Column>>;
+  distinct?: InputMaybe<Scalars['Boolean']['input']>;
+};
+
+/** aggregate avg on columns */
+export type Activity_Gap_Avg_Fields = {
+  __typename?: 'activity_gap_avg_fields';
+  activity_id?: Maybe<Scalars['Float']['output']>;
+  gap_ratio?: Maybe<Scalars['Float']['output']>;
+};
+
+/** Boolean expression to filter rows from the table "activity_gap". All fields are combined with a logical 'AND'. */
+export type Activity_Gap_Bool_Exp = {
+  _and?: InputMaybe<Array<Activity_Gap_Bool_Exp>>;
+  _not?: InputMaybe<Activity_Gap_Bool_Exp>;
+  _or?: InputMaybe<Array<Activity_Gap_Bool_Exp>>;
+  activity_id?: InputMaybe<Bigint_Comparison_Exp>;
+  gap_ratio?: InputMaybe<Float_Comparison_Exp>;
+};
+
+/** unique or primary key constraints on table "activity_gap" */
+export enum Activity_Gap_Constraint {
+  /** unique or primary key constraint on columns "activity_id" */
+  ActivityGapActivityIdIdx = 'activity_gap_activity_id_idx'
+}
+
+/** input type for inserting data into table "activity_gap" */
+export type Activity_Gap_Insert_Input = {
+  activity_id?: InputMaybe<Scalars['bigint']['input']>;
+  gap_ratio?: InputMaybe<Scalars['Float']['input']>;
+};
+
+/** aggregate max on columns */
+export type Activity_Gap_Max_Fields = {
+  __typename?: 'activity_gap_max_fields';
+  activity_id?: Maybe<Scalars['bigint']['output']>;
+  gap_ratio?: Maybe<Scalars['Float']['output']>;
+};
+
+/** aggregate min on columns */
+export type Activity_Gap_Min_Fields = {
+  __typename?: 'activity_gap_min_fields';
+  activity_id?: Maybe<Scalars['bigint']['output']>;
+  gap_ratio?: Maybe<Scalars['Float']['output']>;
+};
+
+/** input type for inserting object relation for remote table "activity_gap" */
+export type Activity_Gap_Obj_Rel_Insert_Input = {
+  data: Activity_Gap_Insert_Input;
+  /** upsert condition */
+  on_conflict?: InputMaybe<Activity_Gap_On_Conflict>;
+};
+
+/** on_conflict condition type for table "activity_gap" */
+export type Activity_Gap_On_Conflict = {
+  constraint: Activity_Gap_Constraint;
+  update_columns?: Array<Activity_Gap_Update_Column>;
+  where?: InputMaybe<Activity_Gap_Bool_Exp>;
+};
+
+/** Ordering options when selecting data from "activity_gap". */
+export type Activity_Gap_Order_By = {
+  activity_id?: InputMaybe<Order_By>;
+  gap_ratio?: InputMaybe<Order_By>;
+};
+
+/** select columns of table "activity_gap" */
+export enum Activity_Gap_Select_Column {
+  /** column name */
+  ActivityId = 'activity_id',
+  /** column name */
+  GapRatio = 'gap_ratio'
+}
+
+/** aggregate stddev on columns */
+export type Activity_Gap_Stddev_Fields = {
+  __typename?: 'activity_gap_stddev_fields';
+  activity_id?: Maybe<Scalars['Float']['output']>;
+  gap_ratio?: Maybe<Scalars['Float']['output']>;
+};
+
+/** aggregate stddev_pop on columns */
+export type Activity_Gap_Stddev_Pop_Fields = {
+  __typename?: 'activity_gap_stddev_pop_fields';
+  activity_id?: Maybe<Scalars['Float']['output']>;
+  gap_ratio?: Maybe<Scalars['Float']['output']>;
+};
+
+/** aggregate stddev_samp on columns */
+export type Activity_Gap_Stddev_Samp_Fields = {
+  __typename?: 'activity_gap_stddev_samp_fields';
+  activity_id?: Maybe<Scalars['Float']['output']>;
+  gap_ratio?: Maybe<Scalars['Float']['output']>;
+};
+
+/** Streaming cursor of the table "activity_gap" */
+export type Activity_Gap_Stream_Cursor_Input = {
+  /** Stream column input with initial value */
+  initial_value: Activity_Gap_Stream_Cursor_Value_Input;
+  /** cursor ordering */
+  ordering?: InputMaybe<Cursor_Ordering>;
+};
+
+/** Initial value of the column from where the streaming should start */
+export type Activity_Gap_Stream_Cursor_Value_Input = {
+  activity_id?: InputMaybe<Scalars['bigint']['input']>;
+  gap_ratio?: InputMaybe<Scalars['Float']['input']>;
+};
+
+/** aggregate sum on columns */
+export type Activity_Gap_Sum_Fields = {
+  __typename?: 'activity_gap_sum_fields';
+  activity_id?: Maybe<Scalars['bigint']['output']>;
+  gap_ratio?: Maybe<Scalars['Float']['output']>;
+};
+
+/** update columns of table "activity_gap" */
+export enum Activity_Gap_Update_Column {
+  /** column name */
+  ActivityId = 'activity_id',
+  /** column name */
+  GapRatio = 'gap_ratio'
+}
+
+/** aggregate var_pop on columns */
+export type Activity_Gap_Var_Pop_Fields = {
+  __typename?: 'activity_gap_var_pop_fields';
+  activity_id?: Maybe<Scalars['Float']['output']>;
+  gap_ratio?: Maybe<Scalars['Float']['output']>;
+};
+
+/** aggregate var_samp on columns */
+export type Activity_Gap_Var_Samp_Fields = {
+  __typename?: 'activity_gap_var_samp_fields';
+  activity_id?: Maybe<Scalars['Float']['output']>;
+  gap_ratio?: Maybe<Scalars['Float']['output']>;
+};
+
+/** aggregate variance on columns */
+export type Activity_Gap_Variance_Fields = {
+  __typename?: 'activity_gap_variance_fields';
+  activity_id?: Maybe<Scalars['Float']['output']>;
+  gap_ratio?: Maybe<Scalars['Float']['output']>;
 };
 
 /** columns and relationships of "activity_samples" */
@@ -7156,6 +7339,366 @@ export type Food_Options_Stream_Cursor_Value_Input = {
   value?: InputMaybe<Scalars['String']['input']>;
 };
 
+/** columns and relationships of "gap_curve" */
+export type Gap_Curve = {
+  __typename?: 'gap_curve';
+  activities?: Maybe<Scalars['Int']['output']>;
+  factor?: Maybe<Scalars['Float']['output']>;
+  grade_pct?: Maybe<Scalars['smallint']['output']>;
+  windows?: Maybe<Scalars['Int']['output']>;
+};
+
+/** aggregated selection of "gap_curve" */
+export type Gap_Curve_Aggregate = {
+  __typename?: 'gap_curve_aggregate';
+  aggregate?: Maybe<Gap_Curve_Aggregate_Fields>;
+  nodes: Array<Gap_Curve>;
+};
+
+/** aggregate fields of "gap_curve" */
+export type Gap_Curve_Aggregate_Fields = {
+  __typename?: 'gap_curve_aggregate_fields';
+  avg?: Maybe<Gap_Curve_Avg_Fields>;
+  count: Scalars['Int']['output'];
+  max?: Maybe<Gap_Curve_Max_Fields>;
+  min?: Maybe<Gap_Curve_Min_Fields>;
+  stddev?: Maybe<Gap_Curve_Stddev_Fields>;
+  stddev_pop?: Maybe<Gap_Curve_Stddev_Pop_Fields>;
+  stddev_samp?: Maybe<Gap_Curve_Stddev_Samp_Fields>;
+  sum?: Maybe<Gap_Curve_Sum_Fields>;
+  var_pop?: Maybe<Gap_Curve_Var_Pop_Fields>;
+  var_samp?: Maybe<Gap_Curve_Var_Samp_Fields>;
+  variance?: Maybe<Gap_Curve_Variance_Fields>;
+};
+
+
+/** aggregate fields of "gap_curve" */
+export type Gap_Curve_Aggregate_FieldsCountArgs = {
+  columns?: InputMaybe<Array<Gap_Curve_Select_Column>>;
+  distinct?: InputMaybe<Scalars['Boolean']['input']>;
+};
+
+/** aggregate avg on columns */
+export type Gap_Curve_Avg_Fields = {
+  __typename?: 'gap_curve_avg_fields';
+  activities?: Maybe<Scalars['Float']['output']>;
+  factor?: Maybe<Scalars['Float']['output']>;
+  grade_pct?: Maybe<Scalars['Float']['output']>;
+  windows?: Maybe<Scalars['Float']['output']>;
+};
+
+/** Boolean expression to filter rows from the table "gap_curve". All fields are combined with a logical 'AND'. */
+export type Gap_Curve_Bool_Exp = {
+  _and?: InputMaybe<Array<Gap_Curve_Bool_Exp>>;
+  _not?: InputMaybe<Gap_Curve_Bool_Exp>;
+  _or?: InputMaybe<Array<Gap_Curve_Bool_Exp>>;
+  activities?: InputMaybe<Int_Comparison_Exp>;
+  factor?: InputMaybe<Float_Comparison_Exp>;
+  grade_pct?: InputMaybe<Smallint_Comparison_Exp>;
+  windows?: InputMaybe<Int_Comparison_Exp>;
+};
+
+/** aggregate max on columns */
+export type Gap_Curve_Max_Fields = {
+  __typename?: 'gap_curve_max_fields';
+  activities?: Maybe<Scalars['Int']['output']>;
+  factor?: Maybe<Scalars['Float']['output']>;
+  grade_pct?: Maybe<Scalars['smallint']['output']>;
+  windows?: Maybe<Scalars['Int']['output']>;
+};
+
+/** aggregate min on columns */
+export type Gap_Curve_Min_Fields = {
+  __typename?: 'gap_curve_min_fields';
+  activities?: Maybe<Scalars['Int']['output']>;
+  factor?: Maybe<Scalars['Float']['output']>;
+  grade_pct?: Maybe<Scalars['smallint']['output']>;
+  windows?: Maybe<Scalars['Int']['output']>;
+};
+
+/** Ordering options when selecting data from "gap_curve". */
+export type Gap_Curve_Order_By = {
+  activities?: InputMaybe<Order_By>;
+  factor?: InputMaybe<Order_By>;
+  grade_pct?: InputMaybe<Order_By>;
+  windows?: InputMaybe<Order_By>;
+};
+
+/** select columns of table "gap_curve" */
+export enum Gap_Curve_Select_Column {
+  /** column name */
+  Activities = 'activities',
+  /** column name */
+  Factor = 'factor',
+  /** column name */
+  GradePct = 'grade_pct',
+  /** column name */
+  Windows = 'windows'
+}
+
+/** aggregate stddev on columns */
+export type Gap_Curve_Stddev_Fields = {
+  __typename?: 'gap_curve_stddev_fields';
+  activities?: Maybe<Scalars['Float']['output']>;
+  factor?: Maybe<Scalars['Float']['output']>;
+  grade_pct?: Maybe<Scalars['Float']['output']>;
+  windows?: Maybe<Scalars['Float']['output']>;
+};
+
+/** aggregate stddev_pop on columns */
+export type Gap_Curve_Stddev_Pop_Fields = {
+  __typename?: 'gap_curve_stddev_pop_fields';
+  activities?: Maybe<Scalars['Float']['output']>;
+  factor?: Maybe<Scalars['Float']['output']>;
+  grade_pct?: Maybe<Scalars['Float']['output']>;
+  windows?: Maybe<Scalars['Float']['output']>;
+};
+
+/** aggregate stddev_samp on columns */
+export type Gap_Curve_Stddev_Samp_Fields = {
+  __typename?: 'gap_curve_stddev_samp_fields';
+  activities?: Maybe<Scalars['Float']['output']>;
+  factor?: Maybe<Scalars['Float']['output']>;
+  grade_pct?: Maybe<Scalars['Float']['output']>;
+  windows?: Maybe<Scalars['Float']['output']>;
+};
+
+/** Streaming cursor of the table "gap_curve" */
+export type Gap_Curve_Stream_Cursor_Input = {
+  /** Stream column input with initial value */
+  initial_value: Gap_Curve_Stream_Cursor_Value_Input;
+  /** cursor ordering */
+  ordering?: InputMaybe<Cursor_Ordering>;
+};
+
+/** Initial value of the column from where the streaming should start */
+export type Gap_Curve_Stream_Cursor_Value_Input = {
+  activities?: InputMaybe<Scalars['Int']['input']>;
+  factor?: InputMaybe<Scalars['Float']['input']>;
+  grade_pct?: InputMaybe<Scalars['smallint']['input']>;
+  windows?: InputMaybe<Scalars['Int']['input']>;
+};
+
+/** aggregate sum on columns */
+export type Gap_Curve_Sum_Fields = {
+  __typename?: 'gap_curve_sum_fields';
+  activities?: Maybe<Scalars['Int']['output']>;
+  factor?: Maybe<Scalars['Float']['output']>;
+  grade_pct?: Maybe<Scalars['smallint']['output']>;
+  windows?: Maybe<Scalars['Int']['output']>;
+};
+
+/** aggregate var_pop on columns */
+export type Gap_Curve_Var_Pop_Fields = {
+  __typename?: 'gap_curve_var_pop_fields';
+  activities?: Maybe<Scalars['Float']['output']>;
+  factor?: Maybe<Scalars['Float']['output']>;
+  grade_pct?: Maybe<Scalars['Float']['output']>;
+  windows?: Maybe<Scalars['Float']['output']>;
+};
+
+/** aggregate var_samp on columns */
+export type Gap_Curve_Var_Samp_Fields = {
+  __typename?: 'gap_curve_var_samp_fields';
+  activities?: Maybe<Scalars['Float']['output']>;
+  factor?: Maybe<Scalars['Float']['output']>;
+  grade_pct?: Maybe<Scalars['Float']['output']>;
+  windows?: Maybe<Scalars['Float']['output']>;
+};
+
+/** aggregate variance on columns */
+export type Gap_Curve_Variance_Fields = {
+  __typename?: 'gap_curve_variance_fields';
+  activities?: Maybe<Scalars['Float']['output']>;
+  factor?: Maybe<Scalars['Float']['output']>;
+  grade_pct?: Maybe<Scalars['Float']['output']>;
+  windows?: Maybe<Scalars['Float']['output']>;
+};
+
+/** columns and relationships of "gap_trend" */
+export type Gap_Trend = {
+  __typename?: 'gap_trend';
+  downhill_index?: Maybe<Scalars['Float']['output']>;
+  downhill_windows?: Maybe<Scalars['Int']['output']>;
+  quarter?: Maybe<Scalars['date']['output']>;
+  uphill_index?: Maybe<Scalars['Float']['output']>;
+  uphill_windows?: Maybe<Scalars['Int']['output']>;
+};
+
+/** aggregated selection of "gap_trend" */
+export type Gap_Trend_Aggregate = {
+  __typename?: 'gap_trend_aggregate';
+  aggregate?: Maybe<Gap_Trend_Aggregate_Fields>;
+  nodes: Array<Gap_Trend>;
+};
+
+/** aggregate fields of "gap_trend" */
+export type Gap_Trend_Aggregate_Fields = {
+  __typename?: 'gap_trend_aggregate_fields';
+  avg?: Maybe<Gap_Trend_Avg_Fields>;
+  count: Scalars['Int']['output'];
+  max?: Maybe<Gap_Trend_Max_Fields>;
+  min?: Maybe<Gap_Trend_Min_Fields>;
+  stddev?: Maybe<Gap_Trend_Stddev_Fields>;
+  stddev_pop?: Maybe<Gap_Trend_Stddev_Pop_Fields>;
+  stddev_samp?: Maybe<Gap_Trend_Stddev_Samp_Fields>;
+  sum?: Maybe<Gap_Trend_Sum_Fields>;
+  var_pop?: Maybe<Gap_Trend_Var_Pop_Fields>;
+  var_samp?: Maybe<Gap_Trend_Var_Samp_Fields>;
+  variance?: Maybe<Gap_Trend_Variance_Fields>;
+};
+
+
+/** aggregate fields of "gap_trend" */
+export type Gap_Trend_Aggregate_FieldsCountArgs = {
+  columns?: InputMaybe<Array<Gap_Trend_Select_Column>>;
+  distinct?: InputMaybe<Scalars['Boolean']['input']>;
+};
+
+/** aggregate avg on columns */
+export type Gap_Trend_Avg_Fields = {
+  __typename?: 'gap_trend_avg_fields';
+  downhill_index?: Maybe<Scalars['Float']['output']>;
+  downhill_windows?: Maybe<Scalars['Float']['output']>;
+  uphill_index?: Maybe<Scalars['Float']['output']>;
+  uphill_windows?: Maybe<Scalars['Float']['output']>;
+};
+
+/** Boolean expression to filter rows from the table "gap_trend". All fields are combined with a logical 'AND'. */
+export type Gap_Trend_Bool_Exp = {
+  _and?: InputMaybe<Array<Gap_Trend_Bool_Exp>>;
+  _not?: InputMaybe<Gap_Trend_Bool_Exp>;
+  _or?: InputMaybe<Array<Gap_Trend_Bool_Exp>>;
+  downhill_index?: InputMaybe<Float_Comparison_Exp>;
+  downhill_windows?: InputMaybe<Int_Comparison_Exp>;
+  quarter?: InputMaybe<Date_Comparison_Exp>;
+  uphill_index?: InputMaybe<Float_Comparison_Exp>;
+  uphill_windows?: InputMaybe<Int_Comparison_Exp>;
+};
+
+/** aggregate max on columns */
+export type Gap_Trend_Max_Fields = {
+  __typename?: 'gap_trend_max_fields';
+  downhill_index?: Maybe<Scalars['Float']['output']>;
+  downhill_windows?: Maybe<Scalars['Int']['output']>;
+  quarter?: Maybe<Scalars['date']['output']>;
+  uphill_index?: Maybe<Scalars['Float']['output']>;
+  uphill_windows?: Maybe<Scalars['Int']['output']>;
+};
+
+/** aggregate min on columns */
+export type Gap_Trend_Min_Fields = {
+  __typename?: 'gap_trend_min_fields';
+  downhill_index?: Maybe<Scalars['Float']['output']>;
+  downhill_windows?: Maybe<Scalars['Int']['output']>;
+  quarter?: Maybe<Scalars['date']['output']>;
+  uphill_index?: Maybe<Scalars['Float']['output']>;
+  uphill_windows?: Maybe<Scalars['Int']['output']>;
+};
+
+/** Ordering options when selecting data from "gap_trend". */
+export type Gap_Trend_Order_By = {
+  downhill_index?: InputMaybe<Order_By>;
+  downhill_windows?: InputMaybe<Order_By>;
+  quarter?: InputMaybe<Order_By>;
+  uphill_index?: InputMaybe<Order_By>;
+  uphill_windows?: InputMaybe<Order_By>;
+};
+
+/** select columns of table "gap_trend" */
+export enum Gap_Trend_Select_Column {
+  /** column name */
+  DownhillIndex = 'downhill_index',
+  /** column name */
+  DownhillWindows = 'downhill_windows',
+  /** column name */
+  Quarter = 'quarter',
+  /** column name */
+  UphillIndex = 'uphill_index',
+  /** column name */
+  UphillWindows = 'uphill_windows'
+}
+
+/** aggregate stddev on columns */
+export type Gap_Trend_Stddev_Fields = {
+  __typename?: 'gap_trend_stddev_fields';
+  downhill_index?: Maybe<Scalars['Float']['output']>;
+  downhill_windows?: Maybe<Scalars['Float']['output']>;
+  uphill_index?: Maybe<Scalars['Float']['output']>;
+  uphill_windows?: Maybe<Scalars['Float']['output']>;
+};
+
+/** aggregate stddev_pop on columns */
+export type Gap_Trend_Stddev_Pop_Fields = {
+  __typename?: 'gap_trend_stddev_pop_fields';
+  downhill_index?: Maybe<Scalars['Float']['output']>;
+  downhill_windows?: Maybe<Scalars['Float']['output']>;
+  uphill_index?: Maybe<Scalars['Float']['output']>;
+  uphill_windows?: Maybe<Scalars['Float']['output']>;
+};
+
+/** aggregate stddev_samp on columns */
+export type Gap_Trend_Stddev_Samp_Fields = {
+  __typename?: 'gap_trend_stddev_samp_fields';
+  downhill_index?: Maybe<Scalars['Float']['output']>;
+  downhill_windows?: Maybe<Scalars['Float']['output']>;
+  uphill_index?: Maybe<Scalars['Float']['output']>;
+  uphill_windows?: Maybe<Scalars['Float']['output']>;
+};
+
+/** Streaming cursor of the table "gap_trend" */
+export type Gap_Trend_Stream_Cursor_Input = {
+  /** Stream column input with initial value */
+  initial_value: Gap_Trend_Stream_Cursor_Value_Input;
+  /** cursor ordering */
+  ordering?: InputMaybe<Cursor_Ordering>;
+};
+
+/** Initial value of the column from where the streaming should start */
+export type Gap_Trend_Stream_Cursor_Value_Input = {
+  downhill_index?: InputMaybe<Scalars['Float']['input']>;
+  downhill_windows?: InputMaybe<Scalars['Int']['input']>;
+  quarter?: InputMaybe<Scalars['date']['input']>;
+  uphill_index?: InputMaybe<Scalars['Float']['input']>;
+  uphill_windows?: InputMaybe<Scalars['Int']['input']>;
+};
+
+/** aggregate sum on columns */
+export type Gap_Trend_Sum_Fields = {
+  __typename?: 'gap_trend_sum_fields';
+  downhill_index?: Maybe<Scalars['Float']['output']>;
+  downhill_windows?: Maybe<Scalars['Int']['output']>;
+  uphill_index?: Maybe<Scalars['Float']['output']>;
+  uphill_windows?: Maybe<Scalars['Int']['output']>;
+};
+
+/** aggregate var_pop on columns */
+export type Gap_Trend_Var_Pop_Fields = {
+  __typename?: 'gap_trend_var_pop_fields';
+  downhill_index?: Maybe<Scalars['Float']['output']>;
+  downhill_windows?: Maybe<Scalars['Float']['output']>;
+  uphill_index?: Maybe<Scalars['Float']['output']>;
+  uphill_windows?: Maybe<Scalars['Float']['output']>;
+};
+
+/** aggregate var_samp on columns */
+export type Gap_Trend_Var_Samp_Fields = {
+  __typename?: 'gap_trend_var_samp_fields';
+  downhill_index?: Maybe<Scalars['Float']['output']>;
+  downhill_windows?: Maybe<Scalars['Float']['output']>;
+  uphill_index?: Maybe<Scalars['Float']['output']>;
+  uphill_windows?: Maybe<Scalars['Float']['output']>;
+};
+
+/** aggregate variance on columns */
+export type Gap_Trend_Variance_Fields = {
+  __typename?: 'gap_trend_variance_fields';
+  downhill_index?: Maybe<Scalars['Float']['output']>;
+  downhill_windows?: Maybe<Scalars['Float']['output']>;
+  uphill_index?: Maybe<Scalars['Float']['output']>;
+  uphill_windows?: Maybe<Scalars['Float']['output']>;
+};
+
 export type Geography_Cast_Exp = {
   geometry?: InputMaybe<Geometry_Comparison_Exp>;
 };
@@ -7938,6 +8481,10 @@ export type Jsonb_Comparison_Exp = {
   _has_keys_any?: InputMaybe<Array<Scalars['String']['input']>>;
   _in?: InputMaybe<Array<Scalars['jsonb']['input']>>;
   _is_null?: InputMaybe<Scalars['Boolean']['input']>;
+  /** does the jsonpath return any item for the specified JSON value */
+  _jsonb_path_exists?: InputMaybe<Scalars['String']['input']>;
+  /** does the jsonpath predicate check return true for the specified JSON value */
+  _jsonb_path_match?: InputMaybe<Scalars['String']['input']>;
   _lt?: InputMaybe<Scalars['jsonb']['input']>;
   _lte?: InputMaybe<Scalars['jsonb']['input']>;
   _neq?: InputMaybe<Scalars['jsonb']['input']>;
@@ -9479,6 +10026,7 @@ export type Mutation_RootUpdateUserArgs = {
   _delete_at_path?: InputMaybe<Users_Delete_At_Path_Input>;
   _delete_elem?: InputMaybe<Users_Delete_Elem_Input>;
   _delete_key?: InputMaybe<Users_Delete_Key_Input>;
+  _inc?: InputMaybe<Users_Inc_Input>;
   _prepend?: InputMaybe<Users_Prepend_Input>;
   _set?: InputMaybe<Users_Set_Input>;
   pk_columns: Users_Pk_Columns_Input;
@@ -9491,6 +10039,7 @@ export type Mutation_RootUpdateUsersArgs = {
   _delete_at_path?: InputMaybe<Users_Delete_At_Path_Input>;
   _delete_elem?: InputMaybe<Users_Delete_Elem_Input>;
   _delete_key?: InputMaybe<Users_Delete_Key_Input>;
+  _inc?: InputMaybe<Users_Inc_Input>;
   _prepend?: InputMaybe<Users_Prepend_Input>;
   _set?: InputMaybe<Users_Set_Input>;
   where: Users_Bool_Exp;
@@ -10037,6 +10586,10 @@ export type Query_Root = {
   activities_aggregate: Activities_Aggregate;
   /** fetch data from the table: "activities" using primary key columns */
   activities_by_pk?: Maybe<Activities>;
+  /** fetch data from the table: "activity_gap" */
+  activity_gap: Array<Activity_Gap>;
+  /** fetch aggregated fields from the table: "activity_gap" */
+  activity_gap_aggregate: Activity_Gap_Aggregate;
   /** fetch data from the table: "activity_samples" */
   activity_samples: Array<Activity_Samples>;
   /** fetch aggregated fields from the table: "activity_samples" */
@@ -10161,6 +10714,14 @@ export type Query_Root = {
   food_options: Array<Food_Options>;
   /** fetch aggregated fields from the table: "food_options" */
   food_options_aggregate: Food_Options_Aggregate;
+  /** fetch data from the table: "gap_curve" */
+  gap_curve: Array<Gap_Curve>;
+  /** fetch aggregated fields from the table: "gap_curve" */
+  gap_curve_aggregate: Gap_Curve_Aggregate;
+  /** fetch data from the table: "gap_trend" */
+  gap_trend: Array<Gap_Trend>;
+  /** fetch aggregated fields from the table: "gap_trend" */
+  gap_trend_aggregate: Gap_Trend_Aggregate;
   /** fetch data from the table: "journal_entries" */
   journal_entries: Array<Journal_Entries>;
   /** fetch aggregated fields from the table: "journal_entries" */
@@ -10250,6 +10811,24 @@ export type Query_RootActivities_AggregateArgs = {
 
 export type Query_RootActivities_By_PkArgs = {
   id: Scalars['bigint']['input'];
+};
+
+
+export type Query_RootActivity_GapArgs = {
+  distinct_on?: InputMaybe<Array<Activity_Gap_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Activity_Gap_Order_By>>;
+  where?: InputMaybe<Activity_Gap_Bool_Exp>;
+};
+
+
+export type Query_RootActivity_Gap_AggregateArgs = {
+  distinct_on?: InputMaybe<Array<Activity_Gap_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Activity_Gap_Order_By>>;
+  where?: InputMaybe<Activity_Gap_Bool_Exp>;
 };
 
 
@@ -10729,6 +11308,42 @@ export type Query_RootFood_Options_AggregateArgs = {
   offset?: InputMaybe<Scalars['Int']['input']>;
   order_by?: InputMaybe<Array<Food_Options_Order_By>>;
   where?: InputMaybe<Food_Options_Bool_Exp>;
+};
+
+
+export type Query_RootGap_CurveArgs = {
+  distinct_on?: InputMaybe<Array<Gap_Curve_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Gap_Curve_Order_By>>;
+  where?: InputMaybe<Gap_Curve_Bool_Exp>;
+};
+
+
+export type Query_RootGap_Curve_AggregateArgs = {
+  distinct_on?: InputMaybe<Array<Gap_Curve_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Gap_Curve_Order_By>>;
+  where?: InputMaybe<Gap_Curve_Bool_Exp>;
+};
+
+
+export type Query_RootGap_TrendArgs = {
+  distinct_on?: InputMaybe<Array<Gap_Trend_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Gap_Trend_Order_By>>;
+  where?: InputMaybe<Gap_Trend_Bool_Exp>;
+};
+
+
+export type Query_RootGap_Trend_AggregateArgs = {
+  distinct_on?: InputMaybe<Array<Gap_Trend_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Gap_Trend_Order_By>>;
+  where?: InputMaybe<Gap_Trend_Bool_Exp>;
 };
 
 
@@ -12378,6 +12993,12 @@ export type Subscription_Root = {
   activities_by_pk?: Maybe<Activities>;
   /** fetch data from the table in a streaming manner: "activities" */
   activities_stream: Array<Activities>;
+  /** fetch data from the table: "activity_gap" */
+  activity_gap: Array<Activity_Gap>;
+  /** fetch aggregated fields from the table: "activity_gap" */
+  activity_gap_aggregate: Activity_Gap_Aggregate;
+  /** fetch data from the table in a streaming manner: "activity_gap" */
+  activity_gap_stream: Array<Activity_Gap>;
   /** fetch data from the table: "activity_samples" */
   activity_samples: Array<Activity_Samples>;
   /** fetch aggregated fields from the table: "activity_samples" */
@@ -12544,6 +13165,18 @@ export type Subscription_Root = {
   food_options_aggregate: Food_Options_Aggregate;
   /** fetch data from the table in a streaming manner: "food_options" */
   food_options_stream: Array<Food_Options>;
+  /** fetch data from the table: "gap_curve" */
+  gap_curve: Array<Gap_Curve>;
+  /** fetch aggregated fields from the table: "gap_curve" */
+  gap_curve_aggregate: Gap_Curve_Aggregate;
+  /** fetch data from the table in a streaming manner: "gap_curve" */
+  gap_curve_stream: Array<Gap_Curve>;
+  /** fetch data from the table: "gap_trend" */
+  gap_trend: Array<Gap_Trend>;
+  /** fetch aggregated fields from the table: "gap_trend" */
+  gap_trend_aggregate: Gap_Trend_Aggregate;
+  /** fetch data from the table in a streaming manner: "gap_trend" */
+  gap_trend_stream: Array<Gap_Trend>;
   /** fetch data from the table: "journal_entries" */
   journal_entries: Array<Journal_Entries>;
   /** fetch aggregated fields from the table: "journal_entries" */
@@ -12662,6 +13295,31 @@ export type Subscription_RootActivities_StreamArgs = {
   batch_size: Scalars['Int']['input'];
   cursor: Array<InputMaybe<Activities_Stream_Cursor_Input>>;
   where?: InputMaybe<Activities_Bool_Exp>;
+};
+
+
+export type Subscription_RootActivity_GapArgs = {
+  distinct_on?: InputMaybe<Array<Activity_Gap_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Activity_Gap_Order_By>>;
+  where?: InputMaybe<Activity_Gap_Bool_Exp>;
+};
+
+
+export type Subscription_RootActivity_Gap_AggregateArgs = {
+  distinct_on?: InputMaybe<Array<Activity_Gap_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Activity_Gap_Order_By>>;
+  where?: InputMaybe<Activity_Gap_Bool_Exp>;
+};
+
+
+export type Subscription_RootActivity_Gap_StreamArgs = {
+  batch_size: Scalars['Int']['input'];
+  cursor: Array<InputMaybe<Activity_Gap_Stream_Cursor_Input>>;
+  where?: InputMaybe<Activity_Gap_Bool_Exp>;
 };
 
 
@@ -13288,6 +13946,56 @@ export type Subscription_RootFood_Options_StreamArgs = {
   batch_size: Scalars['Int']['input'];
   cursor: Array<InputMaybe<Food_Options_Stream_Cursor_Input>>;
   where?: InputMaybe<Food_Options_Bool_Exp>;
+};
+
+
+export type Subscription_RootGap_CurveArgs = {
+  distinct_on?: InputMaybe<Array<Gap_Curve_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Gap_Curve_Order_By>>;
+  where?: InputMaybe<Gap_Curve_Bool_Exp>;
+};
+
+
+export type Subscription_RootGap_Curve_AggregateArgs = {
+  distinct_on?: InputMaybe<Array<Gap_Curve_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Gap_Curve_Order_By>>;
+  where?: InputMaybe<Gap_Curve_Bool_Exp>;
+};
+
+
+export type Subscription_RootGap_Curve_StreamArgs = {
+  batch_size: Scalars['Int']['input'];
+  cursor: Array<InputMaybe<Gap_Curve_Stream_Cursor_Input>>;
+  where?: InputMaybe<Gap_Curve_Bool_Exp>;
+};
+
+
+export type Subscription_RootGap_TrendArgs = {
+  distinct_on?: InputMaybe<Array<Gap_Trend_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Gap_Trend_Order_By>>;
+  where?: InputMaybe<Gap_Trend_Bool_Exp>;
+};
+
+
+export type Subscription_RootGap_Trend_AggregateArgs = {
+  distinct_on?: InputMaybe<Array<Gap_Trend_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Gap_Trend_Order_By>>;
+  where?: InputMaybe<Gap_Trend_Bool_Exp>;
+};
+
+
+export type Subscription_RootGap_Trend_StreamArgs = {
+  batch_size: Scalars['Int']['input'];
+  cursor: Array<InputMaybe<Gap_Trend_Stream_Cursor_Input>>;
+  where?: InputMaybe<Gap_Trend_Bool_Exp>;
 };
 
 
@@ -14265,6 +14973,7 @@ export type Users = {
   locale: Scalars['String']['output'];
   metadata?: Maybe<Scalars['jsonb']['output']>;
   newEmail?: Maybe<Scalars['citext']['output']>;
+  new_phone_number?: Maybe<Scalars['String']['output']>;
   /** An array relationship */
   oauth2AuthRequests: Array<AuthOauth2AuthRequests>;
   /** An aggregate relationship */
@@ -14276,7 +14985,9 @@ export type Users = {
   otpHash?: Maybe<Scalars['String']['output']>;
   otpHashExpiresAt: Scalars['timestamptz']['output'];
   otpMethodLastUsed?: Maybe<Scalars['String']['output']>;
+  otp_attempts: Scalars['smallint']['output'];
   passwordHash?: Maybe<Scalars['String']['output']>;
+  pending_sms_deanonymize_options?: Maybe<Scalars['jsonb']['output']>;
   phoneNumber?: Maybe<Scalars['String']['output']>;
   phoneNumberVerified: Scalars['Boolean']['output'];
   /** An array relationship */
@@ -14345,6 +15056,12 @@ export type UsersOauth2RefreshTokens_AggregateArgs = {
   offset?: InputMaybe<Scalars['Int']['input']>;
   order_by?: InputMaybe<Array<AuthOauth2RefreshTokens_Order_By>>;
   where?: InputMaybe<AuthOauth2RefreshTokens_Bool_Exp>;
+};
+
+
+/** User account information. Don't modify its structure as Hasura Auth relies on it to function properly. */
+export type UsersPending_Sms_Deanonymize_OptionsArgs = {
+  path?: InputMaybe<Scalars['String']['input']>;
 };
 
 
@@ -14464,9 +15181,17 @@ export type Users_Aggregate_Bool_Exp_Count = {
 /** aggregate fields of "auth.users" */
 export type Users_Aggregate_Fields = {
   __typename?: 'users_aggregate_fields';
+  avg?: Maybe<Users_Avg_Fields>;
   count: Scalars['Int']['output'];
   max?: Maybe<Users_Max_Fields>;
   min?: Maybe<Users_Min_Fields>;
+  stddev?: Maybe<Users_Stddev_Fields>;
+  stddev_pop?: Maybe<Users_Stddev_Pop_Fields>;
+  stddev_samp?: Maybe<Users_Stddev_Samp_Fields>;
+  sum?: Maybe<Users_Sum_Fields>;
+  var_pop?: Maybe<Users_Var_Pop_Fields>;
+  var_samp?: Maybe<Users_Var_Samp_Fields>;
+  variance?: Maybe<Users_Variance_Fields>;
 };
 
 
@@ -14478,14 +15203,23 @@ export type Users_Aggregate_FieldsCountArgs = {
 
 /** order by aggregate values of table "auth.users" */
 export type Users_Aggregate_Order_By = {
+  avg?: InputMaybe<Users_Avg_Order_By>;
   count?: InputMaybe<Order_By>;
   max?: InputMaybe<Users_Max_Order_By>;
   min?: InputMaybe<Users_Min_Order_By>;
+  stddev?: InputMaybe<Users_Stddev_Order_By>;
+  stddev_pop?: InputMaybe<Users_Stddev_Pop_Order_By>;
+  stddev_samp?: InputMaybe<Users_Stddev_Samp_Order_By>;
+  sum?: InputMaybe<Users_Sum_Order_By>;
+  var_pop?: InputMaybe<Users_Var_Pop_Order_By>;
+  var_samp?: InputMaybe<Users_Var_Samp_Order_By>;
+  variance?: InputMaybe<Users_Variance_Order_By>;
 };
 
 /** append existing jsonb value of filtered columns with new jsonb value */
 export type Users_Append_Input = {
   metadata?: InputMaybe<Scalars['jsonb']['input']>;
+  pending_sms_deanonymize_options?: InputMaybe<Scalars['jsonb']['input']>;
 };
 
 /** input type for inserting array relation for remote table "auth.users" */
@@ -14493,6 +15227,17 @@ export type Users_Arr_Rel_Insert_Input = {
   data: Array<Users_Insert_Input>;
   /** upsert condition */
   on_conflict?: InputMaybe<Users_On_Conflict>;
+};
+
+/** aggregate avg on columns */
+export type Users_Avg_Fields = {
+  __typename?: 'users_avg_fields';
+  otp_attempts?: Maybe<Scalars['Float']['output']>;
+};
+
+/** order by avg() on columns of table "auth.users" */
+export type Users_Avg_Order_By = {
+  otp_attempts?: InputMaybe<Order_By>;
 };
 
 /** Boolean expression to filter rows from the table "auth.users". All fields are combined with a logical 'AND'. */
@@ -14516,6 +15261,7 @@ export type Users_Bool_Exp = {
   locale?: InputMaybe<String_Comparison_Exp>;
   metadata?: InputMaybe<Jsonb_Comparison_Exp>;
   newEmail?: InputMaybe<Citext_Comparison_Exp>;
+  new_phone_number?: InputMaybe<String_Comparison_Exp>;
   oauth2AuthRequests?: InputMaybe<AuthOauth2AuthRequests_Bool_Exp>;
   oauth2AuthRequests_aggregate?: InputMaybe<AuthOauth2AuthRequests_Aggregate_Bool_Exp>;
   oauth2RefreshTokens?: InputMaybe<AuthOauth2RefreshTokens_Bool_Exp>;
@@ -14523,7 +15269,9 @@ export type Users_Bool_Exp = {
   otpHash?: InputMaybe<String_Comparison_Exp>;
   otpHashExpiresAt?: InputMaybe<Timestamptz_Comparison_Exp>;
   otpMethodLastUsed?: InputMaybe<String_Comparison_Exp>;
+  otp_attempts?: InputMaybe<Smallint_Comparison_Exp>;
   passwordHash?: InputMaybe<String_Comparison_Exp>;
+  pending_sms_deanonymize_options?: InputMaybe<Jsonb_Comparison_Exp>;
   phoneNumber?: InputMaybe<String_Comparison_Exp>;
   phoneNumberVerified?: InputMaybe<Boolean_Comparison_Exp>;
   refreshTokens?: InputMaybe<AuthRefreshTokens_Bool_Exp>;
@@ -14553,16 +15301,24 @@ export enum Users_Constraint {
 /** delete the field or element with specified path (for JSON arrays, negative integers count from the end) */
 export type Users_Delete_At_Path_Input = {
   metadata?: InputMaybe<Array<Scalars['String']['input']>>;
+  pending_sms_deanonymize_options?: InputMaybe<Array<Scalars['String']['input']>>;
 };
 
 /** delete the array element with specified index (negative integers count from the end). throws an error if top level container is not an array */
 export type Users_Delete_Elem_Input = {
   metadata?: InputMaybe<Scalars['Int']['input']>;
+  pending_sms_deanonymize_options?: InputMaybe<Scalars['Int']['input']>;
 };
 
 /** delete key/value pair or string element. key/value pairs are matched based on their key value */
 export type Users_Delete_Key_Input = {
   metadata?: InputMaybe<Scalars['String']['input']>;
+  pending_sms_deanonymize_options?: InputMaybe<Scalars['String']['input']>;
+};
+
+/** input type for incrementing numeric columns in table "auth.users" */
+export type Users_Inc_Input = {
+  otp_attempts?: InputMaybe<Scalars['smallint']['input']>;
 };
 
 /** input type for inserting data into table "auth.users" */
@@ -14583,12 +15339,15 @@ export type Users_Insert_Input = {
   locale?: InputMaybe<Scalars['String']['input']>;
   metadata?: InputMaybe<Scalars['jsonb']['input']>;
   newEmail?: InputMaybe<Scalars['citext']['input']>;
+  new_phone_number?: InputMaybe<Scalars['String']['input']>;
   oauth2AuthRequests?: InputMaybe<AuthOauth2AuthRequests_Arr_Rel_Insert_Input>;
   oauth2RefreshTokens?: InputMaybe<AuthOauth2RefreshTokens_Arr_Rel_Insert_Input>;
   otpHash?: InputMaybe<Scalars['String']['input']>;
   otpHashExpiresAt?: InputMaybe<Scalars['timestamptz']['input']>;
   otpMethodLastUsed?: InputMaybe<Scalars['String']['input']>;
+  otp_attempts?: InputMaybe<Scalars['smallint']['input']>;
   passwordHash?: InputMaybe<Scalars['String']['input']>;
+  pending_sms_deanonymize_options?: InputMaybe<Scalars['jsonb']['input']>;
   phoneNumber?: InputMaybe<Scalars['String']['input']>;
   phoneNumberVerified?: InputMaybe<Scalars['Boolean']['input']>;
   refreshTokens?: InputMaybe<AuthRefreshTokens_Arr_Rel_Insert_Input>;
@@ -14615,9 +15374,11 @@ export type Users_Max_Fields = {
   lastSeen?: Maybe<Scalars['timestamptz']['output']>;
   locale?: Maybe<Scalars['String']['output']>;
   newEmail?: Maybe<Scalars['citext']['output']>;
+  new_phone_number?: Maybe<Scalars['String']['output']>;
   otpHash?: Maybe<Scalars['String']['output']>;
   otpHashExpiresAt?: Maybe<Scalars['timestamptz']['output']>;
   otpMethodLastUsed?: Maybe<Scalars['String']['output']>;
+  otp_attempts?: Maybe<Scalars['smallint']['output']>;
   passwordHash?: Maybe<Scalars['String']['output']>;
   phoneNumber?: Maybe<Scalars['String']['output']>;
   ticket?: Maybe<Scalars['String']['output']>;
@@ -14639,9 +15400,11 @@ export type Users_Max_Order_By = {
   lastSeen?: InputMaybe<Order_By>;
   locale?: InputMaybe<Order_By>;
   newEmail?: InputMaybe<Order_By>;
+  new_phone_number?: InputMaybe<Order_By>;
   otpHash?: InputMaybe<Order_By>;
   otpHashExpiresAt?: InputMaybe<Order_By>;
   otpMethodLastUsed?: InputMaybe<Order_By>;
+  otp_attempts?: InputMaybe<Order_By>;
   passwordHash?: InputMaybe<Order_By>;
   phoneNumber?: InputMaybe<Order_By>;
   ticket?: InputMaybe<Order_By>;
@@ -14664,9 +15427,11 @@ export type Users_Min_Fields = {
   lastSeen?: Maybe<Scalars['timestamptz']['output']>;
   locale?: Maybe<Scalars['String']['output']>;
   newEmail?: Maybe<Scalars['citext']['output']>;
+  new_phone_number?: Maybe<Scalars['String']['output']>;
   otpHash?: Maybe<Scalars['String']['output']>;
   otpHashExpiresAt?: Maybe<Scalars['timestamptz']['output']>;
   otpMethodLastUsed?: Maybe<Scalars['String']['output']>;
+  otp_attempts?: Maybe<Scalars['smallint']['output']>;
   passwordHash?: Maybe<Scalars['String']['output']>;
   phoneNumber?: Maybe<Scalars['String']['output']>;
   ticket?: Maybe<Scalars['String']['output']>;
@@ -14688,9 +15453,11 @@ export type Users_Min_Order_By = {
   lastSeen?: InputMaybe<Order_By>;
   locale?: InputMaybe<Order_By>;
   newEmail?: InputMaybe<Order_By>;
+  new_phone_number?: InputMaybe<Order_By>;
   otpHash?: InputMaybe<Order_By>;
   otpHashExpiresAt?: InputMaybe<Order_By>;
   otpMethodLastUsed?: InputMaybe<Order_By>;
+  otp_attempts?: InputMaybe<Order_By>;
   passwordHash?: InputMaybe<Order_By>;
   phoneNumber?: InputMaybe<Order_By>;
   ticket?: InputMaybe<Order_By>;
@@ -14740,12 +15507,15 @@ export type Users_Order_By = {
   locale?: InputMaybe<Order_By>;
   metadata?: InputMaybe<Order_By>;
   newEmail?: InputMaybe<Order_By>;
+  new_phone_number?: InputMaybe<Order_By>;
   oauth2AuthRequests_aggregate?: InputMaybe<AuthOauth2AuthRequests_Aggregate_Order_By>;
   oauth2RefreshTokens_aggregate?: InputMaybe<AuthOauth2RefreshTokens_Aggregate_Order_By>;
   otpHash?: InputMaybe<Order_By>;
   otpHashExpiresAt?: InputMaybe<Order_By>;
   otpMethodLastUsed?: InputMaybe<Order_By>;
+  otp_attempts?: InputMaybe<Order_By>;
   passwordHash?: InputMaybe<Order_By>;
+  pending_sms_deanonymize_options?: InputMaybe<Order_By>;
   phoneNumber?: InputMaybe<Order_By>;
   phoneNumberVerified?: InputMaybe<Order_By>;
   refreshTokens_aggregate?: InputMaybe<AuthRefreshTokens_Aggregate_Order_By>;
@@ -14766,6 +15536,7 @@ export type Users_Pk_Columns_Input = {
 /** prepend existing jsonb value of filtered columns with new jsonb value */
 export type Users_Prepend_Input = {
   metadata?: InputMaybe<Scalars['jsonb']['input']>;
+  pending_sms_deanonymize_options?: InputMaybe<Scalars['jsonb']['input']>;
 };
 
 /** select columns of table "auth.users" */
@@ -14801,13 +15572,19 @@ export enum Users_Select_Column {
   /** column name */
   NewEmail = 'newEmail',
   /** column name */
+  NewPhoneNumber = 'new_phone_number',
+  /** column name */
   OtpHash = 'otpHash',
   /** column name */
   OtpHashExpiresAt = 'otpHashExpiresAt',
   /** column name */
   OtpMethodLastUsed = 'otpMethodLastUsed',
   /** column name */
+  OtpAttempts = 'otp_attempts',
+  /** column name */
   PasswordHash = 'passwordHash',
+  /** column name */
+  PendingSmsDeanonymizeOptions = 'pending_sms_deanonymize_options',
   /** column name */
   PhoneNumber = 'phoneNumber',
   /** column name */
@@ -14863,16 +15640,52 @@ export type Users_Set_Input = {
   locale?: InputMaybe<Scalars['String']['input']>;
   metadata?: InputMaybe<Scalars['jsonb']['input']>;
   newEmail?: InputMaybe<Scalars['citext']['input']>;
+  new_phone_number?: InputMaybe<Scalars['String']['input']>;
   otpHash?: InputMaybe<Scalars['String']['input']>;
   otpHashExpiresAt?: InputMaybe<Scalars['timestamptz']['input']>;
   otpMethodLastUsed?: InputMaybe<Scalars['String']['input']>;
+  otp_attempts?: InputMaybe<Scalars['smallint']['input']>;
   passwordHash?: InputMaybe<Scalars['String']['input']>;
+  pending_sms_deanonymize_options?: InputMaybe<Scalars['jsonb']['input']>;
   phoneNumber?: InputMaybe<Scalars['String']['input']>;
   phoneNumberVerified?: InputMaybe<Scalars['Boolean']['input']>;
   ticket?: InputMaybe<Scalars['String']['input']>;
   ticketExpiresAt?: InputMaybe<Scalars['timestamptz']['input']>;
   totpSecret?: InputMaybe<Scalars['String']['input']>;
   updatedAt?: InputMaybe<Scalars['timestamptz']['input']>;
+};
+
+/** aggregate stddev on columns */
+export type Users_Stddev_Fields = {
+  __typename?: 'users_stddev_fields';
+  otp_attempts?: Maybe<Scalars['Float']['output']>;
+};
+
+/** order by stddev() on columns of table "auth.users" */
+export type Users_Stddev_Order_By = {
+  otp_attempts?: InputMaybe<Order_By>;
+};
+
+/** aggregate stddev_pop on columns */
+export type Users_Stddev_Pop_Fields = {
+  __typename?: 'users_stddev_pop_fields';
+  otp_attempts?: Maybe<Scalars['Float']['output']>;
+};
+
+/** order by stddev_pop() on columns of table "auth.users" */
+export type Users_Stddev_Pop_Order_By = {
+  otp_attempts?: InputMaybe<Order_By>;
+};
+
+/** aggregate stddev_samp on columns */
+export type Users_Stddev_Samp_Fields = {
+  __typename?: 'users_stddev_samp_fields';
+  otp_attempts?: Maybe<Scalars['Float']['output']>;
+};
+
+/** order by stddev_samp() on columns of table "auth.users" */
+export type Users_Stddev_Samp_Order_By = {
+  otp_attempts?: InputMaybe<Order_By>;
 };
 
 /** Streaming cursor of the table "users" */
@@ -14900,16 +15713,30 @@ export type Users_Stream_Cursor_Value_Input = {
   locale?: InputMaybe<Scalars['String']['input']>;
   metadata?: InputMaybe<Scalars['jsonb']['input']>;
   newEmail?: InputMaybe<Scalars['citext']['input']>;
+  new_phone_number?: InputMaybe<Scalars['String']['input']>;
   otpHash?: InputMaybe<Scalars['String']['input']>;
   otpHashExpiresAt?: InputMaybe<Scalars['timestamptz']['input']>;
   otpMethodLastUsed?: InputMaybe<Scalars['String']['input']>;
+  otp_attempts?: InputMaybe<Scalars['smallint']['input']>;
   passwordHash?: InputMaybe<Scalars['String']['input']>;
+  pending_sms_deanonymize_options?: InputMaybe<Scalars['jsonb']['input']>;
   phoneNumber?: InputMaybe<Scalars['String']['input']>;
   phoneNumberVerified?: InputMaybe<Scalars['Boolean']['input']>;
   ticket?: InputMaybe<Scalars['String']['input']>;
   ticketExpiresAt?: InputMaybe<Scalars['timestamptz']['input']>;
   totpSecret?: InputMaybe<Scalars['String']['input']>;
   updatedAt?: InputMaybe<Scalars['timestamptz']['input']>;
+};
+
+/** aggregate sum on columns */
+export type Users_Sum_Fields = {
+  __typename?: 'users_sum_fields';
+  otp_attempts?: Maybe<Scalars['smallint']['output']>;
+};
+
+/** order by sum() on columns of table "auth.users" */
+export type Users_Sum_Order_By = {
+  otp_attempts?: InputMaybe<Order_By>;
 };
 
 /** update columns of table "auth.users" */
@@ -14945,13 +15772,19 @@ export enum Users_Update_Column {
   /** column name */
   NewEmail = 'newEmail',
   /** column name */
+  NewPhoneNumber = 'new_phone_number',
+  /** column name */
   OtpHash = 'otpHash',
   /** column name */
   OtpHashExpiresAt = 'otpHashExpiresAt',
   /** column name */
   OtpMethodLastUsed = 'otpMethodLastUsed',
   /** column name */
+  OtpAttempts = 'otp_attempts',
+  /** column name */
   PasswordHash = 'passwordHash',
+  /** column name */
+  PendingSmsDeanonymizeOptions = 'pending_sms_deanonymize_options',
   /** column name */
   PhoneNumber = 'phoneNumber',
   /** column name */
@@ -14975,12 +15808,47 @@ export type Users_Updates = {
   _delete_elem?: InputMaybe<Users_Delete_Elem_Input>;
   /** delete key/value pair or string element. key/value pairs are matched based on their key value */
   _delete_key?: InputMaybe<Users_Delete_Key_Input>;
+  /** increments the numeric columns with given value of the filtered values */
+  _inc?: InputMaybe<Users_Inc_Input>;
   /** prepend existing jsonb value of filtered columns with new jsonb value */
   _prepend?: InputMaybe<Users_Prepend_Input>;
   /** sets the columns of the filtered rows to the given values */
   _set?: InputMaybe<Users_Set_Input>;
   /** filter the rows which have to be updated */
   where: Users_Bool_Exp;
+};
+
+/** aggregate var_pop on columns */
+export type Users_Var_Pop_Fields = {
+  __typename?: 'users_var_pop_fields';
+  otp_attempts?: Maybe<Scalars['Float']['output']>;
+};
+
+/** order by var_pop() on columns of table "auth.users" */
+export type Users_Var_Pop_Order_By = {
+  otp_attempts?: InputMaybe<Order_By>;
+};
+
+/** aggregate var_samp on columns */
+export type Users_Var_Samp_Fields = {
+  __typename?: 'users_var_samp_fields';
+  otp_attempts?: Maybe<Scalars['Float']['output']>;
+};
+
+/** order by var_samp() on columns of table "auth.users" */
+export type Users_Var_Samp_Order_By = {
+  otp_attempts?: InputMaybe<Order_By>;
+};
+
+/** aggregate variance on columns */
+export type Users_Variance_Fields = {
+  __typename?: 'users_variance_fields';
+  otp_attempts?: Maybe<Scalars['Float']['output']>;
+};
+
+/** order by variance() on columns of table "auth.users" */
+export type Users_Variance_Order_By = {
+  otp_attempts?: InputMaybe<Order_By>;
 };
 
 /** Boolean expression to compare columns of type "uuid". All fields are combined with logical 'AND'. */
@@ -15736,6 +16604,19 @@ export type GeneratedBoolean_Comparison_Exp = {
   _nin?: Array<boolean> | null | undefined;
 };
 
+/** Boolean expression to compare columns of type "Float". All fields are combined with logical 'AND'. */
+export type GeneratedFloat_Comparison_Exp = {
+  _eq?: number | null | undefined;
+  _gt?: number | null | undefined;
+  _gte?: number | null | undefined;
+  _in?: Array<number> | null | undefined;
+  _is_null?: boolean | null | undefined;
+  _lt?: number | null | undefined;
+  _lte?: number | null | undefined;
+  _neq?: number | null | undefined;
+  _nin?: Array<number> | null | undefined;
+};
+
 /** Boolean expression to compare columns of type "Int". All fields are combined with logical 'AND'. */
 export type GeneratedInt_Comparison_Exp = {
   _eq?: number | null | undefined;
@@ -15912,6 +16793,7 @@ export type GeneratedActivities_Bool_Exp = {
   focus?: GeneratedString_Comparison_Exp | null | undefined;
   food_after?: GeneratedString_Array_Comparison_Exp | null | undefined;
   food_during?: GeneratedString_Array_Comparison_Exp | null | undefined;
+  gap?: GeneratedActivity_Gap_Bool_Exp | null | undefined;
   garmin_activity_id?: GeneratedBigint_Comparison_Exp | null | undefined;
   hard_tries?: GeneratedInt_Comparison_Exp | null | undefined;
   id?: GeneratedBigint_Comparison_Exp | null | undefined;
@@ -15954,6 +16836,7 @@ export type GeneratedActivities_Insert_Input = {
   focus?: string | null | undefined;
   food_after?: Array<string> | null | undefined;
   food_during?: Array<string> | null | undefined;
+  gap?: GeneratedActivity_Gap_Obj_Rel_Insert_Input | null | undefined;
   garmin_activity_id?: unknown;
   hard_tries?: number | null | undefined;
   max_hr?: number | null | undefined;
@@ -16272,6 +17155,47 @@ export type GeneratedActivities_Update_Column =
   | 'synced_at'
   /** column name */
   | 'weather';
+
+/** Boolean expression to filter rows from the table "activity_gap". All fields are combined with a logical 'AND'. */
+export type GeneratedActivity_Gap_Bool_Exp = {
+  _and?: Array<GeneratedActivity_Gap_Bool_Exp> | null | undefined;
+  _not?: GeneratedActivity_Gap_Bool_Exp | null | undefined;
+  _or?: Array<GeneratedActivity_Gap_Bool_Exp> | null | undefined;
+  activity_id?: GeneratedBigint_Comparison_Exp | null | undefined;
+  gap_ratio?: GeneratedFloat_Comparison_Exp | null | undefined;
+};
+
+/** unique or primary key constraints on table "activity_gap" */
+export type GeneratedActivity_Gap_Constraint =
+  /** unique or primary key constraint on columns "activity_id" */
+  | 'activity_gap_activity_id_idx';
+
+/** input type for inserting data into table "activity_gap" */
+export type GeneratedActivity_Gap_Insert_Input = {
+  activity_id?: unknown;
+  gap_ratio?: number | null | undefined;
+};
+
+/** input type for inserting object relation for remote table "activity_gap" */
+export type GeneratedActivity_Gap_Obj_Rel_Insert_Input = {
+  data: GeneratedActivity_Gap_Insert_Input;
+  /** upsert condition */
+  on_conflict?: GeneratedActivity_Gap_On_Conflict | null | undefined;
+};
+
+/** on_conflict condition type for table "activity_gap" */
+export type GeneratedActivity_Gap_On_Conflict = {
+  constraint: GeneratedActivity_Gap_Constraint;
+  update_columns?: Array<GeneratedActivity_Gap_Update_Column>;
+  where?: GeneratedActivity_Gap_Bool_Exp | null | undefined;
+};
+
+/** update columns of table "activity_gap" */
+export type GeneratedActivity_Gap_Update_Column =
+  /** column name */
+  | 'activity_id'
+  /** column name */
+  | 'gap_ratio';
 
 export type GeneratedActivity_Streams_Aggregate_Bool_Exp = {
   count?: GeneratedActivity_Streams_Aggregate_Bool_Exp_Count | null | undefined;
@@ -16650,6 +17574,10 @@ export type GeneratedJsonb_Comparison_Exp = {
   _has_keys_any?: Array<string> | null | undefined;
   _in?: Array<unknown> | null | undefined;
   _is_null?: boolean | null | undefined;
+  /** does the jsonpath return any item for the specified JSON value */
+  _jsonb_path_exists?: string | null | undefined;
+  /** does the jsonpath predicate check return true for the specified JSON value */
+  _jsonb_path_match?: string | null | undefined;
   _lt?: unknown;
   _lte?: unknown;
   _neq?: unknown;
@@ -16997,7 +17925,7 @@ export type GeneratedActivityDetailQueryVariables = Exact<{
 }>;
 
 
-export type GeneratedActivityDetailQuery = { activities_by_pk: { id: unknown, garmin_activity_id: unknown, name: string | null, activity_type: string | null, subtype: string | null, start_time: unknown, duration_s: unknown, distance_m: unknown, elevation_gain_m: unknown, avg_hr: number | null, max_hr: number | null, calories: number | null, avg_speed_mps: unknown, avg_power_w: unknown, feeling: number | null, effort: number | null, food_during: Array<string> | null, food_after: Array<string> | null, caffeine: string | null, weather: string | null, notes: string | null, focus: string | null, hard_tries: number | null, strength_exercises: unknown, shoe_id: unknown, shoe: { id: unknown, name: string } | null, activity_streams: Array<{ payload: unknown }> } | null };
+export type GeneratedActivityDetailQuery = { activities_by_pk: { id: unknown, garmin_activity_id: unknown, name: string | null, activity_type: string | null, subtype: string | null, start_time: unknown, duration_s: unknown, distance_m: unknown, elevation_gain_m: unknown, avg_hr: number | null, max_hr: number | null, calories: number | null, avg_speed_mps: unknown, avg_power_w: unknown, feeling: number | null, effort: number | null, food_during: Array<string> | null, food_after: Array<string> | null, caffeine: string | null, weather: string | null, notes: string | null, focus: string | null, hard_tries: number | null, strength_exercises: unknown, shoe_id: unknown, shoe: { id: unknown, name: string } | null, activity_streams: Array<{ payload: unknown }>, gap: { gap_ratio: number | null } | null } | null };
 
 export type GeneratedUpdateActivityMutationVariables = Exact<{
   id: unknown;
@@ -17180,7 +18108,7 @@ export type GeneratedDeleteWeekObjectiveMutation = { delete_week_objectives_by_p
 
 export const ActivitiesSmokeDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"ActivitiesSmoke"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"activities"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"order_by"},"value":{"kind":"ObjectValue","fields":[{"kind":"ObjectField","name":{"kind":"Name","value":"start_time"},"value":{"kind":"EnumValue","value":"desc_nulls_last"}}]}},{"kind":"Argument","name":{"kind":"Name","value":"limit"},"value":{"kind":"IntValue","value":"25"}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"garmin_activity_id"}},{"kind":"Field","name":{"kind":"Name","value":"name"}},{"kind":"Field","name":{"kind":"Name","value":"activity_type"}},{"kind":"Field","name":{"kind":"Name","value":"subtype"}},{"kind":"Field","name":{"kind":"Name","value":"start_time"}},{"kind":"Field","name":{"kind":"Name","value":"duration_s"}},{"kind":"Field","name":{"kind":"Name","value":"distance_m"}}]}}]}}]} as unknown as DocumentNode<GeneratedActivitiesSmokeQuery, GeneratedActivitiesSmokeQueryVariables>;
 export const CalendarActivitiesDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"CalendarActivities"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"activities"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"order_by"},"value":{"kind":"ObjectValue","fields":[{"kind":"ObjectField","name":{"kind":"Name","value":"start_time"},"value":{"kind":"EnumValue","value":"desc_nulls_last"}}]}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"name"}},{"kind":"Field","name":{"kind":"Name","value":"activity_type"}},{"kind":"Field","name":{"kind":"Name","value":"subtype"}},{"kind":"Field","name":{"kind":"Name","value":"start_time"}},{"kind":"Field","name":{"kind":"Name","value":"duration_s"}},{"kind":"Field","name":{"kind":"Name","value":"distance_m"}},{"kind":"Field","name":{"kind":"Name","value":"elevation_gain_m"}},{"kind":"Field","name":{"kind":"Name","value":"start_lat"}},{"kind":"Field","name":{"kind":"Name","value":"start_lng"}},{"kind":"Field","name":{"kind":"Name","value":"feeling"}},{"kind":"Field","name":{"kind":"Name","value":"effort"}},{"kind":"Field","name":{"kind":"Name","value":"caffeine"}},{"kind":"Field","name":{"kind":"Name","value":"focus"}},{"kind":"Field","name":{"kind":"Name","value":"shoe_id"}}]}}]}}]} as unknown as DocumentNode<GeneratedCalendarActivitiesQuery, GeneratedCalendarActivitiesQueryVariables>;
-export const ActivityDetailDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"ActivityDetail"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"id"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"bigint"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"activities_by_pk"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"id"},"value":{"kind":"Variable","name":{"kind":"Name","value":"id"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"garmin_activity_id"}},{"kind":"Field","name":{"kind":"Name","value":"name"}},{"kind":"Field","name":{"kind":"Name","value":"activity_type"}},{"kind":"Field","name":{"kind":"Name","value":"subtype"}},{"kind":"Field","name":{"kind":"Name","value":"start_time"}},{"kind":"Field","name":{"kind":"Name","value":"duration_s"}},{"kind":"Field","name":{"kind":"Name","value":"distance_m"}},{"kind":"Field","name":{"kind":"Name","value":"elevation_gain_m"}},{"kind":"Field","name":{"kind":"Name","value":"avg_hr"}},{"kind":"Field","name":{"kind":"Name","value":"max_hr"}},{"kind":"Field","name":{"kind":"Name","value":"calories"}},{"kind":"Field","name":{"kind":"Name","value":"avg_speed_mps"}},{"kind":"Field","name":{"kind":"Name","value":"avg_power_w"}},{"kind":"Field","name":{"kind":"Name","value":"feeling"}},{"kind":"Field","name":{"kind":"Name","value":"effort"}},{"kind":"Field","name":{"kind":"Name","value":"food_during"}},{"kind":"Field","name":{"kind":"Name","value":"food_after"}},{"kind":"Field","name":{"kind":"Name","value":"caffeine"}},{"kind":"Field","name":{"kind":"Name","value":"weather"}},{"kind":"Field","name":{"kind":"Name","value":"notes"}},{"kind":"Field","name":{"kind":"Name","value":"focus"}},{"kind":"Field","name":{"kind":"Name","value":"hard_tries"}},{"kind":"Field","name":{"kind":"Name","value":"strength_exercises"}},{"kind":"Field","name":{"kind":"Name","value":"shoe_id"}},{"kind":"Field","name":{"kind":"Name","value":"shoe"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"name"}}]}},{"kind":"Field","name":{"kind":"Name","value":"activity_streams"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"payload"}}]}}]}}]}}]} as unknown as DocumentNode<GeneratedActivityDetailQuery, GeneratedActivityDetailQueryVariables>;
+export const ActivityDetailDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"ActivityDetail"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"id"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"bigint"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"activities_by_pk"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"id"},"value":{"kind":"Variable","name":{"kind":"Name","value":"id"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"garmin_activity_id"}},{"kind":"Field","name":{"kind":"Name","value":"name"}},{"kind":"Field","name":{"kind":"Name","value":"activity_type"}},{"kind":"Field","name":{"kind":"Name","value":"subtype"}},{"kind":"Field","name":{"kind":"Name","value":"start_time"}},{"kind":"Field","name":{"kind":"Name","value":"duration_s"}},{"kind":"Field","name":{"kind":"Name","value":"distance_m"}},{"kind":"Field","name":{"kind":"Name","value":"elevation_gain_m"}},{"kind":"Field","name":{"kind":"Name","value":"avg_hr"}},{"kind":"Field","name":{"kind":"Name","value":"max_hr"}},{"kind":"Field","name":{"kind":"Name","value":"calories"}},{"kind":"Field","name":{"kind":"Name","value":"avg_speed_mps"}},{"kind":"Field","name":{"kind":"Name","value":"avg_power_w"}},{"kind":"Field","name":{"kind":"Name","value":"feeling"}},{"kind":"Field","name":{"kind":"Name","value":"effort"}},{"kind":"Field","name":{"kind":"Name","value":"food_during"}},{"kind":"Field","name":{"kind":"Name","value":"food_after"}},{"kind":"Field","name":{"kind":"Name","value":"caffeine"}},{"kind":"Field","name":{"kind":"Name","value":"weather"}},{"kind":"Field","name":{"kind":"Name","value":"notes"}},{"kind":"Field","name":{"kind":"Name","value":"focus"}},{"kind":"Field","name":{"kind":"Name","value":"hard_tries"}},{"kind":"Field","name":{"kind":"Name","value":"strength_exercises"}},{"kind":"Field","name":{"kind":"Name","value":"shoe_id"}},{"kind":"Field","name":{"kind":"Name","value":"shoe"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"name"}}]}},{"kind":"Field","name":{"kind":"Name","value":"activity_streams"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"payload"}}]}},{"kind":"Field","name":{"kind":"Name","value":"gap"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"gap_ratio"}}]}}]}}]}}]} as unknown as DocumentNode<GeneratedActivityDetailQuery, GeneratedActivityDetailQueryVariables>;
 export const UpdateActivityDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"UpdateActivity"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"id"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"bigint"}}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"set"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"activities_set_input"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"update_activities_by_pk"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"pk_columns"},"value":{"kind":"ObjectValue","fields":[{"kind":"ObjectField","name":{"kind":"Name","value":"id"},"value":{"kind":"Variable","name":{"kind":"Name","value":"id"}}}]}},{"kind":"Argument","name":{"kind":"Name","value":"_set"},"value":{"kind":"Variable","name":{"kind":"Name","value":"set"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"name"}},{"kind":"Field","name":{"kind":"Name","value":"subtype"}},{"kind":"Field","name":{"kind":"Name","value":"feeling"}},{"kind":"Field","name":{"kind":"Name","value":"effort"}},{"kind":"Field","name":{"kind":"Name","value":"food_during"}},{"kind":"Field","name":{"kind":"Name","value":"food_after"}},{"kind":"Field","name":{"kind":"Name","value":"caffeine"}},{"kind":"Field","name":{"kind":"Name","value":"weather"}},{"kind":"Field","name":{"kind":"Name","value":"notes"}},{"kind":"Field","name":{"kind":"Name","value":"focus"}},{"kind":"Field","name":{"kind":"Name","value":"hard_tries"}},{"kind":"Field","name":{"kind":"Name","value":"strength_exercises"}},{"kind":"Field","name":{"kind":"Name","value":"shoe_id"}},{"kind":"Field","name":{"kind":"Name","value":"shoe"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"name"}}]}}]}}]}}]} as unknown as DocumentNode<GeneratedUpdateActivityMutation, GeneratedUpdateActivityMutationVariables>;
 export const FoodOptionsDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"FoodOptions"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"food_options"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"order_by"},"value":{"kind":"ObjectValue","fields":[{"kind":"ObjectField","name":{"kind":"Name","value":"value"},"value":{"kind":"EnumValue","value":"asc"}}]}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"value"}}]}}]}}]} as unknown as DocumentNode<GeneratedFoodOptionsQuery, GeneratedFoodOptionsQueryVariables>;
 export const ExercisesDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"Exercises"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"exercises"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"order_by"},"value":{"kind":"ObjectValue","fields":[{"kind":"ObjectField","name":{"kind":"Name","value":"name"},"value":{"kind":"EnumValue","value":"asc"}}]}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"name"}},{"kind":"Field","name":{"kind":"Name","value":"categories"}}]}}]}}]} as unknown as DocumentNode<GeneratedExercisesQuery, GeneratedExercisesQueryVariables>;

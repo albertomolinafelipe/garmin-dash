@@ -245,6 +245,8 @@ export interface ActivityDetail extends CalendarActivity {
 	strength_exercises: unknown;
 	shoe: { id: number | string; name: string } | null;
 	activity_streams: { payload: ActivityStreamPayload }[];
+	// Grade adjusted pace ratio (activity_gap); runs with samples only.
+	gap: { gap_ratio: number | string | null } | null;
 }
 
 export function useActivity(

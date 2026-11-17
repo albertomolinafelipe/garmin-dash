@@ -65,6 +65,9 @@ query ActivityDetail($id: bigint!) {
     activity_streams {
       payload
     }
+    gap {
+      gap_ratio
+    }
   }
 }
 
