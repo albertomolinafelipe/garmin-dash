@@ -11,6 +11,8 @@ dist/
 *.tsbuildinfo
 dashboard/vite.config.js
 dashboard/vite.config.d.ts
+# tsc emit output; the sources are .ts/.tsx
+dashboard/src/**/*.js
 .DS_Store
 
 # nhost-code agent scratch artifacts

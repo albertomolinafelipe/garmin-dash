@@ -41,12 +41,15 @@ import {
 	DialogHeader,
 	DialogTitle,
 } from "@/components/ui/dialog";
-import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 const TerrainRouteMap = lazy(() =>
 	import("@/components/TerrainRouteMap").then((m) => ({
 		default: m.TerrainRouteMap,
 	})),
+);
+const TerrainMap = lazy(() =>
+	import("@/components/TerrainMap").then((m) => ({ default: m.TerrainMap })),
 );
 import {
 	type ChartConfig,
@@ -103,12 +106,17 @@ function elapsed(seconds: number): string {
 	return hours ? `${hours}:${String(minutes).padStart(2, "0")}` : `${minutes}m`;
 }
 
-type MapMode = "2d" | "3d";
+// Satellite: Stadia imagery (Leaflet). Terrain: flat topo map with hillshade and
+// contours (MapLibre). 3D: MapTiler outdoor style with 3D terrain.
+type MapMode = "satellite" | "terrain" | "3d";
 
-// Header controls follow the Analysis panels: ghost buttons in muted text that
-// switch to the foreground colour when on, rather than outlined boxes.
-const SEGMENT =
-	"text-muted-foreground hover:text-foreground h-6 px-1.5 text-xs data-[state=on]:bg-transparent data-[state=on]:text-foreground";
+// Map mode tabs, shrunk to fit the card header next to the expand button and
+// recoloured to sit on the card: an outlined track instead of the stock grey
+// fill, muted labels, and the active tab in the accent colour (the stock dark
+// variant's translucent input fill barely separates from the track).
+const MAP_TAB_LIST = "h-7 border bg-transparent p-0.5";
+const MAP_TAB =
+	"text-muted-foreground dark:text-muted-foreground hover:text-foreground px-2 text-xs data-[state=active]:bg-accent dark:data-[state=active]:bg-accent data-[state=active]:text-foreground dark:data-[state=active]:border-transparent data-[state=active]:shadow-none";
 
 function RouteMap({
 	track,
@@ -139,19 +147,22 @@ function RouteMap({
 			<CardHeader className="flex flex-row items-center justify-between px-4">
 				<CardTitle className="text-sm">Route</CardTitle>
 				<div className="flex items-center gap-3">
-					<ToggleGroup
-						type="single"
+					<Tabs
 						value={mode}
-						onValueChange={(value) => value && onModeChange(value as MapMode)}
-						className="gap-0"
+						onValueChange={(value) => onModeChange(value as MapMode)}
 					>
-						<ToggleGroupItem value="2d" className={SEGMENT}>
-							2D
-						</ToggleGroupItem>
-						<ToggleGroupItem value="3d" className={SEGMENT}>
-							3D
-						</ToggleGroupItem>
-					</ToggleGroup>
+						<TabsList className={MAP_TAB_LIST} aria-label="Map style">
+							<TabsTrigger value="satellite" className={MAP_TAB}>
+								Satellite
+							</TabsTrigger>
+							<TabsTrigger value="terrain" className={MAP_TAB}>
+								Terrain
+							</TabsTrigger>
+							<TabsTrigger value="3d" className={MAP_TAB}>
+								3D
+							</TabsTrigger>
+						</TabsList>
+					</Tabs>
 					<Button
 						variant="ghost"
 						size="icon"
@@ -174,6 +185,16 @@ function RouteMap({
 							}
 						>
 							<TerrainRouteMap track={track} segments={segments} marker={marker} />
+						</Suspense>
+					) : mode === "terrain" ? (
+						<Suspense
+							fallback={
+								<div className="text-muted-foreground flex h-full items-center justify-center text-sm">
+									Loading terrain…
+								</div>
+							}
+						>
+							<TerrainMap track={track} segments={segments} marker={marker} />
 						</Suspense>
 					) : (
 						<MapContainer
@@ -684,8 +705,8 @@ export function ActivityDetail() {
 	const [hoverIdx, setHoverIdx] = useState<number | null>(null);
 	// Grade colouring is opt-in, switched from the elevation chart.
 	const [showGrade, setShowGrade] = useState(false);
-	// Shared by the inline map and the expanded view, so 2D/3D carries over.
-	const [mapMode, setMapMode] = useState<MapMode>("2d");
+	// Shared by the inline map and the expanded view, so the map mode carries over.
+	const [mapMode, setMapMode] = useState<MapMode>("terrain");
 	const [expanded, setExpanded] = useState(false);
 	const { data: samplesData } = useActivitySamples(id);
 	const sample = useMemo(

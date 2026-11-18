@@ -7,10 +7,12 @@ import { buildSamplePoints } from "@/lib/samples";
 import type { ProfilePoint } from "./elevation-sparkline";
 import { eventInfo } from "./model";
 
-// Leaflet drags in its own CSS bundle, so keep it out of the main chunk: the
-// preview is the only calendar surface that needs a map.
-const RoutePreviewMap = lazy(() =>
-	import("./route-preview-map").then((m) => ({ default: m.RoutePreviewMap })),
+// MapLibre is large, so keep it out of the main chunk: the preview is the only
+// calendar surface that needs a map. Only one hover card is open at a time, so
+// a WebGL map per card is affordable here (unlike the activities grid, which
+// keeps Leaflet thumbnails).
+const TerrainMap = lazy(() =>
+	import("@/components/TerrainMap").then((m) => ({ default: m.TerrainMap })),
 );
 
 // Recharts is large and the calendar itself never charts anything, so keep the
@@ -92,7 +94,9 @@ export function ActivityPreview({
 						</div>
 					}
 				>
-					<RoutePreviewMap track={track} className={PREVIEW_HEIGHT} />
+					<div className={`isolate overflow-hidden ${PREVIEW_HEIGHT}`}>
+						<TerrainMap track={track} interactive={false} padding={12} />
+					</div>
 				</Suspense>
 			) : null}
 			<div className="flex flex-col gap-2 p-3">
