@@ -15,6 +15,9 @@
   "dependencies": {
     "@iconify/react": "^6.0.2",
     "@maptiler/sdk": "^4.0.2",
+    "@musclemap/assets": "^1.1.0",
+    "@musclemap/core": "^1.1.0",
+    "@musclemap/react": "^1.1.0",
     "@nhost/nhost-js": "^4.8.0",
     "@radix-ui/react-alert-dialog": "^1.1.23",
     "@radix-ui/react-collapsible": "^1.1.20",

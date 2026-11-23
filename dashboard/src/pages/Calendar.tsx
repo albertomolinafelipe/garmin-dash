@@ -339,6 +339,20 @@ function CalendarInner() {
 										const offMonth = day.getMonth() !== cursor.getMonth();
 										const key = dayKey(day);
 										const events = byDay.get(key) ?? [];
+										// With journal entries, the day number moves into the first
+										// entry's chip rather than taking a row of its own.
+										const hasJournal =
+											(journalByDay.get(key)?.length ?? 0) > 0;
+										const dayNumber = (
+											<span
+												className={cn(
+													"text-muted-foreground text-xs font-normal",
+													offMonth && "opacity-50",
+												)}
+											>
+												{day.getDate()}
+											</span>
+										);
 										return (
 											<ScrollableDayCell
 												key={key}
@@ -358,19 +372,22 @@ function CalendarInner() {
 													rangeDrag.inRange(key) && "bg-primary/10",
 												)}
 											>
-												<div
-													className={cn(
-														"text-muted-foreground px-1 pt-1 pb-0.5 text-right text-xs",
-														offMonth && "opacity-50",
-													)}
-												>
-													{day.getDate()}
-												</div>
-										<div className="flex min-h-0 flex-1 flex-col p-1 pt-0">
+												{!hasJournal && (
+													<div className="px-1 pt-1 pb-0.5 text-right leading-none">
+														{dayNumber}
+													</div>
+												)}
+										<div
+											className={cn(
+												"flex min-h-0 flex-1 flex-col p-1",
+												!hasJournal && "pt-0",
+											)}
+										>
 											<DayJournal
 												day={day}
 												byDay={journalByDay}
 												kinds={journalKinds}
+												dayLabel={dayNumber}
 												onEdit={(entry: JournalEntry) =>
 													setJournalTarget({ day, entry })
 												}

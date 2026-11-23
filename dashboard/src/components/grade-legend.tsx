@@ -1,25 +1,44 @@
 import { GRADE_BANDS } from "@/lib/grade";
 import { cn } from "@/lib/utils";
 
-// Colour key for grade-coloured routes and profiles, flat to steep.
+// Colour key for grade-coloured routes and profiles, flat to steep: one
+// segmented bar with each threshold written once, under the join between two
+// colours, and a single "%" at the end -- rather than a swatch and a range
+// label per band. Each segment still carries its full range as a tooltip.
 export function GradeLegend({ className }: { className?: string }) {
 	return (
 		<div
+			role="img"
+			aria-label={`Grade: ${GRADE_BANDS.map((b) => b.label).join(", ")}`}
 			className={cn(
-				"text-muted-foreground flex flex-wrap items-center gap-x-3 gap-y-1 text-xs tabular-nums",
+				"text-muted-foreground flex items-start gap-1 text-[10px] leading-none tabular-nums",
 				className,
 			)}
 		>
-			{GRADE_BANDS.map((band) => (
-				<span key={band.label} className="flex items-center gap-1">
-					<span
-						className="size-2 rounded-[2px]"
-						style={{ backgroundColor: band.color }}
-						aria-hidden
-					/>
-					{band.label}
-				</span>
-			))}
+			<div className="flex">
+				{GRADE_BANDS.map((band, i) => (
+					<div
+						key={band.label}
+						title={band.label}
+						className="relative w-5 pb-3"
+					>
+						<div
+							className={cn(
+								"h-1.5",
+								i === 0 && "rounded-l-full",
+								i === GRADE_BANDS.length - 1 && "rounded-r-full",
+							)}
+							style={{ backgroundColor: band.color }}
+						/>
+						{i > 0 && (
+							<span className="absolute top-2.5 left-0 -translate-x-1/2">
+								{band.min}
+							</span>
+						)}
+					</div>
+				))}
+			</div>
+			<span className="pt-2.5">%</span>
 		</div>
 	);
 }

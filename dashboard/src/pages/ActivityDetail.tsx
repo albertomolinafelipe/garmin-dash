@@ -30,6 +30,7 @@ import { ClimbingAnnotation } from "@/components/annotations/ClimbingAnnotation"
 import { RunningAnnotation } from "@/components/annotations/RunningAnnotation";
 import { ShoeField } from "@/components/annotations/shoe-field";
 import { StrengthAnnotation } from "@/components/annotations/StrengthAnnotation";
+import { MuscleMapCard } from "@/components/muscle-map";
 import { useAnnotationSave } from "@/components/annotations/use-annotation-save";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -848,7 +849,9 @@ export function ActivityDetail() {
 			<div
 				className={cn(
 					"grid gap-4",
-					hasMap || hasChart ? "lg:grid-cols-2" : "lg:w-1/2",
+					hasMap || hasChart || category === "strength"
+						? "lg:grid-cols-2"
+						: "lg:w-1/2",
 					hasMap ? "items-stretch" : "items-start",
 				)}
 			>
@@ -906,6 +909,7 @@ export function ActivityDetail() {
 							})()}
 						</CardContent>
 					</Card>
+					{category === "strength" && <MuscleMapCard activity={activity} />}
 				</div>
 			</div>
 		</div>

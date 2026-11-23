@@ -111,6 +111,24 @@ function parseDayKey(key: string): Date | null {
 	return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
 }
 
+// The last day an entry is drawn on, as a 'YYYY-MM-DD' key. An open entry runs
+// up to today (or just its start day while that is still in the future). An end
+// that is unparseable or before the start collapses to the start day:
+// journal_entries_date_order rules this out in the DB, but silently dropping a
+// row here would be the worst way to find that out.
+export function entryEndKey(
+	entry: JournalEntry,
+	today: Date = new Date(),
+): string {
+	const todayKey = dayKey(today);
+	const endKey =
+		entry.end_date ??
+		(entry.start_date > todayKey ? entry.start_date : todayKey);
+	return parseDayKey(endKey) && endKey >= entry.start_date
+		? endKey
+		: entry.start_date;
+}
+
 // Ceiling on the days one entry may paint. A years-long open injury would
 // otherwise add a bucket per day for every day since it started.
 const MAX_ENTRY_DAYS = 400;
@@ -127,18 +145,10 @@ export function indexJournalEntries(
 	today: Date = new Date(),
 ): Map<string, JournalEntry[]> {
 	const map = new Map<string, JournalEntry[]>();
-	const todayKey = dayKey(today);
 	for (const entry of entries) {
 		const start = parseDayKey(entry.start_date);
 		if (!start) continue;
-		const endKey =
-			entry.end_date ??
-			(entry.start_date > todayKey ? entry.start_date : todayKey);
-		// An end that is unparseable or before the start still shows the entry on
-		// its start day. journal_entries_date_order rules this out in the DB, but
-		// silently dropping a row here would be the worst way to find that out.
-		const parsedEnd = parseDayKey(endKey);
-		const end = parsedEnd && parsedEnd >= start ? parsedEnd : start;
+		const end = parseDayKey(entryEndKey(entry, today)) ?? start;
 		let cursor = start;
 		for (let i = 0; i < MAX_ENTRY_DAYS && cursor <= end; i++) {
 			const key = dayKey(cursor);
