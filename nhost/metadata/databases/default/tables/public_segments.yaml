@@ -1,0 +1,34 @@
+table:
+  name: segments
+  schema: public
+object_relationships:
+  - name: source_activity
+    using:
+      foreign_key_constraint_on: source_activity_id
+array_relationships:
+  - name: efforts
+    using:
+      foreign_key_constraint_on:
+        column: segment_id
+        table:
+          name: segment_efforts
+          schema: public
+# Segments are created through the save_segment mutation, which builds the line
+# from the samples; only the name is edited by hand.
+select_permissions:
+  - role: user
+    permission:
+      columns: "*"
+      filter: {}
+      allow_aggregations: true
+update_permissions:
+  - role: user
+    permission:
+      columns:
+        - name
+      filter: {}
+      check: {}
+delete_permissions:
+  - role: user
+    permission:
+      filter: {}

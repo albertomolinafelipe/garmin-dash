@@ -1,0 +1,7 @@
+function:
+  name: save_segment
+  schema: public
+configuration:
+  exposed_as: mutation
+permissions:
+  - role: user

@@ -1,0 +1,17 @@
+table:
+  name: segment_efforts
+  schema: public
+object_relationships:
+  - name: activity
+    using:
+      foreign_key_constraint_on: activity_id
+  - name: segment
+    using:
+      foreign_key_constraint_on: segment_id
+# Derived by matching; read-only.
+select_permissions:
+  - role: user
+    permission:
+      columns: "*"
+      filter: {}
+      allow_aggregations: true

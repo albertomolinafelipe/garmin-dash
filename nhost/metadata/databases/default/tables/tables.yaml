@@ -11,6 +11,8 @@
 - "!include public_journal_entries.yaml"
 - "!include public_journal_kinds.yaml"
 - "!include public_races.yaml"
+- "!include public_segment_efforts.yaml"
+- "!include public_segments.yaml"
 - "!include public_shoes.yaml"
 - "!include public_sleep.yaml"
 - "!include public_sports.yaml"

@@ -23,6 +23,13 @@ array_relationships:
         table:
           name: activity_streams
           schema: public
+  - name: segment_efforts
+    using:
+      foreign_key_constraint_on:
+        column: activity_id
+        table:
+          name: segment_efforts
+          schema: public
 select_permissions:
   - role: user
     permission:

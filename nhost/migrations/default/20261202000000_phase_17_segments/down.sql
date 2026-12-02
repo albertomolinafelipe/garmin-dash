@@ -1,0 +1,12 @@
+DROP FUNCTION public.save_segment(bigint, integer, integer, text);
+DROP FUNCTION public.match_segment(bigint);
+DROP FUNCTION public.match_activity(bigint);
+DROP FUNCTION public.match_efforts(bigint, bigint);
+DROP FUNCTION public.segment_passes(bigint, geometry, double precision);
+DROP FUNCTION public.refresh_activity_track(bigint);
+DROP TABLE public.activity_tracks;
+DROP TABLE public.segment_efforts;
+DROP TABLE public.segments;
+DROP FUNCTION public.sample_range_stats(bigint, timestamptz, timestamptz);
+DROP FUNCTION public.climb_totals(real[], double precision);
+DROP FUNCTION public.activity_sport(text, text);
