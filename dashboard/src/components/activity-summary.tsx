@@ -185,12 +185,17 @@ function SummaryLayout({ s, name, date }: VariantProps) {
 					<Meta s={s} date={date} />
 				</div>
 			</div>
-			<div className="grid w-3/5 grid-cols-3 content-center gap-x-6 gap-y-4 self-stretch border-l px-6 py-6">
+			{/* Columns as wide as their contents, spread across the panel with
+			    equal padding on both sides, so the divider-to-text gap matches the
+			    space after the last. Each column stays left-aligned. */}
+			<div className="grid w-3/5 grid-cols-[repeat(3,max-content)] content-evenly justify-between gap-x-6 gap-y-4 self-stretch border-l px-16 py-6">
 				{stats.map((stat) => (
-					<div key={stat.label} className="flex items-center gap-3">
+					// Unlabelled on screen: the icon and unit say what each number is.
+					// The label stays as a hover title and for screen readers.
+					<div key={stat.label} className="flex items-center gap-3" title={stat.label}>
 						<stat.icon className="size-5 shrink-0" style={{ color: s.color }} />
-						<div className="min-w-0 space-y-1">
-							<div className="text-muted-foreground text-sm">{stat.label}</div>
+						<div className="min-w-0">
+							<span className="sr-only">{stat.label}</span>
 							<div className="flex flex-wrap items-baseline gap-x-2">
 								<StatValue stat={stat} size="md" />
 								{stat.sub && (

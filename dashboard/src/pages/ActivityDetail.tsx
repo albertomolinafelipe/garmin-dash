@@ -7,6 +7,7 @@ import {
 	Heart,
 	Mountain,
 	Route,
+	X,
 } from "lucide-react";
 import type { LatLngBoundsExpression, LatLngExpression } from "leaflet";
 import "leaflet/dist/leaflet.css";
@@ -16,6 +17,7 @@ import {
 	MapContainer,
 	Polyline,
 	TileLayer,
+	ZoomControl,
 	useMap,
 } from "react-leaflet";
 
@@ -25,6 +27,8 @@ import {
 	CartesianGrid,
 	ComposedChart,
 	Line,
+	ReferenceArea,
+	ReferenceLine,
 	XAxis,
 	YAxis,
 } from "recharts";
@@ -41,7 +45,7 @@ import { useAnnotationSave } from "@/components/annotations/use-annotation-save"
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import {
 	Dialog,
 	DialogContent,
@@ -80,6 +84,7 @@ import {
 	STADIA_MAX_ZOOM,
 	routeCasingColor,
 	routeColor,
+	SELECTION_COLOR,
 	STADIA_SATELLITE_TILE_URL,
 } from "@/lib/map-tiles";
 import { KEEP_IN_VIEW_MARGIN } from "@/lib/keep-in-view";
@@ -100,13 +105,24 @@ import {
 	routeSegments,
 } from "@/lib/grade";
 import { gapRatio } from "@/lib/gap";
-import { type SamplePoint, buildSamplePoints } from "@/lib/samples";
+import {
+	type RangeStats,
+	type SamplePoint,
+	buildSamplePoints,
+	kmMarks,
+	rangeStats,
+} from "@/lib/samples";
 import { raceIcon as RaceIcon } from "@/lib/plans";
 
 const HR = "#E46876";
 const ExpandIcon = iconifyIcon("mdi:arrow-expand");
 const CollapseIcon = iconifyIcon("mdi:arrow-collapse");
 const ELEVATION = "#7AA89F";
+const SELECTION = SELECTION_COLOR;
+// Chart tooltips in the card/popover surface rather than the stock page
+// background, which in dark mode is near-black against the grey cards.
+const TOOLTIP_CLASS =
+	"bg-popover text-popover-foreground border-border shadow-md";
 
 function elapsed(seconds: number): string {
 	const hours = Math.floor(seconds / 3600);
@@ -136,7 +152,7 @@ function KeepMarkerInView({ marker }: { marker: { lat: number; lng: number } }) 
 // recoloured to sit on the card: an outlined track instead of the stock grey
 // fill, muted labels, and the active tab in the accent colour (the stock dark
 // variant's translucent input fill barely separates from the track).
-const MAP_TAB_LIST = "h-7 border bg-transparent p-0.5";
+const MAP_TAB_LIST = "bg-background/90 h-7 border p-0.5 shadow-sm backdrop-blur";
 const MAP_TAB =
 	"text-muted-foreground dark:text-muted-foreground hover:text-foreground px-2 text-xs data-[state=active]:bg-accent dark:data-[state=active]:bg-accent data-[state=active]:text-foreground dark:data-[state=active]:border-transparent data-[state=active]:shadow-none";
 
@@ -144,19 +160,28 @@ function RouteMap({
 	track,
 	segments,
 	marker,
+	range,
 	mode,
 	onModeChange,
 	expanded,
 	onExpandedChange,
+	showGrade,
+	onShowGradeChange,
 }: {
 	track: { lat: number; lng: number }[];
 	// Grade-coloured pieces of the track; without them it draws in one colour.
 	segments?: RouteSegment[];
 	marker?: { lat: number; lng: number } | null;
+	// Stretch of track selected on the profile, drawn highlighted over the route.
+	range?: { lat: number; lng: number }[] | null;
 	mode: MapMode;
 	onModeChange: (mode: MapMode) => void;
 	expanded: boolean;
 	onExpandedChange: (value: boolean) => void;
+	// Grade colouring for the map and the elevation profile; the toggle is
+	// hidden when there is no elevation to grade.
+	showGrade?: boolean;
+	onShowGradeChange?: (value: boolean) => void;
 }) {
 	const positions: LatLngExpression[] = track.map((point) => [
 		point.lat,
@@ -165,10 +190,13 @@ function RouteMap({
 	const bounds = positions as LatLngBoundsExpression;
 
 	return (
-		<Card className="flex h-full flex-col gap-3 overflow-hidden py-4">
-			<CardHeader className="flex flex-row items-center justify-between px-4">
-				<CardTitle className="text-sm">Route</CardTitle>
-				<div className="flex items-center gap-3">
+		<Card className="flex h-full flex-col overflow-hidden py-4">
+			<CardContent className="min-h-0 flex-1 px-4">
+				<div className="relative isolate h-full min-h-[320px] overflow-hidden rounded-lg border">
+				{/* Map controls float over the map's top-left corner; the maps keep
+				    their own zoom buttons top-right, clear of these. z-index beats
+				    Leaflet's panes (up to 1000) inside this isolated stack. */}
+				<div className="absolute top-2 left-2 z-[1100] flex items-center gap-1.5">
 					<Tabs
 						value={mode}
 						onValueChange={(value) => onModeChange(value as MapMode)}
@@ -188,16 +216,31 @@ function RouteMap({
 					<Button
 						variant="ghost"
 						size="icon"
-						className="text-muted-foreground size-6"
+						className="bg-background/90 text-muted-foreground hover:text-foreground size-7 border shadow-sm backdrop-blur"
 						aria-label={expanded ? "Collapse route" : "Expand route"}
 						onClick={() => onExpandedChange(!expanded)}
 					>
 						{expanded ? <CollapseIcon size={16} /> : <ExpandIcon size={16} />}
 					</Button>
+					{onShowGradeChange && (
+						<Button
+							variant="ghost"
+							size="icon"
+							className="bg-background/90 hover:text-foreground size-7 border shadow-sm backdrop-blur"
+							aria-label="Colour by grade"
+							title="Colour by grade"
+							aria-pressed={showGrade}
+							onClick={() => onShowGradeChange(!showGrade)}
+						>
+							<Mountain
+								className={cn(
+									"size-4",
+									showGrade ? "text-foreground" : "text-muted-foreground",
+								)}
+							/>
+						</Button>
+					)}
 				</div>
-			</CardHeader>
-			<CardContent className="min-h-0 flex-1 px-4">
-				<div className="isolate h-full min-h-[320px] overflow-hidden rounded-lg border">
 					{mode === "3d" ? (
 						<Suspense
 							fallback={
@@ -206,7 +249,12 @@ function RouteMap({
 								</div>
 							}
 						>
-							<TerrainRouteMap track={track} segments={segments} marker={marker} />
+							<TerrainRouteMap
+								track={track}
+								segments={segments}
+								marker={marker}
+								range={range}
+							/>
 						</Suspense>
 					) : mode === "terrain" ? (
 						<Suspense
@@ -216,15 +264,22 @@ function RouteMap({
 								</div>
 							}
 						>
-							<TerrainMap track={track} segments={segments} marker={marker} />
+							<TerrainMap
+								track={track}
+								segments={segments}
+								marker={marker}
+								range={range}
+							/>
 						</Suspense>
 					) : (
 						<MapContainer
 							bounds={bounds}
 							boundsOptions={{ padding: [20, 20] }}
 							gestureHandling
+							zoomControl={false}
 							className="route-map h-full w-full"
 						>
+							<ZoomControl position="topright" />
 							<TileLayer
 								url={STADIA_SATELLITE_TILE_URL}
 								detectRetina
@@ -254,6 +309,12 @@ function RouteMap({
 									pathOptions={{ color: routeColor(), weight: 3.5, opacity: 0.95 }}
 								/>
 							)}
+							{range && (
+								<Polyline
+									positions={range.map((p) => [p.lat, p.lng])}
+									pathOptions={{ color: SELECTION_COLOR, weight: 3.5, opacity: 1 }}
+								/>
+							)}
 							{marker && <KeepMarkerInView marker={marker} />}
 							{marker && (
 								<CircleMarker
@@ -273,6 +334,11 @@ function RouteMap({
 			</CardContent>
 		</Card>
 	);
+}
+
+// The y axes start at 0, whose label only crowds the x-axis labels below it.
+function hideZero(value: number): string {
+	return value === 0 ? "" : String(value);
 }
 
 function mergeStreams(hr: StreamSample[], elevation: StreamSample[]) {
@@ -299,27 +365,27 @@ function StreamChart({
 	elevation,
 	onHover,
 	contentClassName,
+	className,
 }: {
 	hr: StreamSample[];
 	elevation: StreamSample[];
 	onHover?: (t: number | null) => void;
 	contentClassName?: string;
+	className?: string;
 }) {
 	const rows = useMemo(() => mergeStreams(hr, elevation), [hr, elevation]);
 	const hasHr = hr.length > 0;
 	const hasElevation = elevation.length > 0;
 	return (
-		<Card className="gap-3 py-4">
-			<CardHeader className="px-4">
-				<CardTitle className="text-sm">
-					{hasElevation ? "Heart rate & elevation" : "Heart rate"}
-				</CardTitle>
-			</CardHeader>
-			<CardContent className={cn("h-[296px] px-4 pb-1", contentClassName)}>
-				<ChartContainer config={streamConfig} className="aspect-auto h-full w-full">
+		<Card className={cn("gap-3 py-4", className)}>
+			<CardContent className={cn("relative h-[296px] px-4 pb-1", contentClassName)}>
+				<ChartContainer
+					config={streamConfig}
+					className="absolute inset-x-4 top-0 bottom-1 aspect-auto"
+				>
 					<ComposedChart
 						data={rows}
-						margin={{ top: 5, right: 2, left: 0 }}
+						margin={{ top: 10, right: 2, left: 0 }}
 						onMouseMove={(state) => {
 							const label = state?.activeLabel;
 							onHover?.(label == null ? null : Number(label));
@@ -343,10 +409,12 @@ function StreamChart({
 							tickLine={false}
 							axisLine={false}
 							minTickGap={35}
+							tickMargin={8}
 						/>
 						<YAxis
 							yAxisId="hr"
 							width={34}
+							tickFormatter={hideZero}
 							tickLine={false}
 							axisLine={false}
 							hide={!hasHr}
@@ -355,6 +423,7 @@ function StreamChart({
 							yAxisId="elevation"
 							orientation="right"
 							width={38}
+							tickFormatter={hideZero}
 							tickLine={false}
 							axisLine={false}
 							hide={!hasElevation}
@@ -362,6 +431,7 @@ function StreamChart({
 						<ChartTooltip
 							content={
 								<ChartTooltipContent
+									className={TOOLTIP_CLASS}
 									hideLabel
 									formatter={(value, name) => {
 										if (value == null || Number.isNaN(Number(value))) return null;
@@ -426,26 +496,126 @@ function fmtGrade(grade: number): string {
 	return `${rounded > 0 ? "+" : ""}${rounded}%`;
 }
 
+function fmtPace(seconds: number, km: number): string {
+	const perKm = Math.round(seconds / km);
+	return `${Math.floor(perKm / 60)}:${String(perKm % 60).padStart(2, "0")}`;
+}
+
+interface RangeRow {
+	label: string;
+	icon: typeof Route;
+	value: string;
+	unit?: string;
+}
+
+// A range's totals, each with the icon the activity summary uses for it, so
+// they read without names. The label stays for hover titles and screen readers.
+function rangeRows(stats: RangeStats): RangeRow[] {
+	const rows: RangeRow[] = [
+		{
+			label: "Distance",
+			icon: Route,
+			value: stats.distanceKm.toFixed(2),
+			unit: "km",
+		},
+		{
+			label: "Time",
+			icon: Clock3,
+			value: stats.seconds === 0 ? "0s" : fmtDuration(stats.seconds),
+		},
+	];
+	if (stats.distanceKm > 0.01 && stats.seconds > 0)
+		rows.push({
+			label: "Pace",
+			icon: Gauge,
+			value: fmtPace(stats.seconds, stats.distanceKm),
+			unit: "/km",
+		});
+	if (stats.avgHr != null)
+		rows.push({
+			label: "Heart rate (avg / max)",
+			icon: Heart,
+			value: `${Math.round(stats.avgHr)} / ${Math.round(stats.maxHr ?? 0)}`,
+			unit: "bpm",
+		});
+	if (stats.elevationChange != null)
+		rows.push({
+			label: "Climbed / descended",
+			icon: Mountain,
+			value: `+${Math.round(stats.ascent)} / −${Math.round(stats.descent)}`,
+			unit: "m",
+		});
+	return rows;
+}
+
+// The totals as one line of icon + value pairs, styled like the activity
+// summary's stats: semibold tabular numbers with a muted unit. Everything is
+// leading-none and centred so icon and text share one midline.
+function RangeRowItems({ stats }: { stats: RangeStats }) {
+	return rangeRows(stats).map(({ label, icon: Icon, value, unit }) => (
+		<span
+			key={label}
+			className="flex items-center gap-1.5 leading-none whitespace-nowrap"
+			title={label}
+		>
+			<Icon className="text-muted-foreground size-3.5 shrink-0" />
+			<span className="sr-only">{label}</span>
+			<span className="font-semibold tabular-nums">{value}</span>
+			{unit && <span className="text-muted-foreground -ml-0.5">{unit}</span>}
+		</span>
+	));
+}
+
+// Tooltip shown while a range is being picked: totals from the first click to
+// the cursor, in the tooltip's own frame.
+function RangeTooltip({ stats }: { stats: RangeStats | null }) {
+	if (!stats) return null;
+	return (
+		<div
+			className={cn(
+				"flex items-center gap-3 rounded-lg border px-2.5 py-1.5 text-xs",
+				TOOLTIP_CLASS,
+			)}
+		>
+			<RangeRowItems stats={stats} />
+		</div>
+	);
+}
+
 // Heart rate and elevation against distance (km), from full-resolution samples.
 // The grade toggle colours the elevation profile (and, via the parent, the map)
 // by steepness; heart rate then steps back to a neutral line so it does not
 // read as one more grade band.
+const CHART_MARGIN = { top: 10, right: 2, left: 0 };
+const Y_AXIS_HR_WIDTH = 34;
+const Y_AXIS_ELEVATION_WIDTH = 38;
+
 function SampleChart({
 	points,
 	hasHr,
 	hasElevation,
 	showGrade,
-	onShowGradeChange,
 	onHover,
+	anchor,
+	onAnchorChange,
+	selection,
+	onSelectionChange,
 	contentClassName,
+	className,
 }: {
 	points: SamplePoint[];
 	hasHr: boolean;
 	hasElevation: boolean;
 	showGrade: boolean;
-	onShowGradeChange: (value: boolean) => void;
 	onHover?: (index: number | null) => void;
+	// Range picking is owned by the page, so the map can draw the range and the
+	// inline and expanded charts share it. Both are indices into `points`.
+	anchor: number | null;
+	onAnchorChange: (index: number | null) => void;
+	selection: [number, number] | null;
+	onSelectionChange: (range: [number, number] | null) => void;
 	contentClassName?: string;
+	className?: string;
 }) {
 	const stops = useMemo(
 		() => (showGrade && hasElevation ? profileStops(points) : []),
@@ -453,47 +623,102 @@ function SampleChart({
 	);
 	const graded = stops.length > 0;
 	const hrColor = graded ? "var(--muted-foreground)" : HR;
+
+	// Click once to drop an anchor, again to close the range. While only the
+	// anchor is down the tooltip shows totals up to the cursor; a closed range
+	// stays shaded with its totals above the chart until cleared or replaced.
+	const [hoverIdx, setHoverIdx] = useState<number | null>(null);
+	const setAnchor = onAnchorChange;
+	const setSelection = onSelectionChange;
+	const onChartClick = (index: number | null) => {
+		if (index == null) return;
+		if (anchor == null) {
+			setAnchor(index);
+			setSelection(null);
+		} else {
+			// Clicking the anchor again cancels rather than making an empty range.
+			if (index !== anchor) setSelection([anchor, index]);
+			setAnchor(null);
+		}
+	};
+	const pending =
+		anchor != null && hoverIdx != null ? rangeStats(points, anchor, hoverIdx) : null;
+	const selected = selection ? rangeStats(points, ...selection) : null;
+	const shaded: [number, number] | null =
+		selection ?? (anchor != null ? [anchor, hoverIdx ?? anchor] : null);
+	const marks = useMemo(() => kmMarks(points.at(-1)?.d ?? 0), [points]);
+	// Where the plot area sits inside CardContent, mirroring the chart's layout:
+	// the chart box is inset 16px (inset-x-4) and 4px from the bottom (bottom-1);
+	// inside it the y axes take their widths and the x axis its default 30px plus
+	// recharts' default 5px bottom margin. Bottom gets 8px of breathing room.
+	const plotInset = {
+		left: 16 + (hasHr ? Y_AXIS_HR_WIDTH : 0),
+		right: 16 + CHART_MARGIN.right + (hasElevation ? Y_AXIS_ELEVATION_WIDTH : 0),
+		bottom: 4 + 5 + 30 + 8,
+	};
+
 	return (
-		<Card className="gap-3 py-4">
-			<CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 px-4">
-				<CardTitle className="text-sm">
-					{hasElevation ? "Heart rate & elevation" : "Heart rate"}
-				</CardTitle>
-				{hasElevation && (
-					<div className="flex flex-wrap items-center justify-end gap-3">
-						{graded && <GradeLegend />}
-						<Button
-							variant="ghost"
-							size="icon"
-							className="size-7"
-							aria-label="Colour by grade"
-							title="Colour by grade"
-							aria-pressed={showGrade}
-							onClick={() => onShowGradeChange(!showGrade)}
-						>
-							<Mountain
-								className={cn(
-									"size-4",
-									showGrade ? "text-foreground" : "text-muted-foreground",
-								)}
-							/>
-						</Button>
+		<Card className={cn("gap-3 py-4", className)}>
+			<CardContent className={cn("relative h-[296px] px-4 pb-1", contentClassName)}>
+				{/* Overlays float over the plot so showing or hiding them never
+				    resizes the chart. */}
+				{graded && (
+					<div
+						className="bg-card/90 absolute top-0 z-10 rounded-md border px-2 pt-1.5 backdrop-blur"
+						style={{ right: plotInset.right }}
+					>
+						<GradeLegend />
 					</div>
 				)}
-			</CardHeader>
-			<CardContent className={cn("h-[296px] px-4 pb-1", contentClassName)}>
-				<ChartContainer config={streamConfig} className="aspect-auto h-full w-full">
+				{selected && (
+					// Spans the plot area itself (between the axes, above the x-axis
+					// labels), so the row centres on the plot rather than the card.
+					<div
+						className="pointer-events-none absolute z-10 flex justify-center"
+						style={plotInset}
+					>
+						<div className="bg-card/90 border-border/50 pointer-events-auto flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 rounded-lg border py-1.5 pr-1.5 pl-3 text-xs shadow-xl backdrop-blur">
+							<RangeRowItems stats={selected} />
+							<Button
+								variant="ghost"
+								size="icon"
+								className="text-muted-foreground size-5"
+								aria-label="Clear selection"
+								title="Clear selection (Esc)"
+								onClick={() => setSelection(null)}
+							>
+								<X className="size-3.5" />
+							</Button>
+						</div>
+					</div>
+				)}
+				<ChartContainer
+					config={streamConfig}
+					// Absolute, so the content box can be sized by flex or a fixed height.
+					className="absolute inset-x-4 top-0 bottom-1 aspect-auto cursor-crosshair"
+				>
 					<ComposedChart
 						data={points}
-						margin={{ top: 5, right: 2, left: 0 }}
-						onMouseMove={(state) =>
-							onHover?.(
+						margin={CHART_MARGIN}
+						onMouseMove={(state) => {
+							const index =
+								typeof state?.activeTooltipIndex === "number"
+									? state.activeTooltipIndex
+									: null;
+							setHoverIdx(index);
+							onHover?.(index);
+						}}
+						onMouseLeave={() => {
+							setHoverIdx(null);
+							onHover?.(null);
+						}}
+						onClick={(state) =>
+							onChartClick(
 								typeof state?.activeTooltipIndex === "number"
 									? state.activeTooltipIndex
 									: null,
 							)
 						}
-						onMouseLeave={() => onHover?.(null)}
 					>
 						<defs>
 							<linearGradient id="activity-elevation" x1="0" y1="0" x2="0" y2="1">
@@ -535,11 +760,13 @@ function SampleChart({
 							tickLine={false}
 							axisLine={false}
 							minTickGap={35}
+							tickMargin={8}
 							unit=" km"
 						/>
 						<YAxis
 							yAxisId="hr"
-							width={34}
+							width={Y_AXIS_HR_WIDTH}
+							tickFormatter={hideZero}
 							tickLine={false}
 							axisLine={false}
 							hide={!hasHr}
@@ -547,14 +774,55 @@ function SampleChart({
 						<YAxis
 							yAxisId="elevation"
 							orientation="right"
-							width={38}
+							width={Y_AXIS_ELEVATION_WIDTH}
+							tickFormatter={hideZero}
 							tickLine={false}
 							axisLine={false}
 							hide={!hasElevation}
 						/>
+						{marks.map((km) => (
+							<ReferenceLine
+								key={km}
+								x={km}
+								yAxisId="hr"
+								stroke="var(--muted-foreground)"
+								strokeOpacity={0.18}
+								strokeDasharray="2 4"
+								ifOverflow="hidden"
+							/>
+						))}
+						{/* The range in the same yellow as on the map: a faint tint with a thin
+						    line at each end. */}
+						{shaded && (
+							<ReferenceArea
+								x1={points[shaded[0]]?.d}
+								x2={points[shaded[1]]?.d}
+								yAxisId="hr"
+								fill={SELECTION}
+								fillOpacity={0.1}
+								strokeOpacity={0}
+								ifOverflow="hidden"
+							/>
+						)}
+						{shaded?.map((index, i) => (
+							<ReferenceLine
+								// biome-ignore lint/suspicious/noArrayIndexKey: start and end
+								key={i}
+								x={points[index]?.d}
+								yAxisId="hr"
+								stroke={SELECTION}
+								strokeOpacity={0.8}
+								strokeWidth={1}
+								ifOverflow="hidden"
+							/>
+						))}
 						<ChartTooltip
 							content={
+								anchor != null ? (
+									<RangeTooltip stats={pending} />
+								) : (
 								<ChartTooltipContent
+									className={TOOLTIP_CLASS}
 									labelFormatter={(_, payload) => {
 										const point = payload?.[0]?.payload;
 										const d = point?.d;
@@ -598,6 +866,7 @@ function SampleChart({
 										);
 									}}
 								/>
+								)
 							}
 						/>
 						{hasElevation && (
@@ -609,6 +878,9 @@ function SampleChart({
 								strokeWidth={graded ? 2.5 : 1}
 								fill={graded ? "url(#activity-grade-fill)" : "url(#activity-elevation)"}
 								dot={false}
+								// Recharts replays the draw-in animation whenever the chart
+								// resizes, which the header does as the selection text changes.
+								isAnimationActive={false}
 								connectNulls
 							/>
 						)}
@@ -621,6 +893,7 @@ function SampleChart({
 									stroke={hrColor}
 									strokeWidth={graded ? 1.5 : 2}
 									dot={false}
+									isAnimationActive={false}
 									connectNulls
 								/>
 							) : (
@@ -632,6 +905,7 @@ function SampleChart({
 									fill="url(#activity-hr)"
 									strokeWidth={2}
 									dot={false}
+									isAnimationActive={false}
 									connectNulls
 								/>
 							))}
@@ -646,15 +920,19 @@ function SampleChart({
 // so the layout is already in place when the data fills it.
 function ActivityShell() {
 	return (
-		<div className="space-y-4 p-4" aria-busy="true" aria-label="Loading activity">
-			<div className="flex flex-col gap-4 lg:flex-row lg:items-stretch">
+		<div
+			className="flex flex-col gap-4 p-4 lg:min-h-svh"
+			aria-busy="true"
+			aria-label="Loading activity"
+		>
+			<div className="flex shrink-0 flex-col gap-4 lg:flex-row lg:items-stretch">
 				<Card className="flex-1 lg:min-h-[10rem]" />
 				<Card className="aspect-square w-full max-w-[14rem] lg:size-40 lg:max-w-none" />
 			</div>
-			<div className="grid items-stretch gap-4 lg:grid-cols-2">
+			<div className="grid items-stretch gap-4 lg:flex-1 lg:grid-cols-2">
 				<Card className="min-h-[392px]" />
 				<div className="flex min-w-0 flex-col gap-4">
-					<Card className="h-[352px]" />
+					<Card className="h-[328px] lg:h-auto lg:min-h-[232px] lg:flex-1" />
 					<Card className="h-40" />
 				</div>
 			</div>
@@ -744,6 +1022,44 @@ export function ActivityDetail() {
 		[sample, showGrade],
 	);
 
+	// A range picked on the profile: `anchor` after the first click, then
+	// `selection` after the second. Indices into sample.points.
+	const [anchor, setAnchor] = useState<number | null>(null);
+	const [selection, setSelection] = useState<[number, number] | null>(null);
+	// Indices only mean something for the points they were picked on.
+	// biome-ignore lint/correctness/useExhaustiveDependencies: reset on new points
+	useEffect(() => {
+		setAnchor(null);
+		setSelection(null);
+	}, [sample]);
+	useEffect(() => {
+		if (anchor == null && selection == null) return;
+		const onKey = (event: KeyboardEvent) => {
+			if (event.key !== "Escape") return;
+			setAnchor(null);
+			setSelection(null);
+		};
+		window.addEventListener("keydown", onKey);
+		return () => window.removeEventListener("keydown", onKey);
+	}, [anchor, selection]);
+	// The stretch of track to highlight: the closed range, or while picking, the
+	// anchor to the hovered point.
+	const rangeStart =
+		selection?.[0] ?? (anchor != null && hoverIdx != null ? anchor : null);
+	const rangeEnd =
+		selection?.[1] ?? (anchor != null && hoverIdx != null ? hoverIdx : null);
+	const rangeTrack = useMemo(() => {
+		if (rangeStart == null || rangeEnd == null) return null;
+		const from = Math.min(rangeStart, rangeEnd);
+		const to = Math.max(rangeStart, rangeEnd);
+		const track = sample.points
+			.slice(from, to + 1)
+			.flatMap((p) =>
+				p.lat != null && p.lng != null ? [{ lat: p.lat, lng: p.lng }] : [],
+			);
+		return track.length > 1 ? track : null;
+	}, [sample, rangeStart, rangeEnd]);
+
 	if (isPending) return <ActivityShell />;
 	if (isError || !activity)
 		return (
@@ -801,23 +1117,32 @@ export function ActivityDetail() {
 			track={track}
 			segments={useSamples ? segments : undefined}
 			marker={hoverMarker}
+			range={useSamples ? rangeTrack : null}
 			mode={mapMode}
 			onModeChange={setMapMode}
 			expanded={isExpanded}
 			onExpandedChange={setExpanded}
+			showGrade={showGrade}
+			onShowGradeChange={
+				useSamples && sample.hasElevation ? setShowGrade : undefined
+			}
 		/>
 	);
-	const chart = (contentClassName?: string) =>
+	const chart = (contentClassName?: string, className?: string) =>
 		hasChart &&
 		(useSamples ? (
 			<SampleChart
 				points={sample.points}
 				showGrade={showGrade}
-				onShowGradeChange={setShowGrade}
 				hasHr={sample.hasHr}
 				hasElevation={sample.hasElevation}
 				onHover={setHoverIdx}
+				anchor={anchor}
+				onAnchorChange={setAnchor}
+				selection={selection}
+				onSelectionChange={setSelection}
 				contentClassName={contentClassName}
+				className={className}
 			/>
 		) : (
 			<StreamChart
@@ -825,11 +1150,15 @@ export function ActivityDetail() {
 				elevation={streamElevation}
 				onHover={setHoverT}
 				contentClassName={contentClassName}
+				className={className}
 			/>
 		));
 
+	// On wide screens the page fills at least the window: the chart card takes
+	// the height the summary and notes leave over, so the window size sets the
+	// chart height. Narrow screens stack the cards at fixed heights.
 	return (
-		<div className="space-y-4 p-4">
+		<div className="flex flex-col gap-4 p-4 lg:min-h-svh">
 			{hasMap && (
 				<Dialog open={expanded} onOpenChange={setExpanded}>
 					<DialogContent
@@ -844,7 +1173,7 @@ export function ActivityDetail() {
 					</DialogContent>
 				</Dialog>
 			)}
-			<div className="flex flex-col gap-4 lg:flex-row lg:items-stretch">
+			<div className="flex shrink-0 flex-col gap-4 lg:flex-row lg:items-stretch">
 				<div className="flex-1 lg:min-h-[10rem]">
 					<ActivitySummary
 						activity={activity}
@@ -871,6 +1200,7 @@ export function ActivityDetail() {
 			<div
 				className={cn(
 					"grid gap-4",
+					hasMap && "lg:flex-1",
 					hasMap || hasChart || category === "strength"
 						? "lg:grid-cols-2"
 						: "lg:w-1/2",
@@ -879,11 +1209,10 @@ export function ActivityDetail() {
 			>
 				{hasMap && routeMap(false)}
 				<div className={hasMap ? "flex min-w-0 flex-col gap-4" : "contents"}>
-					{chart()}
+					{hasMap
+						? chart("lg:h-auto lg:min-h-[200px] lg:flex-1", "lg:flex-1")
+						: chart()}
 					<Card className="gap-4 py-4">
-						<CardHeader className="px-6">
-							<CardTitle className="text-sm">Notes & annotations</CardTitle>
-						</CardHeader>
 						<CardContent className="px-6">
 							{(() => {
 								const shoeSport =

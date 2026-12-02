@@ -70,6 +70,7 @@ vi.mock("react-leaflet", () => ({
 	),
 	Polyline: () => null,
 	TileLayer: () => null,
+	ZoomControl: () => null,
 	useMap: () => ({
 		latLngToContainerPoint: () => ({ x: 0, y: 0 }),
 		getSize: () => ({ x: 0, y: 0 }),

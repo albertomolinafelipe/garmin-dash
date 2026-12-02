@@ -4,7 +4,11 @@ import "@maptiler/sdk/dist/maptiler-sdk.css";
 
 import type { RouteSegment } from "@/lib/grade";
 import { keepInView } from "@/lib/keep-in-view";
-import { routeCasingColor, routeColor } from "@/lib/map-tiles";
+import {
+	SELECTION_COLOR,
+	routeCasingColor,
+	routeColor,
+} from "@/lib/map-tiles";
 
 const ROUTE_SOURCE = "route";
 const ROUTE_LAYER = "route-line";
@@ -41,18 +45,78 @@ function routeData(
 	};
 }
 
+const RANGE_SOURCE = "range";
+const RANGE_LAYER = "range-line";
+
+// The profile's selected stretch as one highlighted line, or nothing.
+function rangeData(
+	range: { lat: number; lng: number }[] | null | undefined,
+): GeoJSON.FeatureCollection {
+	return {
+		type: "FeatureCollection",
+		features: range?.length
+			? [
+					{
+						type: "Feature",
+						properties: {},
+						geometry: {
+							type: "LineString",
+							coordinates: range.map((point) => [point.lng, point.lat]),
+						},
+					},
+				]
+			: [],
+	};
+}
+
+// Adds the range line above the route on first use, then just swaps its data.
+// Same width as the route, so the route casing frames it: only the colour changes.
+function drawRange(
+	map: maptilersdk.Map,
+	range: { lat: number; lng: number }[] | null | undefined,
+) {
+	const source = map.getSource(RANGE_SOURCE) as
+		| maptilersdk.GeoJSONSource
+		| undefined;
+	if (source) {
+		source.setData(rangeData(range));
+		return;
+	}
+	map.addSource(RANGE_SOURCE, { type: "geojson", data: rangeData(range) });
+	map.addLayer({
+		id: RANGE_LAYER,
+		type: "line",
+		source: RANGE_SOURCE,
+		layout: { "line-cap": "round", "line-join": "round" },
+		paint: { "line-color": SELECTION_COLOR, "line-width": 3.5, "line-opacity": 1 },
+	});
+}
+
 export function TerrainRouteMap({
 	track,
 	segments,
 	marker,
+	range,
 }: {
 	track: { lat: number; lng: number }[];
 	segments?: RouteSegment[];
 	marker?: { lat: number; lng: number } | null;
+	// Stretch selected on the activity profile, drawn highlighted over the route.
+	range?: { lat: number; lng: number }[] | null;
 }) {
 	const container = useRef<HTMLDivElement>(null);
 	const mapRef = useRef<maptilersdk.Map | null>(null);
 	const markerRef = useRef<maptilersdk.Marker | null>(null);
+
+	// Latest range, so the load handler can draw one picked before the style
+	// finished loading.
+	const rangeRef = useRef(range);
+	rangeRef.current = range;
+	useEffect(() => {
+		const map = mapRef.current;
+		// The route source doubles as the "style is ready" flag.
+		if (map?.getSource(ROUTE_SOURCE)) drawRange(map, range);
+	}, [range]);
 
 	useEffect(() => {
 		if (!container.current || !apiKey) return;
@@ -98,6 +162,7 @@ export function TerrainRouteMap({
 					"line-opacity": 1,
 				},
 			});
+			drawRange(map, rangeRef.current);
 		};
 
 		// The style can already be loaded by the time we subscribe, in which case

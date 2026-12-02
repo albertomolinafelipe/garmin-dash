@@ -55,3 +55,7 @@ export function routeCasingColor(): string {
 }
 
 const CASING_COLOR_FALLBACK = "#09090b";
+
+// A range picked on the activity profile, drawn over the route and shaded on
+// the profile. Kanagawa autumnYellow, the theme's yellow elsewhere too.
+export const SELECTION_COLOR = "#DCA561";

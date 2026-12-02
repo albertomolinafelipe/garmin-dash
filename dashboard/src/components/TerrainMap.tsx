@@ -5,7 +5,11 @@ import mlcontour from "maplibre-contour";
 
 import type { RouteSegment } from "@/lib/grade";
 import { keepInView } from "@/lib/keep-in-view";
-import { routeCasingColor, routeColor } from "@/lib/map-tiles";
+import {
+	SELECTION_COLOR,
+	routeCasingColor,
+	routeColor,
+} from "@/lib/map-tiles";
 
 // A flat topographic map in the style of onthegomap.com: an OSM Liberty
 // basemap with hillshading and contour lines drawn from a DEM in the browser.
@@ -26,6 +30,30 @@ const DEM_ATTRIBUTION =
 const ROUTE_SOURCE = "route";
 const ROUTE_LAYER = "route-line";
 const CASING_LAYER = "route-casing";
+
+const RANGE_SOURCE = "range";
+const RANGE_LAYER = "range-line";
+
+// The profile's selected stretch as one highlighted line, or nothing.
+function rangeData(
+	range: { lat: number; lng: number }[] | null | undefined,
+): GeoJSON.FeatureCollection {
+	return {
+		type: "FeatureCollection",
+		features: range?.length
+			? [
+					{
+						type: "Feature",
+						properties: {},
+						geometry: {
+							type: "LineString",
+							coordinates: range.map((point) => [point.lng, point.lat]),
+						},
+					},
+				]
+			: [],
+	};
+}
 
 // Terrain layers go above landcover and below water and roads, so the relief
 // shades the ground without muddying the line work drawn over it.
@@ -245,10 +273,34 @@ function addRoute(
 	});
 }
 
+// Adds the range line above the route on first use, then just swaps its data.
+// Same width as the route, so the route casing frames it: only the colour changes.
+function drawRange(
+	map: maplibregl.Map,
+	range: { lat: number; lng: number }[] | null | undefined,
+) {
+	const source = map.getSource(RANGE_SOURCE) as
+		| maplibregl.GeoJSONSource
+		| undefined;
+	if (source) {
+		source.setData(rangeData(range));
+		return;
+	}
+	map.addSource(RANGE_SOURCE, { type: "geojson", data: rangeData(range) });
+	map.addLayer({
+		id: RANGE_LAYER,
+		type: "line",
+		source: RANGE_SOURCE,
+		layout: { "line-cap": "round", "line-join": "round" },
+		paint: { "line-color": SELECTION_COLOR, "line-width": 3.5, "line-opacity": 1 },
+	});
+}
+
 export function TerrainMap({
 	track,
 	segments,
 	marker,
+	range,
 	interactive = true,
 	padding = 40,
 }: {
@@ -256,6 +308,8 @@ export function TerrainMap({
 	// Grade-coloured pieces of the track; without them it draws in one colour.
 	segments?: RouteSegment[];
 	marker?: { lat: number; lng: number } | null;
+	// Stretch selected on the activity profile, drawn highlighted over the route.
+	range?: { lat: number; lng: number }[] | null;
 	// Off for thumbnails: no panning, zooming or controls.
 	interactive?: boolean;
 	padding?: number;
@@ -263,6 +317,16 @@ export function TerrainMap({
 	const container = useRef<HTMLDivElement>(null);
 	const mapRef = useRef<maplibregl.Map | null>(null);
 	const markerRef = useRef<maplibregl.Marker | null>(null);
+
+	// Latest range, so the load handler can draw one picked before the style
+	// finished loading.
+	const rangeRef = useRef(range);
+	rangeRef.current = range;
+	useEffect(() => {
+		const map = mapRef.current;
+		// The route source doubles as the "style is ready" flag.
+		if (map?.getSource(ROUTE_SOURCE)) drawRange(map, range);
+	}, [range]);
 
 	useEffect(() => {
 		if (!container.current || track.length === 0) return;
@@ -290,6 +354,7 @@ export function TerrainMap({
 			if (map.getSource(ROUTE_SOURCE)) return;
 			addTerrain(map);
 			addRoute(map, track, segments, interactive ? 3.5 : 3);
+			drawRange(map, rangeRef.current);
 		};
 		// The style can already be loaded by the time we subscribe, in which case
 		// "load" never fires and nothing would be added.
