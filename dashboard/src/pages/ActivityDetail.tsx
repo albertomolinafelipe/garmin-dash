@@ -11,7 +11,13 @@ import {
 import type { LatLngBoundsExpression, LatLngExpression } from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { Link, useParams } from "react-router-dom";
-import { CircleMarker, MapContainer, Polyline, TileLayer } from "react-leaflet";
+import {
+	CircleMarker,
+	MapContainer,
+	Polyline,
+	TileLayer,
+	useMap,
+} from "react-leaflet";
 
 import "@/lib/leaflet-gesture";
 import {
@@ -76,6 +82,7 @@ import {
 	routeColor,
 	STADIA_SATELLITE_TILE_URL,
 } from "@/lib/map-tiles";
+import { KEEP_IN_VIEW_MARGIN } from "@/lib/keep-in-view";
 import { cn } from "@/lib/utils";
 import {
 	type ActivityDetail as Activity,
@@ -110,6 +117,20 @@ function elapsed(seconds: number): string {
 // Satellite: Stadia imagery (Leaflet). Terrain: flat topo map with hillshade and
 // contours (MapLibre). 3D: MapTiler outdoor style with 3D terrain.
 type MapMode = "satellite" | "terrain" | "3d";
+
+// Leaflet counterpart of keepInView: pans to the hover marker when it nears
+// or leaves the map edge, and leaves the map alone while it is in view.
+function KeepMarkerInView({ marker }: { marker: { lat: number; lng: number } }) {
+	const map = useMap();
+	useEffect(() => {
+		const { x, y } = map.latLngToContainerPoint([marker.lat, marker.lng]);
+		const size = map.getSize();
+		const m = KEEP_IN_VIEW_MARGIN;
+		if (x >= m && x <= size.x - m && y >= m && y <= size.y - m) return;
+		map.panTo([marker.lat, marker.lng], { animate: true, duration: 0.3 });
+	}, [map, marker]);
+	return null;
+}
 
 // Map mode tabs, shrunk to fit the card header next to the expand button and
 // recoloured to sit on the card: an outlined track instead of the stock grey
@@ -233,6 +254,7 @@ function RouteMap({
 									pathOptions={{ color: routeColor(), weight: 3.5, opacity: 0.95 }}
 								/>
 							)}
+							{marker && <KeepMarkerInView marker={marker} />}
 							{marker && (
 								<CircleMarker
 									center={[marker.lat, marker.lng]}

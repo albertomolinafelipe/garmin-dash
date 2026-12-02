@@ -4,6 +4,7 @@ import "maplibre-gl/dist/maplibre-gl.css";
 import mlcontour from "maplibre-contour";
 
 import type { RouteSegment } from "@/lib/grade";
+import { keepInView } from "@/lib/keep-in-view";
 import { routeCasingColor, routeColor } from "@/lib/map-tiles";
 
 // A flat topographic map in the style of onthegomap.com: an OSM Liberty
@@ -317,7 +318,8 @@ export function TerrainMap({
 			markerRef.current = new maplibregl.Marker({ element });
 		}
 		markerRef.current.setLngLat([marker.lng, marker.lat]).addTo(map);
-	}, [marker]);
+		if (interactive) keepInView(map, marker);
+	}, [marker, interactive]);
 
 	return <div ref={container} className="h-full w-full" />;
 }

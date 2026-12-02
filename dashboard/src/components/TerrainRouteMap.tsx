@@ -3,6 +3,7 @@ import * as maptilersdk from "@maptiler/sdk";
 import "@maptiler/sdk/dist/maptiler-sdk.css";
 
 import type { RouteSegment } from "@/lib/grade";
+import { keepInView } from "@/lib/keep-in-view";
 import { routeCasingColor, routeColor } from "@/lib/map-tiles";
 
 const ROUTE_SOURCE = "route";
@@ -126,6 +127,7 @@ export function TerrainRouteMap({
 			markerRef.current = new maptilersdk.Marker({ element });
 		}
 		markerRef.current.setLngLat([marker.lng, marker.lat]).addTo(map);
+		keepInView(map, marker);
 	}, [marker]);
 
 	if (!apiKey) {

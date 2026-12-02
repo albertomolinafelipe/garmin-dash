@@ -1,4 +1,4 @@
-.PHONY: sync backfill backfill-dry sync-activities lint test
+.PHONY: run sync backfill backfill-dry sync-activities lint test
 
 PYTHON ?= .venv/bin/python
 
@@ -6,6 +6,10 @@ PYTHON ?= .venv/bin/python
 # instead would corrupt secrets containing $ or #, which make expands or treats
 # as a comment.
 SYNC := cd sync && ../$(PYTHON) -m garmin_sync.cli
+
+# Enter the nix dev shell, pull fresh data, then start the dashboard dev server.
+run:
+	nix develop --command sh -c '$(MAKE) sync && cd dashboard && npm run dev'
 
 # Routine pull: recent activities (with full-resolution samples) plus the
 # per-day sleep, HRV and readiness summaries.
