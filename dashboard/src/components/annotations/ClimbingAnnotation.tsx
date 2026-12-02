@@ -1,3 +1,4 @@
+import { Minus, Plus } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import {
 	CLIMBING_FOCUS,
@@ -5,16 +6,10 @@ import {
 	SCALE_OPTIONS,
 } from "@/lib/activity-types";
 import type { AnnotationInput } from "@/lib/annotations";
+import { Button } from "@/components/ui/button";
 import { NumberInput } from "@/components/ui/number-input";
-import {
-	Select,
-	SelectContent,
-	SelectItem,
-	SelectTrigger,
-	SelectValue,
-} from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import { Field, SegmentedField, cap } from "./fields";
+import { SegmentedField, cap } from "./fields";
 
 export interface ClimbingActivity {
 	id: unknown;
@@ -31,15 +26,87 @@ interface Props {
 	foodOptions?: string[];
 }
 
+// Same label column as SegmentedField, so every row on the left lines up.
+const ROW_LABEL =
+	"text-muted-foreground w-20 shrink-0 text-[11px] font-semibold tracking-wide uppercase";
+
+// Hard tries as − / count / +. The buttons save straight away, since each press
+// is a deliberate change; typing in the box saves on blur, like the notes.
+function HardTries({
+	value,
+	onSave,
+}: {
+	value: number | null;
+	onSave: (patch: AnnotationInput) => unknown;
+}) {
+	const [draft, setDraft] = useState(value);
+	const dirty = useRef(false);
+	useEffect(() => {
+		if (!dirty.current) setDraft(value);
+	}, [value]);
+
+	const step = (delta: number) => {
+		const next = Math.max(0, (draft ?? 0) + delta);
+		dirty.current = false;
+		setDraft(next);
+		void onSave({ hard_tries: next });
+	};
+
+	return (
+		<div className="flex items-center gap-x-3">
+			<span className={ROW_LABEL}>Hard tries</span>
+			<div className="flex items-center gap-1">
+				<Button
+					type="button"
+					variant="outline"
+					size="icon"
+					className="size-8"
+					aria-label="Fewer hard tries"
+					disabled={!draft}
+					onClick={() => step(-1)}
+				>
+					<Minus className="size-3.5" />
+				</Button>
+				<NumberInput
+					aria-label="Hard tries"
+					className="h-8 w-12 text-center tabular-nums"
+					integer
+					nonNegative
+					placeholder="0"
+					value={draft}
+					onChange={(next) => {
+						dirty.current = true;
+						setDraft(next);
+					}}
+					onBlur={async () => {
+						if (!dirty.current) return;
+						const ok = await onSave({ hard_tries: draft });
+						if (ok !== false) dirty.current = false;
+					}}
+				/>
+				<Button
+					type="button"
+					variant="outline"
+					size="icon"
+					className="size-8"
+					aria-label="More hard tries"
+					onClick={() => step(1)}
+				>
+					<Plus className="size-3.5" />
+				</Button>
+			</div>
+		</div>
+	);
+}
+
+// Two columns, matching the running editor: every structured field as an
+// inline row on the left, free-text notes filling the right.
 export function ClimbingAnnotation({ activity, onSave }: Props) {
 	const [notes, setNotes] = useState(activity.notes ?? "");
-	const [tries, setTries] = useState(activity.hard_tries);
 	const notesDirty = useRef(false);
-	const triesDirty = useRef(false);
 	useEffect(() => {
 		if (!notesDirty.current) setNotes(activity.notes ?? "");
-		if (!triesDirty.current) setTries(activity.hard_tries);
-	}, [activity.id, activity.notes, activity.hard_tries]);
+	}, [activity.id, activity.notes]);
 
 	const scale = (
 		label: string,
@@ -61,61 +128,40 @@ export function ClimbingAnnotation({ activity, onSave }: Props) {
 	);
 
 	return (
-		<div className="space-y-3">
-			<SegmentedField
-				label="Climbing type"
-				value={activity.subtype ?? ""}
-				onChange={(value) => {
-					if (value) void onSave({ subtype: value });
-				}}
-				options={CLIMBING_SUBTYPES.map((value) => ({
-					value,
-					label: cap(value),
-				}))}
-				error={activity.subtype ? undefined : "Climbing type is required."}
-			/>
-			{scale("Feel", "feeling", activity.feeling)}
-			{scale("Intensity", "effort", activity.effort)}
-			<Field
-				label="Focus"
-				error={activity.focus ? undefined : "Focus is required."}
-			>
-				<Select
-					value={activity.focus ?? ""}
-					onValueChange={(value) => void onSave({ focus: value })}
-				>
-					<SelectTrigger aria-label="Focus" className="w-full">
-						<SelectValue placeholder="Choose focus" />
-					</SelectTrigger>
-					<SelectContent>
-						{CLIMBING_FOCUS.map((option) => (
-							<SelectItem key={option.value} value={option.value}>
-								{option.label}
-							</SelectItem>
-						))}
-					</SelectContent>
-				</Select>
-			</Field>
-			<Field label="Hard tries">
-				<NumberInput
-					aria-label="Hard tries"
-					className="w-24"
-					integer
-					nonNegative
-					value={tries}
+		<div className="grid gap-x-8 gap-y-3 sm:grid-cols-2">
+			<div className="space-y-3">
+				<SegmentedField
+					label="Type"
+					value={activity.subtype ?? ""}
 					onChange={(value) => {
-						triesDirty.current = true;
-						setTries(value);
+						if (value) void onSave({ subtype: value });
 					}}
-					onBlur={async () => {
-						if (!triesDirty.current) return;
-						const ok = await onSave({ hard_tries: tries });
-						if (ok !== false) triesDirty.current = false;
-					}}
+					options={CLIMBING_SUBTYPES.map((value) => ({
+						value,
+						label: cap(value),
+					}))}
+					error={activity.subtype ? undefined : "Climbing type is required."}
 				/>
-			</Field>
-			<Field label="Notes">
+				{scale("Feel", "feeling", activity.feeling)}
+				{scale("Intensity", "effort", activity.effort)}
+				<SegmentedField
+					label="Focus"
+					value={activity.focus ?? ""}
+					onChange={(value) => {
+						if (value) void onSave({ focus: value });
+					}}
+					options={CLIMBING_FOCUS.map((option) => ({
+						value: option.value,
+						label: option.label,
+					}))}
+					error={activity.focus ? undefined : "Focus is required."}
+				/>
+				<HardTries value={activity.hard_tries} onSave={onSave} />
+			</div>
+			<div className="flex min-h-40 flex-col gap-1.5">
+				<span className={ROW_LABEL}>Notes</span>
 				<Textarea
+					className="flex-1 resize-none"
 					placeholder="Sends, projects, how it felt…"
 					value={notes}
 					onChange={(event) => {
@@ -128,7 +174,7 @@ export function ClimbingAnnotation({ activity, onSave }: Props) {
 						if (ok !== false) notesDirty.current = false;
 					}}
 				/>
-			</Field>
+			</div>
 		</div>
 	);
 }
