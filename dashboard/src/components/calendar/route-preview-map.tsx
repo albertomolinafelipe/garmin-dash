@@ -25,9 +25,12 @@ function Resize({ positions }: { positions: LatLngExpression[] }) {
 
 export function RoutePreviewMap({
 	track,
+	color,
 	className,
 }: {
 	track: { lat: number; lng: number }[];
+	// Defaults to the route colour.
+	color?: string;
 	className?: string;
 }) {
 	const positions: LatLngExpression[] = track.map((p) => [p.lat, p.lng]);
@@ -51,7 +54,7 @@ export function RoutePreviewMap({
 				<Resize positions={positions} />
 				<Polyline
 					positions={positions}
-					pathOptions={{ color: routeColor(), weight: 3, opacity: 0.95 }}
+					pathOptions={{ color: color ?? routeColor(), weight: 3, opacity: 0.95 }}
 				/>
 			</MapContainer>
 		</div>

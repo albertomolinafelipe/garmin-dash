@@ -6,6 +6,7 @@ import { iconifyIcon } from "@/lib/activity-types";
 const CalendarDays = iconifyIcon("mdi:calendar-month");
 const Activity = iconifyIcon("mdi:format-list-bulleted");
 const Settings = iconifyIcon("mdi:cog");
+const SegmentsIcon = iconifyIcon("mdi:map-marker-path");
 const Megaphone = iconifyIcon("mdi:bullhorn");
 const ChevronDown = iconifyIcon("mdi:chevron-down");
 const LogIn = iconifyIcon("mdi:login");
@@ -46,6 +47,7 @@ const NAV = [
 	{ to: "/analysis", label: "Analysis", icon: LayoutDashboard },
 	{ to: "/calendar", label: "Calendar", icon: CalendarDays },
 	{ to: "/activities", label: "Activities", icon: Activity },
+	{ to: "/segments", label: "Segments", icon: SegmentsIcon },
 	{ to: "/settings", label: "Settings", icon: Settings },
 ];
 

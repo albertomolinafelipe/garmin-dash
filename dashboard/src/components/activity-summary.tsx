@@ -178,8 +178,8 @@ function SummaryLayout({ s, name, date }: VariantProps) {
 	const stats = [...s.main, ...s.extra];
 	return (
 		<Card className="h-full flex-row items-center gap-0 py-0">
-			<div className="flex w-2/5 min-w-0 items-start gap-4 px-6 py-6">
-				<s.SubIcon size={36} className="mt-1 shrink-0" style={{ color: s.color }} />
+			<div className="flex w-2/5 min-w-0 items-center gap-6 px-6 py-6">
+				<s.SubIcon size={44} className="shrink-0" style={{ color: s.color }} />
 				<div className="min-w-0 flex-1 space-y-2">
 					{name}
 					<Meta s={s} date={date} />

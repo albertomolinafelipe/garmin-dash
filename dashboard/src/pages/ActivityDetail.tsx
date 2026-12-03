@@ -7,7 +7,6 @@ import {
 	Heart,
 	Mountain,
 	Route,
-	X,
 } from "lucide-react";
 import type { LatLngBoundsExpression, LatLngExpression } from "leaflet";
 import "leaflet/dist/leaflet.css";
@@ -34,6 +33,7 @@ import {
 } from "recharts";
 
 import { DaySleepPanel } from "@/components/day-sleep-panel";
+import { SaveSegmentRow } from "@/components/save-segment-button";
 import { ActivitySummary } from "@/components/activity-summary";
 import { GradeLegend } from "@/components/grade-legend";
 import { ClimbingAnnotation } from "@/components/annotations/ClimbingAnnotation";
@@ -113,6 +113,7 @@ import {
 	rangeStats,
 } from "@/lib/samples";
 import { raceIcon as RaceIcon } from "@/lib/plans";
+import { canHaveSegments } from "@/lib/segments";
 
 const HR = "#E46876";
 const ExpandIcon = iconifyIcon("mdi:arrow-expand");
@@ -600,6 +601,7 @@ function SampleChart({
 	onAnchorChange,
 	selection,
 	onSelectionChange,
+	segmentActivityId,
 	contentClassName,
 	className,
 }: {
@@ -614,6 +616,9 @@ function SampleChart({
 	onAnchorChange: (index: number | null) => void;
 	selection: [number, number] | null;
 	onSelectionChange: (range: [number, number] | null) => void;
+	// Set when the activity can hold segments: the selection row then offers to
+	// save the range as one.
+	segmentActivityId?: string | null;
 	contentClassName?: string;
 	className?: string;
 }) {
@@ -677,18 +682,27 @@ function SampleChart({
 						className="pointer-events-none absolute z-10 flex justify-center"
 						style={plotInset}
 					>
-						<div className="bg-card/90 border-border/50 pointer-events-auto flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 rounded-lg border py-1.5 pr-1.5 pl-3 text-xs shadow-xl backdrop-blur">
-							<RangeRowItems stats={selected} />
-							<Button
-								variant="ghost"
-								size="icon"
-								className="text-muted-foreground size-5"
-								aria-label="Clear selection"
-								title="Clear selection (Esc)"
-								onClick={() => setSelection(null)}
-							>
-								<X className="size-3.5" />
-							</Button>
+						<div
+							className={cn(
+								"bg-card/90 border-border/50 pointer-events-auto flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 rounded-lg border py-1.5 pl-3 text-xs shadow-xl backdrop-blur",
+								segmentActivityId ? "pr-1.5" : "pr-3",
+							)}
+						>
+							{selection && segmentActivityId ? (
+								// Keyed by the range, so picking a new one leaves naming mode.
+								<SaveSegmentRow
+									key={selection.join("-")}
+									activityId={segmentActivityId}
+									fromS={points[Math.min(...selection)].t}
+									toS={points[Math.max(...selection)].t}
+									distanceKm={selected.distanceKm}
+									onSaved={() => setSelection(null)}
+								>
+									<RangeRowItems stats={selected} />
+								</SaveSegmentRow>
+							) : (
+								<RangeRowItems stats={selected} />
+							)}
 						</div>
 					</div>
 				)}
@@ -1141,6 +1155,7 @@ export function ActivityDetail() {
 				onAnchorChange={setAnchor}
 				selection={selection}
 				onSelectionChange={setSelection}
+				segmentActivityId={canHaveSegments(category) ? id : null}
 				contentClassName={contentClassName}
 				className={className}
 			/>

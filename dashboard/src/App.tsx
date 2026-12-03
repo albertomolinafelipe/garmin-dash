@@ -7,6 +7,7 @@ import { Activities } from "@/pages/Activities";
 import { ActivityDetail } from "@/pages/ActivityDetail";
 import { Calendar } from "@/pages/Calendar";
 import { Analysis } from "@/pages/Analysis";
+import { Segments } from "@/pages/Segments";
 import { Settings } from "@/pages/Settings";
 import { queryClient } from "@/queryClient";
 
@@ -47,6 +48,7 @@ export default function App() {
 				<Route path="/calendar" element={<Calendar />} />
 				<Route path="/activities" element={<Activities />} />
 				<Route path="/activities/:id" element={<ActivityDetail />} />
+				<Route path="/segments" element={<Segments />} />
 				<Route path="/settings" element={<Settings />} />
 				<Route path="*" element={<Navigate to="/analysis" replace />} />
 			</Routes>
