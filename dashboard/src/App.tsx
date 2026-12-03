@@ -9,7 +9,6 @@ import { Calendar } from "@/pages/Calendar";
 import { Analysis } from "@/pages/Analysis";
 import { Segments } from "@/pages/Segments";
 import { Settings } from "@/pages/Settings";
-import { queryClient } from "@/queryClient";
 
 export default function App() {
 	const [session, setSession] = useState(() => nhost.getUserSession());
@@ -28,20 +27,10 @@ export default function App() {
 		return unsubscribe;
 	}, []);
 
-	async function signOut() {
-		try {
-			await nhost.auth.signOut({ refreshToken: session?.refreshToken });
-		} finally {
-			nhost.clearSession();
-			queryClient.clear();
-			setSession(null);
-		}
-	}
-
 	if (!ready) return null;
 
 	return (
-		<AppShell authenticated={session !== null} onSignOut={signOut}>
+		<AppShell authenticated={session !== null}>
 			<Routes>
 				<Route path="/" element={<Navigate to="/analysis" replace />} />
 				<Route path="/analysis" element={<Analysis />} />
