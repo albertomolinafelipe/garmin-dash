@@ -20,7 +20,7 @@ import {
 import { addDays, startOfWeek } from "@/components/calendar/model";
 import { graphQLClient } from "@/graphql/client";
 import { categoryOf } from "@/lib/activity-types";
-import { fmtDuration } from "@/lib/format";
+import { fmtDuration, LOCALE } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 // One red (the theme's autumnRed), fading in intensity toward Z5 so the hardest
@@ -187,7 +187,7 @@ export function WeeklyHrZones({ className }: { className?: string }) {
 	const weekLabel =
 		offsetWeeks === 0
 			? "This week"
-			: `${start.toLocaleDateString(undefined, { day: "numeric", month: "short" })} – ${addDays(end, -1).toLocaleDateString(undefined, { day: "numeric", month: "short" })}`;
+			: `${start.toLocaleDateString(LOCALE, { day: "numeric", month: "short" })} – ${addDays(end, -1).toLocaleDateString(LOCALE, { day: "numeric", month: "short" })}`;
 
 	return (
 		<Card className={cn("min-h-0 gap-2 py-3", className)}>

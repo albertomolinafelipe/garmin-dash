@@ -22,7 +22,7 @@ import {
 	VIEWBOX,
 	wedgePath,
 } from "@/lib/day-marker";
-import { dayKey } from "@/lib/format";
+import { dayKey, LOCALE } from "@/lib/format";
 import { raceIcon } from "@/lib/plans";
 import { cn } from "@/lib/utils";
 
@@ -114,7 +114,7 @@ export function MonthMini({ className }: { className?: string }) {
 		<Card className={cn("min-h-0 gap-2 py-3", className)}>
 			<CardHeader className="px-4">
 				<CardTitle className="text-sm font-medium">
-					{month.toLocaleDateString(undefined, {
+					{month.toLocaleDateString(LOCALE, {
 						month: "long",
 						year: "numeric",
 					})}
@@ -190,7 +190,7 @@ export function MonthMini({ className }: { className?: string }) {
 									>
 										<button
 											type="button"
-											aria-label={`Activities on ${day.toLocaleDateString()}`}
+											aria-label={`Activities on ${day.toLocaleDateString(LOCALE)}`}
 											onClick={() => setOpenDay(key)}
 											className={cn(
 												cellClass,

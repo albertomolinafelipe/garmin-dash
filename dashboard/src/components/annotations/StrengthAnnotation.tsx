@@ -182,12 +182,20 @@ export function StrengthAnnotation({ activity, onSave }: Props) {
 			activityId.current = activity.id;
 			dirty.current = false;
 			dispatch({ type: "reset", value: activity.strength_exercises });
-		} else if (!dirty.current)
-			dispatch({ type: "reset", value: activity.strength_exercises });
+		} else if (!dirty.current) {
+			// Skip echoes of our own save: parsing drops blank rows, so resetting
+			// would remove a just-added (still empty) row.
+			const incoming = parseStrengthExercises(activity.strength_exercises);
+			const local = parseStrengthExercises(latest.current);
+			if (JSON.stringify(incoming) !== JSON.stringify(local))
+				dispatch({ type: "reset", value: activity.strength_exercises });
+		}
 	}, [activity.id, activity.strength_exercises]);
 	const save = async () => {
-		const ok = await onSave({ strength_exercises: latest.current });
-		if (ok !== false) dirty.current = false;
+		const snapshot = latest.current;
+		const ok = await onSave({ strength_exercises: snapshot });
+		// Edits made while the save was in flight are still unsaved.
+		if (ok !== false && latest.current === snapshot) dirty.current = false;
 	};
 	const edit = (
 		index: number,
@@ -201,7 +209,6 @@ export function StrengthAnnotation({ activity, onSave }: Props) {
 		dirty.current = true;
 		apply({ type: "add" });
 		focusRow.current = latest.current.length - 1;
-		void save();
 	};
 	const scale = (
 		label: string,

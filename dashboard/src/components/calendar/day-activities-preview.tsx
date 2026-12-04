@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { LOCALE } from "@/lib/format";
 
 import { categoryColor, categoryIcon, categoryOf } from "@/lib/activity-types";
 import type { CalendarActivity } from "@/lib/queries";
@@ -41,7 +42,7 @@ export function DayActivitiesPreview({
 	day: Date;
 	activities: CalendarActivity[];
 }) {
-	const heading = day.toLocaleDateString(undefined, {
+	const heading = day.toLocaleDateString(LOCALE, {
 		weekday: "short",
 		day: "numeric",
 		month: "long",

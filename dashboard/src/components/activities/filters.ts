@@ -6,8 +6,6 @@ import {
 } from "@/lib/activity-types";
 import { num, type CalendarActivity } from "@/lib/queries";
 
-export type ViewMode = "list" | "cards";
-
 export interface Range {
 	min: number | null;
 	max: number | null;
@@ -38,11 +36,11 @@ export const emptyFilters: ActivityFilters = {
 };
 
 // Filters live in the URL so that opening an activity and coming back restores
-// the exact view, and so a filtered list can be linked to.
+// the exact view, and so a filtered list can be linked to. `batches` is how many
+// batches of cards are shown ("Show more" adds one), stored as ?shown=.
 export function filtersToParams(
 	filters: ActivityFilters,
-	view: ViewMode,
-	page: number,
+	batches: number,
 ): URLSearchParams {
 	const params = new URLSearchParams();
 	const set = (key: string, value: string | number | null) => {
@@ -59,21 +57,18 @@ export function filtersToParams(
 	set("vertMin", filters.elevationM.min);
 	set("vertMax", filters.elevationM.max);
 	if (filters.needsAnnotationOnly) params.set("todo", "1");
-	if (view !== "list") params.set("view", view);
-	if (page > 0) params.set("page", String(page + 1));
+	if (batches > 1) params.set("shown", String(batches));
 	return params;
 }
 
 export function filtersFromParams(params: URLSearchParams): {
 	filters: ActivityFilters;
-	view: ViewMode;
-	page: number;
+	batches: number;
 } {
 	const number = (key: string) => {
 		const raw = params.get(key);
 		return raw === null || raw === "" ? null : Number(raw);
 	};
-	const view = params.get("view");
 	return {
 		filters: {
 			search: params.get("q") ?? "",
@@ -86,8 +81,7 @@ export function filtersFromParams(params: URLSearchParams): {
 			elevationM: { min: number("vertMin"), max: number("vertMax") },
 			needsAnnotationOnly: params.get("todo") === "1",
 		},
-		view: view === "cards" ? "cards" : "list",
-		page: Math.max(0, Number(params.get("page") ?? 1) - 1),
+		batches: Math.max(1, Math.floor(Number(params.get("shown") ?? 1)) || 1),
 	};
 }
 

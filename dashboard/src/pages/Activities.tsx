@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { useSearchParams } from "react-router-dom";
-import { LayoutGrid, List, Search, X } from "lucide-react";
+import { Search, X } from "lucide-react";
 
 import {
 	type ActivityFilters,
@@ -10,17 +10,14 @@ import {
 	filtersFromParams,
 	filtersToParams,
 	type Range,
-	type ViewMode,
 } from "@/components/activities/filters";
-import { ActivityCards, ActivityTable } from "@/components/activities/views";
+import { ActivityCards, BATCH_SIZE } from "@/components/activities/views";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
 import { DateRangePicker } from "@/components/ui/date-range-picker";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Slider } from "@/components/ui/slider";
-import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import {
 	type Category,
 	CATEGORY_ORDER,
@@ -122,22 +119,16 @@ export function Activities() {
 	const { data, isPending } = useActivities();
 	const racesByDay = useRacesByDay();
 	const [params, setParams] = useSearchParams();
-	const { filters, view, page } = useMemo(
+	const { filters, batches } = useMemo(
 		() => filtersFromParams(params),
 		[params],
 	);
 	// Replace rather than push: dragging a slider shouldn't fill up history, but
 	// the entry is still there when a detail page navigates back.
-	const update = (
-		next: Partial<ActivityFilters>,
-		nextView = view,
-		nextPage = page,
-	) =>
-		setParams(filtersToParams({ ...filters, ...next }, nextView, nextPage), {
+	const update = (next: Partial<ActivityFilters>, nextBatches = batches) =>
+		setParams(filtersToParams({ ...filters, ...next }, nextBatches), {
 			replace: true,
 		});
-	const setView = (nextView: ViewMode) => update({}, nextView, 0);
-	const setPage = (nextPage: number) => update({}, view, nextPage);
 	const activities = useMemo(() => data?.activities ?? [], [data]);
 
 	const filtered = useMemo(
@@ -145,20 +136,15 @@ export function Activities() {
 		[activities, filters],
 	);
 	const activeFilters = countActiveFilters(filters);
+	const shown = filtered.slice(0, batches * BATCH_SIZE);
+	const remaining = filtered.length - shown.length;
 
-	const patch = (next: Partial<ActivityFilters>) => update(next, view, 0);
+	// A new filter starts again from the first batch.
+	const patch = (next: Partial<ActivityFilters>) => update(next, 1);
 
 	return (
-		<div className="flex h-full min-h-0 flex-col gap-4 p-4">
-			<div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-				<div>
-					<h1 className="text-2xl font-semibold tracking-tight">Activities</h1>
-					<p className="text-muted-foreground text-sm">
-						{filtered.length} of {activities.length} activities
-					</p>
-				</div>
-				<div className="flex items-center gap-2">
-					<div className="relative w-full sm:w-80">
+		<div className="flex flex-col gap-4 p-4">
+					<div className="relative">
 						<Search className="text-muted-foreground pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2" />
 						<Input
 							value={filters.search}
@@ -168,21 +154,6 @@ export function Activities() {
 							className="pl-9"
 						/>
 					</div>
-					<ToggleGroup
-						type="single"
-						value={view}
-						onValueChange={(next) => next && setView(next as ViewMode)}
-						variant="outline"
-					>
-						<ToggleGroupItem value="list" aria-label="List view">
-							<List className="size-4" />
-						</ToggleGroupItem>
-						<ToggleGroupItem value="cards" aria-label="Card view">
-							<LayoutGrid className="size-4" />
-						</ToggleGroupItem>
-					</ToggleGroup>
-				</div>
-			</div>
 
 			<div className="flex flex-wrap items-end gap-x-6 gap-y-3 rounded-lg border p-3">
 				<div className="grid gap-1.5">
@@ -240,34 +211,30 @@ export function Activities() {
 				</Button>
 			</div>
 
-			<Card className="min-h-0 flex-1 gap-0 overflow-hidden py-0">
-				<CardContent className="h-full overflow-auto px-0">
-					{view === "list" ? (
-						<ActivityTable activities={filtered} racesByDay={racesByDay} />
-					) : null}
-					{view === "cards" ? (
-						<ActivityCards
-							activities={filtered}
-							racesByDay={racesByDay}
-							page={page}
-							onPageChange={setPage}
-						/>
-					) : null}
-
-					{isPending && (
-						<div className="text-muted-foreground flex h-40 items-center justify-center text-sm">
-							Loading activities…
-						</div>
+			{isPending ? (
+				<p className="text-muted-foreground py-16 text-center text-sm">
+					Loading activities…
+				</p>
+			) : filtered.length === 0 ? (
+				<p className="text-muted-foreground py-16 text-center text-sm">
+					{activities.length === 0
+						? "No activities synced yet."
+						: "No activities match your filters."}
+				</p>
+			) : (
+				<>
+					<ActivityCards activities={shown} racesByDay={racesByDay} />
+					{remaining > 0 && (
+						<Button
+							variant="outline"
+							className="w-full"
+							onClick={() => update({}, batches + 1)}
+						>
+							Show {Math.min(BATCH_SIZE, remaining)} more
+						</Button>
 					)}
-					{!isPending && filtered.length === 0 && (
-						<div className="text-muted-foreground flex h-40 items-center justify-center text-sm">
-							{activities.length === 0
-								? "No activities synced yet."
-								: "No activities match your filters."}
-						</div>
-					)}
-				</CardContent>
-			</Card>
+				</>
+			)}
 		</div>
 	);
 }

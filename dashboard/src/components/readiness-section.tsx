@@ -38,6 +38,7 @@ const NEG = "#C34043";
 
 // Rendered at the bottom of the Analysis page: the four readiness panels laid
 // out as two rows — Today + Load balance on top, the two bar plots below.
+// Laid out inside the Analysis page, whose --panel-gap spaces its panels.
 export function ReadinessSection() {
 	const { data, isPending } = useReadiness(HISTORY);
 	const daily = useMemo(() => dailyReadiness(data?.training_readiness), [data]);
@@ -57,11 +58,11 @@ export function ReadinessSection() {
 				<Centered>No training readiness synced yet.</Centered>
 			) : (
 				<>
-					<div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
+					<div className="grid gap-(--panel-gap) lg:grid-cols-[minmax(0,1fr)_minmax(0,3fr)]">
 						<TodayCard today={today} />
 						<LoadBalanceCard today={today} daily={daily} />
 					</div>
-					<div className="grid gap-4 md:grid-cols-2">
+					<div className="grid gap-(--panel-gap) md:grid-cols-2">
 						<FactorBreakdown today={today} />
 						<DriversCard daily={daily} />
 					</div>

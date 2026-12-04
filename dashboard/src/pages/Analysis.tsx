@@ -5,6 +5,7 @@ import {
 	useEffect,
 	useMemo,
 	useState,
+	type CSSProperties,
 } from "react";
 import { ClipboardList } from "lucide-react";
 import {
@@ -1234,9 +1235,29 @@ function WeekPanel({ className }: { className?: string }) {
 	);
 }
 
+// Page spacing, set once here and read by every row as CSS variables.
+// Between panels: both between rows and between panels in a row.
+const PANEL_GAP = "1.5rem";
+// From the panels to the edges of the page.
+const PAGE_PADDING = "1.5rem";
+
+const SPACING = {
+	"--panel-gap": PANEL_GAP,
+	"--page-padding": PAGE_PADDING,
+	// What rows are sized against: the window minus the page padding and two
+	// gaps, so the first rows fit the window together.
+	"--rows-height":
+		"calc(100svh - 2 * var(--page-padding) - 2 * var(--panel-gap))",
+} as CSSProperties;
+
+// A row of panels side by side on md+, stacked below. Widths are integer
+// ratios through flex-grow on a zero basis (md:flex-1, md:flex-[2]): the space
+// left after the gaps is split in those proportions, e.g. 2:1:1 for quarters.
+const ROW_LAYOUT = "flex flex-col gap-(--panel-gap) md:flex-row";
+
 // Each row is one third of the window on md+, so panels stay a uniform,
 // window-proportional height and the page simply scrolls as rows are added.
-const ROW = "md:h-[calc((100svh-4rem)/3)] md:min-h-[260px]";
+const ROW = "md:h-[calc(var(--rows-height)/3)] md:min-h-[260px]";
 
 export function Analysis() {
 	return (
@@ -1248,28 +1269,39 @@ export function Analysis() {
 
 function AnalysisPanels() {
 	return (
-		<div className="flex flex-col gap-4 p-4">
-			<div className="flex flex-col gap-4 md:h-[calc((100svh-4rem)/4)] md:min-h-[200px] md:flex-row">
+		<div
+			className="flex flex-col gap-(--panel-gap) p-(--page-padding)"
+			style={SPACING}
+		>
+			<div
+				className={cn(
+					ROW_LAYOUT,
+					"md:h-[calc(var(--rows-height)/4)] md:min-h-[200px]",
+				)}
+			>
 				<WeekPanel className="h-[220px] md:h-full md:flex-1" />
 			</div>
-			<div className={cn("flex flex-col gap-4 md:flex-row", ROW)}>
+			<div className={cn(ROW_LAYOUT, ROW)}>
 				<LoadPanel
 					title="Running load"
 					series={RUNNING_SERIES}
-					className="h-[280px] md:h-full md:flex-[2]"
+					// Exactly half, so its edge lines up with Sleep below.
+					className="h-[280px] md:h-full md:w-[calc((100%-var(--panel-gap))/2)] md:flex-none"
 				/>
 				<LoadPanel
 					title="Climbing & weights load"
 					series={EFFORT_SERIES}
-					className="h-[280px] md:h-full md:flex-1"
+					// Whatever the calendar leaves; this is the one that gives way.
+					className="h-[280px] md:h-full md:min-w-0 md:flex-1"
 				/>
-				<MonthMini className="aspect-square h-[280px] md:h-full md:shrink-0" />
+				{/* A quarter, never squeezed: it keeps at least its content's width. */}
+				<MonthMini className="aspect-square h-[280px] md:aspect-auto md:h-full md:w-[calc((100%-3*var(--panel-gap))/4)] md:shrink-0" />
 			</div>
-			<div className={cn("flex flex-col gap-4 md:flex-row", ROW)}>
+			<div className={cn(ROW_LAYOUT, ROW)}>
 				<SleepPanel />
 				<HrvPanel />
 			</div>
-			<div className={cn("flex flex-col gap-4 md:flex-row", ROW)}>
+			<div className={cn(ROW_LAYOUT, ROW)}>
 				<ReadinessPanel />
 				<WeeklyHrZones className="aspect-square h-[280px] md:h-full md:shrink-0" />
 			</div>

@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { LOCALE } from "@/lib/format";
 import {
 	ChevronDownIcon,
 	ChevronLeftIcon,
@@ -43,7 +44,7 @@ function Calendar({
 			captionLayout={captionLayout}
 			formatters={{
 				formatMonthDropdown: (date) =>
-					date.toLocaleString("default", { month: "short" }),
+					date.toLocaleString(LOCALE, { month: "short" }),
 				...formatters,
 			}}
 			classNames={{
@@ -189,7 +190,7 @@ function CalendarDayButton({
 			ref={ref}
 			variant="ghost"
 			size="icon"
-			data-day={day.date.toLocaleDateString()}
+			data-day={day.date.toLocaleDateString(LOCALE)}
 			data-selected-single={
 				modifiers.selected &&
 				!modifiers.range_start &&

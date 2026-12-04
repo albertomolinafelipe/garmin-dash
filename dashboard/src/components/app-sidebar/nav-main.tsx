@@ -20,12 +20,12 @@ interface NavItem {
 const NAV: NavItem[] = [
 	{ to: "/analysis", label: "Analysis", icon: LayoutDashboard },
 	{ to: "/calendar", label: "Calendar", icon: iconifyIcon("mdi:calendar-month") },
+	{ to: "/activities", label: "Activities", icon: iconifyIcon("mdi:magnify") },
 	{
-		to: "/activities",
-		label: "Activities",
-		icon: iconifyIcon("mdi:format-list-bulleted"),
+		to: "/segments",
+		label: "Segments",
+		icon: iconifyIcon("mdi:vector-polyline"),
 	},
-	{ to: "/segments", label: "Segments", icon: iconifyIcon("mdi:map-marker-path") },
 	{ to: "/settings", label: "Settings", icon: iconifyIcon("mdi:cog") },
 ];
 

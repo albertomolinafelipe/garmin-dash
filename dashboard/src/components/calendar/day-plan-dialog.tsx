@@ -25,7 +25,7 @@ import {
 	useSportsQuery,
 	useUpdateDayPlanMutation,
 } from "@/graphql/hooks";
-import { dayKey } from "@/lib/format";
+import { dayKey, LOCALE } from "@/lib/format";
 import { ANY_SPORT, sportIcon } from "@/lib/plans";
 import type { DayPlan } from "./model";
 
@@ -104,7 +104,7 @@ export function DayPlanDialog({
 					<DialogTitle>{editing ? "Edit plan" : "Add plan"}</DialogTitle>
 					<DialogDescription>
 						{target
-							? target.day.toLocaleDateString(undefined, {
+							? target.day.toLocaleDateString(LOCALE, {
 									weekday: "long",
 									month: "long",
 									day: "numeric",

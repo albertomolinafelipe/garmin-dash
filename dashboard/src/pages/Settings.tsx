@@ -462,6 +462,7 @@ function RacesCard() {
 					getKey={(race) => String(race.id)}
 					isPast={(race) => String(race.date) < today}
 					loading={races.isLoading}
+					noUpcoming="No upcoming races."
 					empty={
 						<p className="text-muted-foreground py-6 text-center text-sm">
 							No races yet.
@@ -559,8 +560,8 @@ export function Settings() {
 		<div className="grid grid-cols-1 items-start gap-4 p-4 lg:grid-cols-2">
 			<div className="flex min-w-0 flex-col gap-4">
 				<ObjectivePlanner />
-				<ShoesCard />
 				<GapCurveCard />
+				<ShoesCard />
 			</div>
 			<div className="flex min-w-0 flex-col gap-4">
 				<RacesCard />

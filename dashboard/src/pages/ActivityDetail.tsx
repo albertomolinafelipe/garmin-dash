@@ -651,7 +651,14 @@ function SampleChart({
 	const selected = selection ? rangeStats(points, ...selection) : null;
 	const shaded: [number, number] | null =
 		selection ?? (anchor != null ? [anchor, hoverIdx ?? anchor] : null);
-	const marks = useMemo(() => kmMarks(points.at(-1)?.d ?? 0), [points]);
+	// Stationary sessions (gym, bouldering) record distance as 0 or nothing, so a
+	// distance axis would stack every sample on x=0. Plot those against time.
+	const byTime = (points.at(-1)?.d ?? 0) <= 0;
+	const xKey = byTime ? "t" : "d";
+	const marks = useMemo(
+		() => (byTime ? [] : kmMarks(points.at(-1)?.d ?? 0)),
+		[points, byTime],
+	);
 	// Where the plot area sits inside CardContent, mirroring the chart's layout:
 	// the chart box is inset 16px (inset-x-4) and 4px from the bottom (bottom-1);
 	// inside it the y axes take their widths and the x axis its default 30px plus
@@ -767,15 +774,19 @@ function SampleChart({
 						</defs>
 						<CartesianGrid strokeDasharray="3 3" vertical={false} />
 						<XAxis
-							dataKey="d"
+							dataKey={xKey}
 							type="number"
 							domain={[0, "dataMax"]}
-							tickFormatter={(d) => `${Number(d).toFixed(1)}`}
+							tickFormatter={(x) =>
+								byTime
+									? `${Math.round(Number(x) / 60)}`
+									: `${Number(x).toFixed(1)}`
+							}
 							tickLine={false}
 							axisLine={false}
 							minTickGap={35}
 							tickMargin={8}
-							unit=" km"
+							unit={byTime ? " min" : " km"}
 						/>
 						<YAxis
 							yAxisId="hr"
@@ -809,8 +820,8 @@ function SampleChart({
 						    line at each end. */}
 						{shaded && (
 							<ReferenceArea
-								x1={points[shaded[0]]?.d}
-								x2={points[shaded[1]]?.d}
+								x1={points[shaded[0]]?.[xKey]}
+								x2={points[shaded[1]]?.[xKey]}
 								yAxisId="hr"
 								fill={SELECTION}
 								fillOpacity={0.1}
@@ -822,7 +833,7 @@ function SampleChart({
 							<ReferenceLine
 								// biome-ignore lint/suspicious/noArrayIndexKey: start and end
 								key={i}
-								x={points[index]?.d}
+								x={points[index]?.[xKey]}
 								yAxisId="hr"
 								stroke={SELECTION}
 								strokeOpacity={0.8}
@@ -842,7 +853,8 @@ function SampleChart({
 										const d = point?.d;
 										const t = point?.t;
 										const parts = [];
-										if (d != null) parts.push(`${Number(d).toFixed(2)} km`);
+										if (d != null && !byTime)
+											parts.push(`${Number(d).toFixed(2)} km`);
 										// fmtDuration renders a falsy 0 as an em dash, but the
 										// first sample is legitimately at 0s.
 										if (t != null)

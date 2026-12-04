@@ -2,13 +2,11 @@ import { lazy, Suspense } from "react";
 import { useNavigate } from "react-router-dom";
 
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import {
 	categoryColor,
 	categoryIcon,
 	categoryOf,
 	needsAnnotation,
-	typeLabel,
 } from "@/lib/activity-types";
 import { fmtDay, fmtDistance, fmtDuration } from "@/lib/format";
 import {
@@ -28,7 +26,9 @@ const RoutePreviewMap = lazy(() =>
 	})),
 );
 
-export const CARDS_PER_PAGE = 12;
+// Cards come in batches ("Show more" adds one), since each thumbnail is a real
+// Leaflet map. Three full rows of four.
+export const BATCH_SIZE = 12;
 
 interface ViewProps {
 	activities: CalendarActivity[];
@@ -66,95 +66,11 @@ function Flags({
 	);
 }
 
-export function ActivityTable({ activities, racesByDay }: ViewProps) {
+export function ActivityCards({ activities, racesByDay }: ViewProps) {
 	const open = useOpenActivity();
 	return (
-		<table className="w-full text-sm">
-			<thead className="bg-card sticky top-0 z-10 border-b">
-				<tr className="text-muted-foreground text-left">
-					<th className="w-3 py-3" aria-label="Category" />
-					<th className="px-4 py-3 font-medium">Date</th>
-					<th className="px-4 py-3 font-medium">Name</th>
-					<th className="hidden px-4 py-3 font-medium md:table-cell">Type</th>
-					<th className="hidden px-4 py-3 text-right font-medium md:table-cell">
-						Distance
-					</th>
-					<th className="hidden px-4 py-3 text-right font-medium md:table-cell">
-						Duration
-					</th>
-					<th className="hidden px-4 py-3 text-right font-medium md:table-cell">
-						Elevation
-					</th>
-				</tr>
-			</thead>
-			<tbody className="divide-y">
+		<div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
 				{activities.map((activity) => {
-					const category = categoryOf(activity.activity_type, activity.subtype);
-					return (
-						<tr
-							key={String(activity.id)}
-							className="hover:bg-muted/50 cursor-pointer transition-colors"
-							tabIndex={0}
-							onClick={() => open(activity.id)}
-							onKeyDown={(event) => {
-								if (event.key === "Enter" || event.key === " ") open(activity.id);
-							}}
-						>
-							<td className="py-3">
-								<div
-									className="mx-auto h-6 w-1 rounded-full"
-									style={{ backgroundColor: categoryColor[category] }}
-								/>
-							</td>
-							<td className="text-muted-foreground px-4 py-3 whitespace-nowrap">
-								{fmtDay(activity.start_time)}
-							</td>
-							<td className="max-w-[60vw] px-4 py-3 font-medium md:max-w-72">
-								<div className="flex min-w-0 items-center gap-2">
-									<span className="truncate">{activity.name ?? "—"}</span>
-									<Flags activity={activity} racesByDay={racesByDay} />
-								</div>
-							</td>
-							<td className="hidden px-4 py-3 md:table-cell">
-								{typeLabel(activity.activity_type, activity.subtype)}
-							</td>
-							<td className="hidden px-4 py-3 text-right tabular-nums whitespace-nowrap md:table-cell">
-								{fmtDistance(num(activity.distance_m))}
-							</td>
-							<td className="hidden px-4 py-3 text-right tabular-nums whitespace-nowrap md:table-cell">
-								{fmtDuration(num(activity.duration_s))}
-							</td>
-							<td className="hidden px-4 py-3 text-right tabular-nums whitespace-nowrap md:table-cell">
-								{vert(activity)}
-							</td>
-						</tr>
-					);
-				})}
-			</tbody>
-		</table>
-	);
-}
-
-// Route thumbnails are real Leaflet maps, so this view is paged: a full history
-// of cards would mount hundreds of them at once.
-export function ActivityCards({
-	activities,
-	racesByDay,
-	page,
-	onPageChange,
-}: ViewProps & { page: number; onPageChange: (page: number) => void }) {
-	const open = useOpenActivity();
-	const pages = Math.max(1, Math.ceil(activities.length / CARDS_PER_PAGE));
-	const current = Math.min(page, pages - 1);
-	const slice = activities.slice(
-		current * CARDS_PER_PAGE,
-		current * CARDS_PER_PAGE + CARDS_PER_PAGE,
-	);
-
-	return (
-		<div className="flex flex-col gap-4 p-4">
-			<div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-				{slice.map((activity) => {
 					const category = categoryOf(activity.activity_type, activity.subtype);
 					const Icon = categoryIcon[category];
 					return (
@@ -198,28 +114,6 @@ export function ActivityCards({
 						</button>
 					);
 				})}
-			</div>
-			<div className="flex items-center justify-center gap-3 text-sm">
-				<Button
-					variant="outline"
-					size="sm"
-					disabled={current === 0}
-					onClick={() => onPageChange(current - 1)}
-				>
-					Previous
-				</Button>
-				<span className="text-muted-foreground tabular-nums">
-					{current + 1} / {pages}
-				</span>
-				<Button
-					variant="outline"
-					size="sm"
-					disabled={current >= pages - 1}
-					onClick={() => onPageChange(current + 1)}
-				>
-					Next
-				</Button>
-			</div>
 		</div>
 	);
 }

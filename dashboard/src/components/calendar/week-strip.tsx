@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-import { dayKey } from "@/lib/format";
+import { dayKey, LOCALE } from "@/lib/format";
 import { toIsoWeek } from "@/lib/plans";
 import type { CalendarActivity } from "@/lib/queries";
 import { cn } from "@/lib/utils";
@@ -93,7 +93,7 @@ export function WeekStrip({
 						<SelectableCell
 							key={key}
 							{...dayDropProps(dnd, day)}
-							label={`Add plan on ${day.toLocaleDateString()}`}
+							label={`Add plan on ${day.toLocaleDateString(LOCALE)}`}
 							onSelect={() => setPlanTarget({ day })}
 							className="flex min-h-0 min-w-0 flex-col border-r last:border-r-0"
 							contentClassName="flex min-h-0 flex-1 flex-col"

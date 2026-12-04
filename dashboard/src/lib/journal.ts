@@ -1,4 +1,5 @@
 import type { JournalEntry, JournalKind } from "@/components/calendar/model";
+import { LOCALE } from "@/lib/format";
 import { iconifyIcon, type IconComponent } from "./activity-types";
 
 // Kinds are DB rows, so their icons are names resolved at runtime rather than a
@@ -51,12 +52,12 @@ function parseDayKey(key: string): Date | null {
 export function formatRange(entry: JournalEntry): string {
 	const start = parseDayKey(entry.start_date);
 	if (!start) return entry.start_date;
-	const from = start.toLocaleDateString(undefined, MONTH_DAY);
+	const from = start.toLocaleDateString(LOCALE, MONTH_DAY);
 	if (!entry.end_date) return `Since ${from}`;
 	if (entry.end_date === entry.start_date) return from;
 	const end = parseDayKey(entry.end_date);
 	if (!end) return from;
-	return `${from} – ${end.toLocaleDateString(undefined, MONTH_DAY)}`;
+	return `${from} – ${end.toLocaleDateString(LOCALE, MONTH_DAY)}`;
 }
 
 // Inclusive day count, or null while the entry is still open.

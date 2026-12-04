@@ -60,7 +60,7 @@ import {
 	categoryOf,
 	iconifyIcon,
 } from "@/lib/activity-types";
-import { dayKey, fmtDuration } from "@/lib/format";
+import { dayKey, fmtDuration, LOCALE } from "@/lib/format";
 import { useWeekZ2, type WeekRuns } from "@/components/calendar/use-week-z2";
 import { cn } from "@/lib/utils";
 
@@ -214,7 +214,7 @@ function CalendarInner() {
 	);
 	const z2ByWeek = useWeekZ2(weekRuns);
 
-	const month = cursor.toLocaleDateString(undefined, {
+	const month = cursor.toLocaleDateString(LOCALE, {
 		month: "long",
 		year: "numeric",
 	});
@@ -358,7 +358,7 @@ function CalendarInner() {
 												key={key}
 												{...dayDropProps(dnd, day)}
 												{...rangeDrag.dayProps(key)}
-												label={`Add plan on ${day.toLocaleDateString()}`}
+												label={`Add plan on ${day.toLocaleDateString(LOCALE)}`}
 												onSelect={() => {
 													if (rangeDrag.shouldIgnoreClick()) return;
 													setPlanTarget({ day });
