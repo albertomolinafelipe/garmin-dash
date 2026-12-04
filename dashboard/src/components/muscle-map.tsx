@@ -1,8 +1,15 @@
-import { type ReactNode, useMemo, useState } from "react";
+import {
+	type CSSProperties,
+	useCallback,
+	useEffect,
+	useMemo,
+	useRef,
+	useState,
+} from "react";
 import type { MuscleGroup, MuscleMapValues } from "@musclemap/core";
 import { MuscleMap as BodyMap } from "@musclemap/react";
 
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { useExercisesQuery } from "@/graphql/hooks";
 import { categoryColor } from "@/lib/activity-types";
 import { type MuscleLoad, muscleLabel, muscleLoad } from "@/lib/muscles";
@@ -61,7 +68,30 @@ export function MuscleMap({ load }: { load: MuscleLoad }) {
 	const ranked = [...load.sets.entries()].sort((a, b) => b[1] - a[1]);
 	const max = ranked[0]?.[1] ?? 1;
 	const body = useMemo(() => toBodyValues(load.sets), [load.sets]);
-	const undrawn = ranked.map(([muscle]) => muscle).filter((muscle) => !GROUPS[muscle]);
+
+	// Fade an edge of the scrolling list only while there is more to scroll to
+	// on that side, so a list that fits shows every row at full strength.
+	const scrollRef = useRef<HTMLDivElement>(null);
+	const [fade, setFade] = useState({ top: false, bottom: false });
+	const updateFade = useCallback(() => {
+		const el = scrollRef.current;
+		if (!el) return;
+		const top = el.scrollTop > 1;
+		const bottom = el.scrollTop + el.clientHeight < el.scrollHeight - 1;
+		setFade((f) => (f.top === top && f.bottom === bottom ? f : { top, bottom }));
+	}, []);
+	const hasRows = ranked.length > 0;
+	useEffect(() => {
+		const el = scrollRef.current;
+		if (!el) return;
+		updateFade();
+		if (typeof ResizeObserver === "undefined") return;
+		// The box resizes with the body figure; the list with its rows.
+		const observer = new ResizeObserver(updateFade);
+		observer.observe(el);
+		if (el.firstElementChild) observer.observe(el.firstElementChild);
+		return () => observer.disconnect();
+	}, [updateFade, hasRows]);
 
 	if (ranked.length === 0) {
 		return (
@@ -75,9 +105,7 @@ export function MuscleMap({ load }: { load: MuscleLoad }) {
 
 	return (
 		<div className="flex flex-col gap-4 sm:flex-row">
-			{/* The figures are drawn in dark slate, so they sit on their own dark
-			    panel in both themes. */}
-			<div className="flex min-w-0 flex-[3] justify-center rounded-lg bg-slate-950 p-2 [&_svg]:h-auto [&_svg]:max-w-full">
+			<div className="muscle-map flex min-w-0 flex-[3] justify-center [&_svg]:h-auto [&_svg]:max-w-full">
 				<BodyMap
 					values={body.values}
 					view="BOTH"
@@ -86,55 +114,59 @@ export function MuscleMap({ load }: { load: MuscleLoad }) {
 					tooltipFields={["group", "sets"]}
 					figureWidth={150}
 					glow={false}
+					showLegend={false}
 					onSelectMuscle={({ group }) => setSelected(body.owner[group] ?? null)}
 				/>
 			</div>
-			<div className="flex min-w-0 flex-[2] flex-col gap-1.5">
-				<ul className="space-y-1" aria-label="Sets per muscle">
-					{ranked.map(([muscle, value]) => (
-						<li
-							key={muscle}
-							className={cn(
-								"rounded-sm px-1 py-0.5 text-xs",
-								selected === muscle && "bg-muted",
-							)}
-							onMouseEnter={() => setSelected(muscle)}
-							onMouseLeave={() => setSelected(null)}
-						>
-							<div className="flex items-center justify-between gap-2">
-								<span>{muscleLabel(muscle)}</span>
-								<span className="text-muted-foreground font-mono tabular-nums">
-									{fmtSets(value)}
-								</span>
-							</div>
-							<div className="bg-muted mt-0.5 h-1 overflow-hidden rounded-full">
-								<div
-									className="h-full rounded-full"
-									style={{
-										width: `${(value / max) * 100}%`,
-										backgroundColor: categoryColor.strength,
-									}}
-								/>
-							</div>
-						</li>
-					))}
-				</ul>
-				<Note>
-					Sets per muscle: primary muscle counts the full set, secondary muscles half.
-					{load.unmapped > 0
-						? ` ${fmtSets(load.unmapped)} ${load.unmapped === 1 ? "set" : "sets"} from exercises without muscle tags not shown.`
-						: ""}
-					{undrawn.length > 0
-						? ` ${undrawn.map(muscleLabel).join(", ")} not drawn on the body.`
-						: ""}
-				</Note>
+			{/* The body sets the panel height: from sm up the list is taken out of
+			    flow (absolute) and scrolls inside that height. Stacked on mobile it
+			    just gets a max height. */}
+			<div className="relative min-w-0 flex-[2]">
+				<div
+					ref={scrollRef}
+					onScroll={updateFade}
+					className="flex max-h-48 flex-col overflow-y-auto py-1 pr-3 [mask-image:linear-gradient(to_bottom,transparent,black_var(--fade-top),black_calc(100%-var(--fade-bottom)),transparent)] sm:absolute sm:inset-0 sm:max-h-none"
+					style={
+						{
+							"--fade-top": fade.top ? "40px" : "0px",
+							"--fade-bottom": fade.bottom ? "40px" : "0px",
+						} as CSSProperties
+					}
+				>
+					<ul className="my-auto space-y-1" aria-label="Sets per muscle">
+						{ranked.map(([muscle, value]) => (
+							<li
+								key={muscle}
+								className={cn(
+									"rounded-sm px-1 py-0.5 text-xs",
+									selected === muscle && "bg-muted",
+								)}
+								onMouseEnter={() => setSelected(muscle)}
+								onMouseLeave={() => setSelected(null)}
+							>
+								{/* Name, bar and set count on one line, bar centred on the text. */}
+								<div className="flex items-center gap-2">
+									<span className="w-24 shrink-0 truncate">{muscleLabel(muscle)}</span>
+									<div className="bg-muted h-1.5 flex-1 overflow-hidden rounded-full">
+										<div
+											className="h-full rounded-full"
+											style={{
+												width: `${(value / max) * 100}%`,
+												backgroundColor: categoryColor.strength,
+											}}
+										/>
+									</div>
+									<span className="text-muted-foreground w-6 shrink-0 text-right font-mono tabular-nums">
+										{fmtSets(value)}
+									</span>
+								</div>
+							</li>
+						))}
+					</ul>
+				</div>
 			</div>
 		</div>
 	);
-}
-
-function Note({ children }: { children: ReactNode }) {
-	return <p className="text-muted-foreground mt-auto pt-2 text-[11px] leading-snug">{children}</p>;
 }
 
 /** Muscle map card for one strength activity's logged exercises. */
@@ -155,10 +187,7 @@ export function MuscleMapCard({
 	);
 
 	return (
-		<Card className="gap-4 py-4">
-			<CardHeader className="px-6">
-				<CardTitle className="text-sm">Muscles worked</CardTitle>
-			</CardHeader>
+		<Card className="py-4" aria-label="Muscles worked">
 			<CardContent className="px-6">
 				{exercises.isLoading ? (
 					<p className="text-muted-foreground text-sm">Loading…</p>

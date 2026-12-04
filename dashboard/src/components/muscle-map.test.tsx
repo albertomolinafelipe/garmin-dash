@@ -24,7 +24,7 @@ describe("toBodyValues", () => {
 });
 
 describe("MuscleMap", () => {
-	it("ranks worked muscles and notes what the body cannot show", () => {
+	it("ranks worked muscles", () => {
 		render(
 			<MuscleMap
 				load={{
@@ -40,8 +40,6 @@ describe("MuscleMap", () => {
 		);
 		const items = within(screen.getByRole("list", { name: "Sets per muscle" })).getAllByRole("listitem");
 		expect(items.map((li) => li.textContent)).toEqual(["Lats4", "Biceps2", "Hip flexors1"]);
-		expect(screen.getByText(/3 sets from exercises without muscle tags/)).toBeTruthy();
-		expect(screen.getByText(/Hip flexors not drawn on the body/)).toBeTruthy();
 	});
 
 	it("explains an empty map", () => {

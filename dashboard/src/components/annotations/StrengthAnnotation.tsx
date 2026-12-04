@@ -234,7 +234,7 @@ export function StrengthAnnotation({ activity, onSave }: Props) {
 				{scale("Feel", "feeling", activity.feeling)}
 				{scale("Intensity", "effort", activity.effort)}
 			</div>
-			<Field label="Exercises" hint="Weight blank = bodyweight.">
+			<Field label="Exercises">
 				<div className="space-y-3">
 					{rows.length > 0 && (
 						<div className="text-muted-foreground hidden grid-cols-[minmax(10rem,2fr)_1fr_1fr_1fr_auto] gap-2 px-1 text-xs font-medium sm:grid">

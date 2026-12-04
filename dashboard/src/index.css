@@ -161,3 +161,17 @@
 	border-color: var(--border);
 }
 
+
+/* @musclemap/react hardcodes a slate-blue body with no prop to change it, so
+   retint it neutral grey. CSS beats the SVG presentation attributes it sets. */
+.muscle-map stop[stop-color="#33405a"] {
+	stop-color: #52525b;
+}
+
+.muscle-map stop[stop-color="#212c40"] {
+	stop-color: #3f3f46;
+}
+
+.muscle-map path[fill="#3a465e"] {
+	fill: #71717a;
+}

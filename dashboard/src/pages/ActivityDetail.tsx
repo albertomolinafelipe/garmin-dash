@@ -1236,9 +1236,18 @@ export function ActivityDetail() {
 			>
 				{hasMap && routeMap(false)}
 				<div className={hasMap ? "flex min-w-0 flex-col gap-4" : "contents"}>
-					{hasMap
-						? chart("lg:h-auto lg:min-h-[200px] lg:flex-1", "lg:flex-1")
-						: chart()}
+					{hasMap ? (
+						chart("lg:h-auto lg:min-h-[200px] lg:flex-1", "lg:flex-1")
+					) : category === "strength" ? (
+						// Muscle map stacks under the chart in the left column, rather than
+						// starting a new grid row below the (often taller) exercise card.
+						<div className="flex min-w-0 flex-col gap-4">
+							{chart()}
+							<MuscleMapCard activity={activity} />
+						</div>
+					) : (
+						chart()
+					)}
 					<Card className="gap-4 py-4">
 						<CardContent className="px-6">
 							{(() => {
@@ -1287,7 +1296,9 @@ export function ActivityDetail() {
 							})()}
 						</CardContent>
 					</Card>
-					{category === "strength" && <MuscleMapCard activity={activity} />}
+					{hasMap && category === "strength" && (
+						<MuscleMapCard activity={activity} />
+					)}
 				</div>
 			</div>
 		</div>
