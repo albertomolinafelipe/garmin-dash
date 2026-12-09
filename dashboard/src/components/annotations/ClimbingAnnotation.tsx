@@ -1,5 +1,5 @@
 import { Minus, Plus } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import {
 	CLIMBING_FOCUS,
 	CLIMBING_SUBTYPES,
@@ -9,6 +9,7 @@ import type { AnnotationInput } from "@/lib/annotations";
 import { Button } from "@/components/ui/button";
 import { NumberInput } from "@/components/ui/number-input";
 import { Textarea } from "@/components/ui/textarea";
+import { cn } from "@/lib/utils";
 import { SegmentedField, cap } from "./fields";
 
 export interface ClimbingActivity {
@@ -99,14 +100,25 @@ function HardTries({
 	);
 }
 
-// Two columns, matching the running editor: every structured field as an
-// inline row on the left, free-text notes filling the right.
+// One column of inline rows, label on the left; notes is the last row and
+// grows with its text instead of filling a fixed box.
 export function ClimbingAnnotation({ activity, onSave }: Props) {
 	const [notes, setNotes] = useState(activity.notes ?? "");
 	const notesDirty = useRef(false);
 	useEffect(() => {
 		if (!notesDirty.current) setNotes(activity.notes ?? "");
 	}, [activity.id, activity.notes]);
+	// Auto-grow: fit the textarea to its content (field-sizing is not in every
+	// browser yet). The min height in its class keeps a few lines when empty.
+	const notesId = useId();
+	const notesRef = useRef<HTMLTextAreaElement>(null);
+	// biome-ignore lint/correctness/useExhaustiveDependencies: re-measure when the text changes
+	useLayoutEffect(() => {
+		const el = notesRef.current;
+		if (!el) return;
+		el.style.height = "auto";
+		el.style.height = `${el.scrollHeight}px`;
+	}, [notes]);
 
 	const scale = (
 		label: string,
@@ -128,40 +140,44 @@ export function ClimbingAnnotation({ activity, onSave }: Props) {
 	);
 
 	return (
-		<div className="grid gap-x-8 gap-y-3 sm:grid-cols-2">
-			<div className="space-y-3">
-				<SegmentedField
-					label="Type"
-					value={activity.subtype ?? ""}
-					onChange={(value) => {
-						if (value) void onSave({ subtype: value });
-					}}
-					options={CLIMBING_SUBTYPES.map((value) => ({
-						value,
-						label: cap(value),
-					}))}
-					error={activity.subtype ? undefined : "Climbing type is required."}
-				/>
-				{scale("Feel", "feeling", activity.feeling)}
-				{scale("Intensity", "effort", activity.effort)}
-				<SegmentedField
-					label="Focus"
-					value={activity.focus ?? ""}
-					onChange={(value) => {
-						if (value) void onSave({ focus: value });
-					}}
-					options={CLIMBING_FOCUS.map((option) => ({
-						value: option.value,
-						label: option.label,
-					}))}
-					error={activity.focus ? undefined : "Focus is required."}
-				/>
-				<HardTries value={activity.hard_tries} onSave={onSave} />
-			</div>
-			<div className="flex min-h-40 flex-col gap-1.5">
-				<span className={ROW_LABEL}>Notes</span>
+		<div className="space-y-3">
+			<SegmentedField
+				label="Type"
+				value={activity.subtype ?? ""}
+				onChange={(value) => {
+					if (value) void onSave({ subtype: value });
+				}}
+				options={CLIMBING_SUBTYPES.map((value) => ({
+					value,
+					label: cap(value),
+				}))}
+				error={activity.subtype ? undefined : "Climbing type is required."}
+			/>
+			{scale("Feel", "feeling", activity.feeling)}
+			{scale("Intensity", "effort", activity.effort)}
+			<SegmentedField
+				label="Focus"
+				value={activity.focus ?? ""}
+				onChange={(value) => {
+					if (value) void onSave({ focus: value });
+				}}
+				options={CLIMBING_FOCUS.map((option) => ({
+					value: option.value,
+					label: option.label,
+				}))}
+				error={activity.focus ? undefined : "Focus is required."}
+			/>
+			<HardTries value={activity.hard_tries} onSave={onSave} />
+			<div className="flex items-start gap-x-3">
+				{/* pt lines the label up with the textarea's first line of text. */}
+				<label htmlFor={notesId} className={cn(ROW_LABEL, "pt-2.5")}>
+					Notes
+				</label>
 				<Textarea
-					className="flex-1 resize-none"
+					id={notesId}
+					ref={notesRef}
+					rows={3}
+					className="border-input/50 min-h-20 resize-none overflow-hidden"
 					placeholder="Sends, projects, how it felt…"
 					value={notes}
 					onChange={(event) => {

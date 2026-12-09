@@ -105,7 +105,7 @@ describe("needs-annotation surfaces", () => {
 		);
 
 		const expected = fixtures.filter(needsAnnotation);
-		expect(screen.getByText("Needs annotation")).toBeInTheDocument();
+		expect(screen.getByText("To annotate")).toBeInTheDocument();
 		expect(screen.getByText(String(expected.length))).toBeInTheDocument();
 		expect(screen.getByRole("link", { name: /Unfocused climb/ })).toHaveAttribute(
 			"href",

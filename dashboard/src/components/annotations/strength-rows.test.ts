@@ -3,16 +3,10 @@ import { strengthRowsReducer } from "./strength-rows";
 
 describe("strengthRowsReducer", () => {
 	it("adds, edits, clears bodyweight, and removes rows", () => {
-		let rows = strengthRowsReducer([], { type: "add" });
+		let rows = strengthRowsReducer([], { type: "add", exercise: "Pull-up" });
 		expect(rows).toEqual([
-			{ exercise: "", sets: null, reps: null, weight: null },
+			{ exercise: "Pull-up", sets: null, reps: null, weight: null },
 		]);
-		rows = strengthRowsReducer(rows, {
-			type: "edit",
-			index: 0,
-			field: "exercise",
-			value: "Pull-up",
-		});
 		rows = strengthRowsReducer(rows, {
 			type: "edit",
 			index: 0,

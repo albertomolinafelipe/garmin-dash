@@ -8,6 +8,7 @@ import {
 
 import { graphQLClient } from "@/graphql/client";
 import type { Category } from "@/lib/activity-types";
+import type { ActivitySample } from "@/lib/queries";
 
 // Segments exist for these sports only; save_segment rejects the rest.
 export const SEGMENT_SPORTS: readonly Category[] = ["running", "skiing"];
@@ -87,6 +88,7 @@ const SEGMENTS = /* GraphQL */ `
 			length_m
 			elevation_gain_m
 			elevation_delta_m
+			source_activity_id
 			created_at
 			efforts_aggregate {
 				aggregate {
@@ -108,6 +110,8 @@ export interface Segment {
 	length_m: number | string;
 	elevation_gain_m: number | string | null;
 	elevation_delta_m: number | string | null;
+	// The activity it was saved from; null once that activity is deleted.
+	source_activity_id: string | number | null;
 	created_at: string;
 	efforts_aggregate: {
 		aggregate: {
@@ -133,6 +137,7 @@ const SEGMENT_EFFORTS = /* GraphQL */ `
 		) {
 			id
 			started_at
+			ended_at
 			elapsed_s
 			distance_m
 			avg_hr
@@ -151,6 +156,7 @@ const SEGMENT_EFFORTS = /* GraphQL */ `
 export interface SegmentEffort {
 	id: string | number;
 	started_at: string;
+	ended_at: string;
 	elapsed_s: number;
 	distance_m: number | string;
 	avg_hr: number | null;
@@ -175,6 +181,42 @@ export function useSegmentEfforts(
 				{ segmentId },
 			),
 		enabled: segmentId != null,
+	});
+}
+
+// The samples of one effort: its activity's samples between the effort's start
+// and end. Segments store only a 2D line, so this is where their elevation
+// profile comes from.
+const EFFORT_SAMPLES = /* GraphQL */ `
+	query EffortSamples($activityId: bigint!, $from: timestamptz!, $to: timestamptz!) {
+		activity_samples(
+			where: {
+				activity_id: { _eq: $activityId }
+				recorded_at: { _gte: $from, _lte: $to }
+			}
+			order_by: { recorded_at: asc }
+		) {
+			elapsed_s
+			distance_m
+			altitude_m
+			hr
+			geom
+		}
+	}
+`;
+
+export function useEffortSamples(
+	effort: SegmentEffort | null,
+): UseQueryResult<{ activity_samples: ActivitySample[] }, Error> {
+	return useQuery({
+		queryKey: ["effort-samples", effort?.id],
+		enabled: effort != null,
+		queryFn: () =>
+			graphQLClient.request<{ activity_samples: ActivitySample[] }>(EFFORT_SAMPLES, {
+				activityId: effort?.activity.id,
+				from: effort?.started_at,
+				to: effort?.ended_at,
+			}),
 	});
 }
 

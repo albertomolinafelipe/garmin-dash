@@ -1,17 +1,30 @@
+import type { ReactNode } from "react";
+
+import {
+	HoverCard,
+	HoverCardContent,
+	HoverCardTrigger,
+} from "@/components/ui/hover-card";
 import {
 	type Category,
 	CATEGORY_ORDER,
 	categoryColor,
 	categoryIcon,
 	iconifyIcon,
-	sportColor,
 } from "@/lib/activity-types";
-import { type Metric, METRIC_META, sportIcon } from "@/lib/plans";
+import {
+	currentIsoWeek,
+	type Metric,
+	METRIC_META,
+	sportIcon,
+} from "@/lib/plans";
 import type { CalendarActivity } from "@/lib/queries";
 import { cn } from "@/lib/utils";
+import { weekLabel } from "@/lib/week-notes";
 import { objectiveActual, type WeekObjective, type WeekTotals } from "./model";
 
 const PlusIcon = iconifyIcon("mdi:plus");
+const NoteIcon = iconifyIcon("mdi:information-outline");
 
 export function TotalRow({
 	category,
@@ -110,7 +123,13 @@ export function ObjectiveBar({
 		>
 			<div
 				className="h-full transition-[width]"
-				style={{ width: `${targetFill}%`, backgroundColor: sportColor(sport) }}
+				// The sport's own color, not the saturated plan variant (sportColor),
+				// so the bar matches the sport's icon and activities.
+				style={{
+					width: `${targetFill}%`,
+					backgroundColor:
+						(sport && categoryColor[sport as Category]) || "var(--plan)",
+				}}
 			/>
 			{extraFill > 0 ? (
 				<div
@@ -142,7 +161,7 @@ export function WeekObjectives({
 		(a, b) => sportRank(a.sport) - sportRank(b.sport),
 	);
 	return (
-		<div className="mt-auto flex flex-col gap-1.5 pt-1.5">
+		<div className="mt-auto flex flex-col gap-0.5 pt-1.5">
 			{ordered.map((o) => {
 				const meta = METRIC_META[o.metric as Metric];
 				const target = Number(o.target);
@@ -182,13 +201,91 @@ export function WeekObjectives({
 	);
 }
 
-// One week's cell in the totals column: totals on top, the week note in the
-// middle, objectives pinned to the bottom. Clicking empty space edits the note.
-export function WeekNotePreview({ note }: { note?: string }) {
-	if (!note) return null;
+// Characters of a note shown inline in a week title; the rest is on hover.
+const NOTE_PREVIEW_CHARS = 60;
+
+// Full note in a hover card; clicking the trigger opens the note dialog.
+function NoteHover({
+	note,
+	children,
+}: {
+	note: string;
+	children: ReactNode;
+}) {
 	return (
-		<p className="text-muted-foreground mt-1 line-clamp-3 text-xs leading-snug italic">
-			{note}
-		</p>
+		<HoverCard openDelay={150} closeDelay={50}>
+			<HoverCardTrigger asChild>{children}</HoverCardTrigger>
+			<HoverCardContent
+				side="left"
+				align="start"
+				className="w-64 p-3 text-sm break-words whitespace-pre-wrap"
+			>
+				{note}
+			</HoverCardContent>
+		</HoverCard>
+	);
+}
+
+// "Week 49 · Recovery week, low intensity" heading shown above a single-week
+// panel. The note is cut to NOTE_PREVIEW_CHARS (and the available width);
+// hover shows it all, click edits it.
+export function WeekNoteTitle({
+	week,
+	note,
+	onOpen,
+}: {
+	week: string;
+	note?: string;
+	onOpen: () => void;
+}) {
+	const text = note?.trim() ?? "";
+	const preview =
+		text.length > NOTE_PREVIEW_CHARS
+			? `${text.slice(0, NOTE_PREVIEW_CHARS).trimEnd()}…`
+			: text;
+	const title = (
+		<button
+			type="button"
+			onClick={onOpen}
+			className="text-muted-foreground hover:text-foreground block max-w-full min-w-0 cursor-pointer truncate px-1 text-left text-sm transition-colors"
+		>
+			<span className="text-foreground font-medium">{weekLabel(week)}</span>
+			{preview ? ` · ${preview}` : null}
+		</button>
+	);
+	return text ? <NoteHover note={text}>{title}</NoteHover> : title;
+}
+
+// Info icon in the top-right corner of a week's totals cell; hovering shows
+// the note, clicking edits it. The button is padded well beyond the icon so the
+// hover target is easy to hit. The ongoing week's icon uses the primary color.
+// Missing notes are flagged in the sidebar only.
+export function WeekNotePreview({
+	week,
+	note,
+	onOpen,
+}: {
+	week: string;
+	note?: string;
+	onOpen: () => void;
+}) {
+	if (!note) return null;
+	const current = week === currentIsoWeek();
+	return (
+		<NoteHover note={note.trim()}>
+			<button
+				type="button"
+				aria-label={`Week note for ${week}`}
+				onClick={onOpen}
+				className={cn(
+					"absolute top-0 right-0 flex size-10 cursor-pointer items-start justify-end p-1.5 transition-colors",
+					current
+						? "text-primary"
+						: "text-muted-foreground hover:text-foreground",
+				)}
+			>
+				<NoteIcon size={15} />
+			</button>
+		</NoteHover>
 	);
 }

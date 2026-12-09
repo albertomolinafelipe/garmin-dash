@@ -51,7 +51,7 @@ import {
 import { WeekNoteDialog } from "@/components/calendar/week-note-dialog";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
-import { toIsoWeek } from "@/lib/plans";
+import { isIsoWeek, toIsoWeek } from "@/lib/plans";
 import {
 	type Category,
 	CATEGORY_ORDER,
@@ -60,8 +60,7 @@ import {
 	categoryOf,
 	iconifyIcon,
 } from "@/lib/activity-types";
-import { dayKey, fmtDuration, LOCALE } from "@/lib/format";
-import { useWeekZ2, type WeekRuns } from "@/components/calendar/use-week-z2";
+import { dayKey, LOCALE } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 export function Calendar() {
@@ -167,7 +166,19 @@ function CalendarInner() {
 	const [planTarget, setPlanTarget] = useState<DayPlanTarget | null>(null);
 	const [objectiveTarget, setObjectiveTarget] =
 		useState<ObjectiveTarget | null>(null);
-	const [noteWeek, setNoteWeek] = useState<string | null>(null);
+	// The open week note lives in the URL (?note=2026-W50) so the sidebar's
+	// "To annotate" links can land with the dialog already open.
+	const noteParam = searchParams.get("note");
+	const noteWeek = noteParam && isIsoWeek(noteParam) ? noteParam : null;
+	const setNoteWeek = (week: string | null) =>
+		setSearchParams(
+			(prev) => {
+				if (week) prev.set("note", week);
+				else prev.delete("note");
+				return prev;
+			},
+			{ replace: true },
+		);
 	const [journalTarget, setJournalTarget] = useState<JournalTarget | null>(null);
 	// Dragging across day cells opens the journal dialog on that range.
 	const rangeDrag = useDayRangeDrag((from, to) =>
@@ -198,21 +209,6 @@ function CalendarInner() {
 		for (const a of activities) set.add(categoryOf(a.activity_type, a.subtype));
 		return CATEGORY_ORDER.filter((c) => set.has(c));
 	}, [activities]);
-
-	// Running activity ids per visible week, so the zone-2 aggregate stays scoped
-	// to the month on screen.
-	const weekRuns = useMemo<WeekRuns[]>(
-		() =>
-			weeks.map((w) => {
-				const iso = toIsoWeek(w);
-				const ids = (activitiesByWeek.get(iso) ?? [])
-					.filter((a) => categoryOf(a.activity_type, a.subtype) === "running")
-					.map((a) => Number(a.id));
-				return { key: iso, ids };
-			}),
-		[weeks, activitiesByWeek],
-	);
-	const z2ByWeek = useWeekZ2(weekRuns);
 
 	const month = cursor.toLocaleDateString(LOCALE, {
 		month: "long",
@@ -443,6 +439,11 @@ function CalendarInner() {
 									className="min-h-0 flex-1 border-b last:border-b-0"
 									contentClassName="gap-1 p-2"
 								>
+									<WeekNotePreview
+										week={week}
+										note={noteByWeek.get(week)}
+										onOpen={() => setNoteWeek(week)}
+									/>
 									<div className="flex items-start gap-1.5">
 										<categoryIcon.running
 											size={12}
@@ -459,16 +460,9 @@ function CalendarInner() {
 												>
 													{(t?.runKm ?? 0).toFixed(1)} km
 												</span>
-												<span className="text-muted-foreground font-normal">
-													{" · "}
-													{Math.round(t?.runVert ?? 0)} m
-												</span>
 											</div>
 											<div className="text-muted-foreground text-[11px]">
-												{(t?.runH ?? 0).toFixed(1)} h
-												{(z2ByWeek.get(week) ?? 0) > 0 && (
-													<> · Z2 {fmtDuration(z2ByWeek.get(week) ?? 0)}</>
-												)}
+												{Math.round(t?.runVert ?? 0)} m · {(t?.runH ?? 0).toFixed(1)} h
 											</div>
 										</div>
 									</div>
@@ -482,7 +476,6 @@ function CalendarInner() {
 										value={`${(t?.weightsH ?? 0).toFixed(1)} h`}
 										zero={!t?.weightsH}
 									/>
-									<WeekNotePreview note={noteByWeek.get(week)} />
 									<WeekObjectives
 										objectives={objectivesByWeek.get(week) ?? []}
 										activities={activitiesByWeek.get(week) ?? []}

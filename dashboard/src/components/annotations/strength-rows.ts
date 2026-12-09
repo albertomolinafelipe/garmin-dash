@@ -2,7 +2,7 @@ import { parseStrengthExercises, type StrengthEntry } from "@/lib/annotations";
 
 export type StrengthRowsAction =
 	| { type: "reset"; value: unknown }
-	| { type: "add" }
+	| { type: "add"; exercise: string }
 	| { type: "remove"; index: number }
 	| {
 			type: "edit";
@@ -10,13 +10,6 @@ export type StrengthRowsAction =
 			field: keyof StrengthEntry;
 			value: string | number | null;
 	  };
-
-const emptyRow = (): StrengthEntry => ({
-	exercise: "",
-	sets: null,
-	reps: null,
-	weight: null,
-});
 
 export function strengthRowsReducer(
 	state: StrengthEntry[],
@@ -26,7 +19,11 @@ export function strengthRowsReducer(
 		case "reset":
 			return parseStrengthExercises(action.value);
 		case "add":
-			return [...state, emptyRow()];
+			// Rows are only ever added from the picker, so they always have a name.
+			return [
+				...state,
+				{ exercise: action.exercise, sets: null, reps: null, weight: null },
+			];
 		case "remove":
 			return state.filter((_, index) => index !== action.index);
 		case "edit":

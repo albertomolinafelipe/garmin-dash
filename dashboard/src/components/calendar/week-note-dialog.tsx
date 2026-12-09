@@ -12,7 +12,7 @@ import {
 	DialogHeader,
 	DialogTitle,
 } from "@/components/ui/dialog";
-import { Textarea } from "@/components/ui/textarea";
+import { Input } from "@/components/ui/input";
 import {
 	useDeleteWeekNoteMutation,
 	useUpsertWeekNoteMutation,
@@ -35,7 +35,8 @@ export function WeekNoteDialog({
 	const [draft, setDraft] = useState("");
 
 	useEffect(() => {
-		if (week) setDraft(note ?? "");
+		// Older notes may span lines; the single-line field shows them joined.
+		if (week) setDraft((note ?? "").replace(/\s*\n\s*/g, " "));
 	}, [week, note]);
 
 	const busy = upsert.isPending || remove.isPending;
@@ -72,13 +73,19 @@ export function WeekNoteDialog({
 				</DialogHeader>
 				<div className="flex flex-col gap-2">
 					<Label htmlFor="week-note">Note</Label>
-					<Textarea
+					{/* Single line on purpose: keeps week notes short. Enter saves. */}
+					<Input
 						id="week-note"
 						autoFocus
-						rows={5}
 						value={draft}
 						onChange={(event) => setDraft(event.target.value)}
-						placeholder="Recovery week — focus on low intensity effort"
+						onKeyDown={(event) => {
+							if (event.key === "Enter") {
+								event.preventDefault();
+								void save();
+							}
+						}}
+						placeholder="Recovery week, low intensity"
 					/>
 				</div>
 				<DialogFooter>

@@ -16,40 +16,48 @@ import {
 	SidebarMenuSubItem,
 	useSidebar,
 } from "@/components/ui/sidebar";
+import { indexWeekNotes, type WeekNote } from "@/components/calendar/model";
+import { useWeekNotesQuery } from "@/graphql/hooks";
 import { iconifyIcon, needsAnnotation, typeLabel } from "@/lib/activity-types";
 import { fmtDay } from "@/lib/format";
 import { useActivities } from "@/lib/queries";
+import {
+	weekLabel,
+	weekNoteHref,
+	weeksMissingNote,
+} from "@/lib/week-notes";
 
 const Megaphone = iconifyIcon("mdi:bullhorn");
 const ChevronDown = iconifyIcon("mdi:chevron-down");
 
-function ActivityLink({
-	id,
+function AnnotateLink({
+	to,
 	label,
 	day,
 }: {
-	id: string;
+	to: string;
 	label: string;
-	day: string;
+	day?: string;
 }) {
-	const to = `/activities/${id}`;
 	const active = useMatch(to) != null;
 	return (
 		<SidebarMenuSubItem>
 			<SidebarMenuSubButton asChild isActive={active}>
 				<Link to={to}>
 					<span className="min-w-0 truncate">{label}</span>
-					<span className="text-muted-foreground ml-auto shrink-0 text-xs">
-						{day}
-					</span>
+					{day ? (
+						<span className="text-muted-foreground ml-auto shrink-0 text-xs">
+							{day}
+						</span>
+					) : null}
 				</Link>
 			</SidebarMenuSubButton>
 		</SidebarMenuSubItem>
 	);
 }
 
-// Activities still missing their annotation, newest first. Hidden when there
-// are none. Collapsed to icons, the list cannot show, so a dot marks that there
+// Weeks missing their note (see lib/week-notes), then activities still missing
+// their annotation, each newest first. Hidden when there are none. Collapsed to icons, the list cannot show, so a dot marks that there
 // is something to do and clicking expands the sidebar onto the open list.
 export function NavNeedsAnnotation() {
 	const { data } = useActivities();
@@ -62,8 +70,17 @@ export function NavNeedsAnnotation() {
 				.sort((a, b) => (b.start_time ?? "").localeCompare(a.start_time ?? "")),
 		[data?.activities],
 	);
+	const { data: weekNotes } = useWeekNotesQuery();
+	const missingWeeks = useMemo(
+		() =>
+			weekNotes
+				? weeksMissingNote(indexWeekNotes(weekNotes as WeekNote[]))
+				: [],
+		[weekNotes],
+	);
+	const count = incomplete.length + missingWeeks.length;
 
-	if (incomplete.length === 0) return null;
+	if (count === 0) return null;
 
 	return (
 		<SidebarGroup>
@@ -72,7 +89,7 @@ export function NavNeedsAnnotation() {
 					<SidebarMenuItem>
 						<CollapsibleTrigger asChild>
 							<SidebarMenuButton
-								tooltip={`Needs annotation (${incomplete.length})`}
+								tooltip={`Needs annotation (${count})`}
 								onClick={(event) => {
 									if (state !== "collapsed") return;
 									// Radix skips its own toggle on a prevented click.
@@ -82,11 +99,11 @@ export function NavNeedsAnnotation() {
 								}}
 							>
 								<Megaphone />
-								<span>Needs annotation</span>
-								<span className="bg-sidebar-accent text-sidebar-accent-foreground ml-auto rounded-full px-1.5 text-xs">
-									{incomplete.length}
+								<span className="min-w-0 truncate">To annotate</span>
+								<span className="bg-sidebar-accent text-sidebar-accent-foreground ml-auto shrink-0 rounded-full px-1.5 text-xs">
+									{count}
 								</span>
-								<ChevronDown className="transition-transform group-data-[state=open]/annotate:rotate-180" />
+								<ChevronDown className="shrink-0 transition-transform group-data-[state=open]/annotate:rotate-180" />
 							</SidebarMenuButton>
 						</CollapsibleTrigger>
 						<span
@@ -95,10 +112,17 @@ export function NavNeedsAnnotation() {
 						/>
 						<CollapsibleContent>
 							<SidebarMenuSub>
+								{missingWeeks.map((week) => (
+									<AnnotateLink
+										key={week}
+										to={weekNoteHref(week)}
+										label={weekLabel(week)}
+									/>
+								))}
 								{incomplete.map((activity) => (
-									<ActivityLink
+									<AnnotateLink
 										key={activity.id}
-										id={String(activity.id)}
+										to={`/activities/${activity.id}`}
 										label={
 											activity.name ??
 											typeLabel(activity.activity_type, activity.subtype)

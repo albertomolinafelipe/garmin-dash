@@ -689,7 +689,7 @@ const RUNNING_SERIES: LoadSeries[] = [
 		unit: "m",
 		color: "#D27E99",
 		axis: "right",
-		axisMax: 3000,
+		axisMax: 4000,
 		contribution: (a) =>
 			a.activity_type?.includes("running") && num(a.elevation_gain_m)
 				? num(a.elevation_gain_m)

@@ -1,17 +1,12 @@
-import { useEffect, useId, useReducer, useRef, useState } from "react";
-import { Plus, Trash2 } from "lucide-react";
+import { useEffect, useReducer, useRef, useState } from "react";
+import { ChevronsUpDown, Plus, Trash2 } from "lucide-react";
 import { useExercisesQuery } from "@/graphql/hooks";
 import { SCALE_OPTIONS } from "@/lib/activity-types";
-import {
-	parseStrengthExercises,
-	type AnnotationInput,
-	type StrengthEntry,
-} from "@/lib/annotations";
+import { parseStrengthExercises, type AnnotationInput } from "@/lib/annotations";
 import { Button } from "@/components/ui/button";
 import { NumberInput } from "@/components/ui/number-input";
-import { Input } from "@/components/ui/input";
-import { cn } from "@/lib/utils";
-import { Field, SegmentedField } from "./fields";
+import { ExercisePicker } from "./exercise-picker";
+import { SegmentedField } from "./fields";
 import { strengthRowsReducer, type StrengthRowsAction } from "./strength-rows";
 
 export interface StrengthActivity {
@@ -26,131 +21,14 @@ interface Props {
 	foodOptions?: string[];
 }
 
-const MAX_SUGGESTIONS = 8;
+const NUMBER_FIELDS = ["sets", "reps", "weight"] as const;
+type NumberField = (typeof NUMBER_FIELDS)[number];
 
-function rankSuggestions(names: string[], query: string): string[] {
-	const q = query.trim().toLowerCase();
-	if (!q) return names.slice(0, MAX_SUGGESTIONS);
-	const starts: string[] = [];
-	const contains: string[] = [];
-	for (const name of names) {
-		const n = name.toLowerCase();
-		if (n.startsWith(q)) starts.push(name);
-		else if (n.includes(q)) contains.push(name);
-	}
-	return [...starts, ...contains].slice(0, MAX_SUGGESTIONS);
-}
-
-interface ExerciseInputProps {
-	value: string;
-	options: string[];
-	ariaLabel: string;
-	inputRef?: (el: HTMLInputElement | null) => void;
-	onChange: (value: string) => void;
-	onCommit: (value: string) => void;
-}
-
-// Inline combobox: typing filters suggestions, arrows move, Enter/Tab accept
-// the highlighted one, Escape keeps exactly what was typed.
-function ExerciseInput({
-	value,
-	options,
-	ariaLabel,
-	inputRef,
-	onChange,
-	onCommit,
-}: ExerciseInputProps) {
-	const listId = useId();
-	const [open, setOpen] = useState(false);
-	const [active, setActive] = useState(-1);
-	const suggestions = rankSuggestions(options, value).filter(
-		(name) => name !== value,
-	);
-	const visible = open && suggestions.length > 0;
-	const highlighted = visible && active >= 0 ? suggestions[active] : undefined;
-
-	const pick = (name: string) => {
-		onChange(name);
-		setOpen(false);
-		setActive(-1);
-	};
-
-	return (
-		<div className="relative">
-			<Input
-				ref={inputRef}
-				role="combobox"
-				aria-label={ariaLabel}
-				aria-expanded={visible}
-				aria-controls={listId}
-				aria-autocomplete="list"
-				autoComplete="off"
-				value={value}
-				placeholder="Exercise"
-				onFocus={() => setOpen(true)}
-				onChange={(event) => {
-					onChange(event.target.value);
-					setOpen(true);
-					// Pre-highlight the best match only once something is typed.
-					setActive(event.target.value.trim() ? 0 : -1);
-				}}
-				onKeyDown={(event) => {
-					if (event.key === "ArrowDown") {
-						event.preventDefault();
-						setOpen(true);
-						setActive((i) => Math.min(i + 1, suggestions.length - 1));
-					} else if (event.key === "ArrowUp") {
-						event.preventDefault();
-						setActive((i) => Math.max(i - 1, -1));
-					} else if (event.key === "Escape" && visible) {
-						event.preventDefault();
-						event.stopPropagation();
-						setOpen(false);
-						setActive(-1);
-					} else if (event.key === "Enter") {
-						event.preventDefault();
-						if (highlighted) pick(highlighted);
-					} else if (event.key === "Tab" && !event.shiftKey && highlighted) {
-						// Accept and let focus move on to Sets.
-						pick(highlighted);
-					}
-				}}
-				onBlur={(event) => {
-					setOpen(false);
-					setActive(-1);
-					onCommit(event.currentTarget.value);
-				}}
-			/>
-			{visible && (
-				<ul
-					id={listId}
-					role="listbox"
-					className="bg-popover text-popover-foreground absolute top-full left-0 z-50 mt-1 max-h-64 w-full min-w-48 overflow-auto rounded-md border p-1 shadow-md"
-				>
-					{suggestions.map((name, i) => (
-						<li
-							key={name}
-							role="option"
-							aria-selected={i === active}
-							className={cn(
-								"cursor-pointer rounded-sm px-2 py-1.5 text-sm",
-								i === active && "bg-accent text-accent-foreground",
-							)}
-							// mousedown keeps focus in the input so blur doesn't race the pick.
-							onMouseDown={(event) => {
-								event.preventDefault();
-								pick(name);
-							}}
-							onMouseEnter={() => setActive(i)}
-						>
-							{name}
-						</li>
-					))}
-				</ul>
-			)}
-		</div>
-	);
-}
+const PLACEHOLDER: Record<NumberField, string> = {
+	sets: "sets",
+	reps: "reps",
+	weight: "BW",
+};
 
 export function StrengthAnnotation({ activity, onSave }: Props) {
 	const [rows, dispatch] = useReducer(
@@ -163,16 +41,22 @@ export function StrengthAnnotation({ activity, onSave }: Props) {
 	// Saves read from this ref: a Tab right after an edit blurs before re-render.
 	const latest = useRef(rows);
 	latest.current = rows;
-	const exerciseInputs = useRef<(HTMLInputElement | null)[]>([]);
+
+	const catalog = useExercisesQuery().data?.exercises ?? [];
+
+	// Which picker is open: the "Add exercise" one, or a row's (by index).
+	const [picker, setPicker] = useState<"add" | number | null>(null);
+
+	// Number inputs by row and field, for keyboard flow and focusing a new row.
+	const inputs = useRef(new Map<string, HTMLInputElement | null>());
+	const inputKey = (index: number, field: NumberField) => `${index}:${field}`;
 	const focusRow = useRef<number | null>(null);
 	useEffect(() => {
 		if (focusRow.current === null) return;
-		exerciseInputs.current[focusRow.current]?.focus();
+		inputs.current.get(inputKey(focusRow.current, "sets"))?.focus();
 		focusRow.current = null;
 	});
-	const exerciseNames = (useExercisesQuery().data?.exercises ?? []).map(
-		(exercise) => exercise.name,
-	);
+
 	const apply = (action: StrengthRowsAction) => {
 		latest.current = strengthRowsReducer(latest.current, action);
 		dispatch(action);
@@ -183,8 +67,7 @@ export function StrengthAnnotation({ activity, onSave }: Props) {
 			dirty.current = false;
 			dispatch({ type: "reset", value: activity.strength_exercises });
 		} else if (!dirty.current) {
-			// Skip echoes of our own save: parsing drops blank rows, so resetting
-			// would remove a just-added (still empty) row.
+			// Skip echoes of our own save so in-progress rows are not replaced.
 			const incoming = parseStrengthExercises(activity.strength_exercises);
 			const local = parseStrengthExercises(latest.current);
 			if (JSON.stringify(incoming) !== JSON.stringify(local))
@@ -197,19 +80,32 @@ export function StrengthAnnotation({ activity, onSave }: Props) {
 		// Edits made while the save was in flight are still unsaved.
 		if (ok !== false && latest.current === snapshot) dirty.current = false;
 	};
-	const edit = (
-		index: number,
-		field: keyof StrengthEntry,
-		value: string | number | null,
-	) => {
+	const change = (action: StrengthRowsAction) => {
 		dirty.current = true;
-		apply({ type: "edit", index, field, value });
+		apply(action);
 	};
-	const addRow = () => {
-		dirty.current = true;
-		apply({ type: "add" });
+
+	const addExercise = (name: string) => {
+		change({ type: "add", exercise: name });
 		focusRow.current = latest.current.length - 1;
+		void save();
 	};
+	const renameExercise = (index: number, name: string) => {
+		change({ type: "edit", index, field: "exercise", value: name });
+		focusRow.current = index;
+		void save();
+	};
+
+	// Enter walks sets → reps → weight → next row's sets; on the last row's
+	// weight it opens the picker to log the next exercise.
+	const onEnter = (index: number, field: NumberField) => {
+		const next = NUMBER_FIELDS[NUMBER_FIELDS.indexOf(field) + 1];
+		if (next) inputs.current.get(inputKey(index, next))?.focus();
+		else if (index < rows.length - 1)
+			inputs.current.get(inputKey(index + 1, "sets"))?.focus();
+		else setPicker("add");
+	};
+
 	const scale = (
 		label: string,
 		field: "feeling" | "effort",
@@ -234,75 +130,97 @@ export function StrengthAnnotation({ activity, onSave }: Props) {
 				{scale("Feel", "feeling", activity.feeling)}
 				{scale("Intensity", "effort", activity.effort)}
 			</div>
-			<Field label="Exercises">
-				<div className="space-y-3">
-					{rows.length > 0 && (
-						<div className="text-muted-foreground hidden grid-cols-[minmax(10rem,2fr)_1fr_1fr_1fr_auto] gap-2 px-1 text-xs font-medium sm:grid">
-							<span>Exercise</span>
-							<span>Sets</span>
-							<span>Reps</span>
-							<span>Weight</span>
-							<span className="w-9" />
-						</div>
-					)}
-					{rows.map((row, index) => (
-						<div
-							key={index}
-							className="grid grid-cols-2 gap-2 sm:grid-cols-[minmax(10rem,2fr)_1fr_1fr_1fr_auto]"
-						>
-							<ExerciseInput
-								ariaLabel={`Exercise ${index + 1}`}
-								value={row.exercise}
-								options={exerciseNames}
-								inputRef={(el) => {
-									exerciseInputs.current[index] = el;
-								}}
-								onChange={(value) => edit(index, "exercise", value)}
-								onCommit={() => void save()}
-							/>
-							{(["sets", "reps", "weight"] as const).map((field) => (
-								<NumberInput
-									key={field}
-									aria-label={`${field} ${index + 1}`}
-									placeholder={field}
-									integer={field !== "weight"}
-									nonNegative
-									value={row[field]}
-									onChange={(value) => edit(index, field, value)}
-									onBlur={() => void save()}
-									onKeyDown={(event) => {
-										if (event.key === "Enter" && index === rows.length - 1) {
-											event.preventDefault();
-											addRow();
-										}
-									}}
-								/>
-							))}
-							<Button
-								type="button"
-								variant="ghost"
-								size="icon"
-								aria-label={`Remove exercise ${index + 1}`}
-								onClick={() => {
-									dirty.current = true;
-									apply({ type: "remove", index });
-									void save();
-								}}
-							>
-								<Trash2 />
-							</Button>
-						</div>
-					))}
+			<div className="space-y-2">
+				{rows.length > 0 && (
+					<ul className="divide-y rounded-md border" aria-label="Exercises">
+						{rows.map((row, index) => {
+							return (
+								<li
+									// biome-ignore lint/suspicious/noArrayIndexKey: rows are positional and may repeat an exercise
+									key={index}
+									className="flex flex-col gap-2 px-3 py-2 sm:flex-row sm:items-center sm:gap-6"
+								>
+									<ExercisePicker
+										catalog={catalog}
+										value={row.exercise}
+										open={picker === index}
+										onOpenChange={(open) => setPicker(open ? index : null)}
+										onPick={(name) => renameExercise(index, name)}
+									>
+										<button
+											type="button"
+											aria-label={`Change exercise ${row.exercise}`}
+											className="group hover:bg-accent/60 focus-visible:ring-ring/50 -mx-1.5 flex min-w-0 flex-1 items-center gap-1 rounded-md px-1.5 py-1 text-left outline-none focus-visible:ring-[3px]"
+										>
+											<span className="min-w-0 flex-1 truncate text-sm font-medium">
+												{row.exercise}
+											</span>
+											<ChevronsUpDown className="text-muted-foreground size-3.5 shrink-0 opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100" />
+										</button>
+									</ExercisePicker>
+									<div className="text-muted-foreground flex items-center gap-1.5 text-sm">
+										{NUMBER_FIELDS.map((field, i) => (
+											<span key={field} className="flex items-center gap-1.5">
+												{i === 1 && <span aria-hidden>×</span>}
+												{i === 2 && <span aria-hidden>@</span>}
+												<NumberInput
+													ref={(el) => {
+														inputs.current.set(inputKey(index, field), el);
+													}}
+													aria-label={`${field} for ${row.exercise}`}
+													placeholder={PLACEHOLDER[field]}
+													integer={field !== "weight"}
+													nonNegative
+													className="text-foreground border-input/50 h-8 w-14 px-1.5 text-center"
+													value={row[field]}
+													onChange={(value) =>
+														change({ type: "edit", index, field, value })
+													}
+													onBlur={() => void save()}
+													onKeyDown={(event) => {
+														if (event.key !== "Enter") return;
+														event.preventDefault();
+														onEnter(index, field);
+													}}
+												/>
+											</span>
+										))}
+										<span aria-hidden>kg</span>
+										<Button
+											type="button"
+											variant="ghost"
+											size="icon"
+											aria-label={`Remove ${row.exercise}`}
+											className="hover:text-destructive ml-auto size-8 sm:ml-1"
+											onClick={() => {
+												change({ type: "remove", index });
+												void save();
+											}}
+										>
+											<Trash2 />
+										</Button>
+									</div>
+								</li>
+							);
+						})}
+					</ul>
+				)}
+				<ExercisePicker
+					catalog={catalog}
+					open={picker === "add"}
+					onOpenChange={(open) => setPicker(open ? "add" : null)}
+					onPick={addExercise}
+				>
 					<Button
 						type="button"
 						variant="outline"
 						size="sm"
-						onClick={addRow}
+						className="text-muted-foreground w-full border-dashed"
 					>
 						<Plus /> Add exercise
 					</Button>
-				</div>
-			</Field>
+				</ExercisePicker>
+			</div>
 		</div>
 	);
 }

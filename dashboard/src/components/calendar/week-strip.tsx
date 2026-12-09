@@ -23,7 +23,7 @@ import {
 } from "./model";
 import { ObjectiveDialog, type ObjectiveTarget } from "./objective-dialog";
 import {
-	WeekNotePreview,
+	WeekNoteTitle,
 	WeekObjectives,
 	WeekTotalsBlock,
 } from "./week-column";
@@ -65,7 +65,7 @@ export function WeekStrip({
 	const weekActivities = showTotals ? Array.from(byDay.values()).flat() : [];
 
 	return (
-		<div className="bg-card flex h-full overflow-hidden rounded-lg border">
+		<div className="flex h-full flex-col gap-1">
 			<DayPlanDialog
 				target={planTarget}
 				onClose={() => setPlanTarget(null)}
@@ -83,96 +83,98 @@ export function WeekStrip({
 				target={journalTarget}
 				onClose={() => setJournalTarget(null)}
 			/>
-			<div className="grid min-w-0 flex-1 grid-cols-7">
-				{Array.from({ length: 7 }, (_, i) => i).map((i) => {
-					const day = addDays(weekStart, i);
-					const key = dayKey(day);
-					const events = byDay.get(key) ?? [];
-					const isToday = key === today;
-					return (
-						<SelectableCell
-							key={key}
-							{...dayDropProps(dnd, day)}
-							label={`Add plan on ${day.toLocaleDateString(LOCALE)}`}
-							onSelect={() => setPlanTarget({ day })}
-							className="flex min-h-0 min-w-0 flex-col border-r last:border-r-0"
-							contentClassName="flex min-h-0 flex-1 flex-col"
-						>
-							<div
-								className={cn(
-									"flex items-baseline justify-between gap-1 border-b px-1.5 py-1",
-									isToday && "bg-accent/50",
-								)}
+			{/* Week heading sits above the panel, not inside it. */}
+			<WeekNoteTitle
+				week={week}
+				note={weekNote}
+				onOpen={() => setNoteWeek(week)}
+			/>
+			<div className="bg-card flex min-h-0 flex-1 overflow-hidden rounded-lg border">
+				<div className="grid min-w-0 flex-1 grid-cols-7">
+					{Array.from({ length: 7 }, (_, i) => i).map((i) => {
+						const day = addDays(weekStart, i);
+						const key = dayKey(day);
+						const events = byDay.get(key) ?? [];
+						const isToday = key === today;
+						return (
+							<SelectableCell
+								key={key}
+								{...dayDropProps(dnd, day)}
+								label={`Add plan on ${day.toLocaleDateString(LOCALE)}`}
+								onSelect={() => setPlanTarget({ day })}
+								className="flex min-h-0 min-w-0 flex-col border-r last:border-r-0"
+								contentClassName="flex min-h-0 flex-1 flex-col"
 							>
-								<span className="text-muted-foreground text-[10px] font-medium tracking-wide uppercase">
-									{WEEKDAYS[i]}
-								</span>
-								<span
+								<div
 									className={cn(
-										"text-xs",
-										isToday ? "font-semibold" : "text-muted-foreground",
+										"flex items-baseline justify-between gap-1 border-b px-1.5 py-1",
+										isToday && "bg-accent/50",
 									)}
 								>
-									{day.getDate()}
-								</span>
-							</div>
-							<div className="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto p-1 pt-2">
-								{journalByDay ? (
-									<DayJournal
-										day={day}
-										byDay={journalByDay}
-										kinds={journalKinds}
-										onEdit={(entry) => setJournalTarget({ day, entry })}
-									/>
-								) : null}
-								<DayRaces day={day} byDay={racesByDay} activitiesByDay={byDay} />
-								{events.map((a) => (
-									<DayEvent
-										key={a.id}
-										a={a}
-										isRace={(racesByDay?.get(key)?.length ?? 0) > 0}
-									/>
-								))}
-								{dayPlansByDay ? (
-									<DayPlans
-										day={day}
-										byDay={dayPlansByDay}
-										onEdit={(plan) => setPlanTarget({ day, plan })}
-									/>
-								) : null}
-							</div>
+									<span className="text-muted-foreground text-[10px] font-medium tracking-wide uppercase">
+										{WEEKDAYS[i]}
+									</span>
+									<span
+										className={cn(
+											"text-xs",
+											isToday ? "font-semibold" : "text-muted-foreground",
+										)}
+									>
+										{day.getDate()}
+									</span>
+								</div>
+								<div className="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto p-1 pt-2">
+									{journalByDay ? (
+										<DayJournal
+											day={day}
+											byDay={journalByDay}
+											kinds={journalKinds}
+											onEdit={(entry) => setJournalTarget({ day, entry })}
+										/>
+									) : null}
+									<DayRaces day={day} byDay={racesByDay} activitiesByDay={byDay} />
+									{events.map((a) => (
+										<DayEvent
+											key={a.id}
+											a={a}
+											isRace={(racesByDay?.get(key)?.length ?? 0) > 0}
+										/>
+									))}
+									{dayPlansByDay ? (
+										<DayPlans
+											day={day}
+											byDay={dayPlansByDay}
+											onEdit={(plan) => setPlanTarget({ day, plan })}
+										/>
+									) : null}
+								</div>
+							</SelectableCell>
+						);
+					})}
+				</div>
+				{showTotals ? (
+					<aside className="bg-muted/30 hidden w-44 shrink-0 flex-col border-l md:flex">
+						<SelectableCell
+							label={`Edit note for ${week}`}
+							onSelect={() => setNoteWeek(week)}
+							className="flex min-h-0 flex-1 flex-col"
+							contentClassName="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto p-2"
+						>
+							<WeekTotalsBlock totals={totals} />
+							{objectives ? (
+								<WeekObjectives
+									objectives={objectives}
+									activities={weekActivities}
+									onAdd={() => setObjectiveTarget({ week })}
+									onEdit={(objective) =>
+										setObjectiveTarget({ week, objective })
+									}
+								/>
+							) : null}
 						</SelectableCell>
-					);
-				})}
+					</aside>
+				) : null}
 			</div>
-			{showTotals ? (
-				<aside className="bg-muted/30 hidden w-44 shrink-0 flex-col border-l md:flex">
-					<div className="flex items-center border-b px-2 py-1">
-						<span className="text-muted-foreground text-[10px] font-medium tracking-wide uppercase">
-							Week totals
-						</span>
-					</div>
-					<SelectableCell
-						label={`Edit note for ${week}`}
-						onSelect={() => setNoteWeek(week)}
-						className="flex min-h-0 flex-1 flex-col"
-						contentClassName="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto p-2"
-					>
-						<WeekTotalsBlock totals={totals} />
-						<WeekNotePreview note={weekNote} />
-						{objectives ? (
-							<WeekObjectives
-								objectives={objectives}
-								activities={weekActivities}
-								onAdd={() => setObjectiveTarget({ week })}
-								onEdit={(objective) =>
-									setObjectiveTarget({ week, objective })
-								}
-							/>
-						) : null}
-					</SelectableCell>
-				</aside>
-			) : null}
 		</div>
 	);
 }
