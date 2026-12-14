@@ -60,8 +60,11 @@ const efforts: Record<string, ReturnType<typeof effort>[]> = {
 	"1": [effort(4, "2026-01-10T08:00:00Z", 2000, "Hill day")],
 };
 
+const deleteMutate = vi.hoisted(() => vi.fn());
+
 vi.mock("@/lib/segments", async (importOriginal) => ({
 	...(await importOriginal<typeof import("@/lib/segments")>()),
+	useDeleteSegment: () => ({ mutate: deleteMutate, isPending: false }),
 	useSegments: () => ({
 		data: { segments: [segment(2, "Vuelta PG", 3), segment(1, "Cerro Paredón", 1)] },
 		isPending: false,
@@ -82,7 +85,10 @@ vi.mock("@/lib/segments", async (importOriginal) => ({
 	},
 }));
 
-afterEach(cleanup);
+afterEach(() => {
+	cleanup();
+	deleteMutate.mockReset();
+});
 
 const renderPage = () =>
 	render(
@@ -144,5 +150,23 @@ describe("Segments page", () => {
 		await user.click(screen.getByRole("tab", { name: /cerro paredón/i }));
 		expect(screen.getByRole("heading", { name: "Cerro Paredón" })).toBeInTheDocument();
 		expect(activityColumn()).toEqual(["Hill day"]);
+	});
+
+	it("deletes the selected segment on a second press, then shows the next one", async () => {
+		vi.useFakeTimers({ shouldAdvanceTime: true });
+		const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+		deleteMutate.mockImplementation((_id, { onSuccess }) => onSuccess());
+		renderPage();
+		await user.click(screen.getByRole("button", { name: "Delete segment" }));
+		expect(deleteMutate).not.toHaveBeenCalled();
+		vi.advanceTimersByTime(500);
+		await user.click(screen.getByRole("button", { name: /confirm: delete segment/i }));
+		expect(deleteMutate).toHaveBeenCalledWith("2", expect.anything());
+		// The mocked list still has it, but the URL now points at its neighbour.
+		expect(screen.getByRole("tab", { name: /cerro paredón/i })).toHaveAttribute(
+			"aria-selected",
+			"true",
+		);
+		vi.useRealTimers();
 	});
 });

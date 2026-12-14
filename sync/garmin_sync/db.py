@@ -35,7 +35,9 @@ def replace_samples(
     """Replace an activity's samples and stamp it as synced, atomically.
 
     Delete-then-COPY keeps the operation idempotent, so re-running a partially
-    completed backfill cannot leave duplicated or interleaved rows.
+    completed backfill cannot leave duplicated or interleaved rows. The
+    activity's simplified track and its segment efforts are rebuilt from the new
+    samples in the same transaction, so segments always see synced activities.
     """
     with conn.cursor() as cur:
         cur.execute(
@@ -67,6 +69,8 @@ def replace_samples(
             "UPDATE activities SET samples_synced_at = %s WHERE id = %s",
             (datetime.now(timezone.utc), activity_id),
         )
+        cur.execute("SELECT public.refresh_activity_track(%s)", (activity_id,))
+        cur.execute("SELECT public.match_activity(%s)", (activity_id,))
     return len(samples)
 
 

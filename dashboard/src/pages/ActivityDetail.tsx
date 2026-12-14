@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import {
 	Check,
 	Clock3,
@@ -87,6 +87,9 @@ import { canHaveSegments } from "@/lib/segments";
 const HR = "#E46876";
 const ELEVATION = "#7AA89F";
 const SELECTION = SELECTION_COLOR;
+// The HR line is drawn over the elevation area; a touch see-through so the
+// profile's edge still reads where the two cross.
+const HR_OVER_ELEVATION_OPACITY = 0.7;
 // Chart tooltips in the card/popover surface rather than the stock page
 // background, which in dark mode is near-black against the grey cards.
 const TOOLTIP_CLASS =
@@ -231,6 +234,7 @@ function StreamChart({
 									dataKey="hr"
 									stroke={HR}
 									strokeWidth={2}
+									strokeOpacity={HR_OVER_ELEVATION_OPACITY}
 									dot={false}
 									connectNulls
 								/>
@@ -679,6 +683,7 @@ function SampleChart({
 									dataKey="hr"
 									stroke={hrColor}
 									strokeWidth={graded ? 1.5 : 2}
+									strokeOpacity={HR_OVER_ELEVATION_OPACITY}
 									dot={false}
 									isAnimationActive={false}
 									connectNulls
@@ -796,6 +801,9 @@ export function ActivityDetail() {
 	// Shared by the inline map and the expanded view, so the map mode carries over.
 	const [mapMode, setMapMode] = useState<MapMode>("terrain");
 	const [expanded, setExpanded] = useState(false);
+	// The expanded view can fold its profile away to give the map the full height.
+	const [profileCollapsed, setProfileCollapsed] = useState(false);
+	const profileId = useId();
 	const { data: samplesData } = useActivitySamples(id);
 	const sample = useMemo(
 		() => buildSamplePoints(samplesData?.activity_samples ?? []),
@@ -913,6 +921,11 @@ export function ActivityDetail() {
 			onShowGradeChange={
 				useSamples && sample.hasElevation ? setShowGrade : undefined
 			}
+			profileCollapsed={profileCollapsed}
+			onProfileCollapsedChange={
+				isExpanded && hasChart ? setProfileCollapsed : undefined
+			}
+			profileId={profileId}
 		/>
 	);
 	const chart = (contentClassName?: string, className?: string) =>
@@ -951,13 +964,33 @@ export function ActivityDetail() {
 				<Dialog open={expanded} onOpenChange={setExpanded}>
 					<DialogContent
 						showCloseButton={false}
-						className="flex h-[calc(100svh-4rem)] w-[calc(100vw-4rem)] max-w-none flex-col gap-4 border-0 bg-transparent p-0 shadow-none sm:max-w-none"
+						className="flex h-[calc(100svh-4rem)] w-[calc(100vw-4rem)] max-w-none flex-col gap-0 border-0 bg-transparent p-0 shadow-none sm:max-w-none"
 					>
 						<DialogHeader className="sr-only">
 							<DialogTitle>Route and profile</DialogTitle>
 						</DialogHeader>
 						<div className="min-h-0 flex-1">{routeMap(true)}</div>
-						{chart("h-[28svh]")}
+						{/* Collapses by animating the grid row between 1fr and 0fr, which
+						    tweens the real content height (no measuring, no max-height
+						    guess), so the map above grows in step. The gap rides inside as
+						    padding so it folds away too, and the chart keeps its fixed
+						    height while it is clipped rather than reflowing every frame. */}
+						{hasChart && (
+							<div
+								id={profileId}
+								inert={profileCollapsed}
+								className={cn(
+									"grid shrink-0 transition-[grid-template-rows,opacity] duration-500 ease-[cubic-bezier(0.65,0,0.35,1)] motion-reduce:transition-none",
+									profileCollapsed
+										? "grid-rows-[0fr] opacity-0"
+										: "grid-rows-[1fr] opacity-100",
+								)}
+							>
+								<div className="min-h-0 overflow-hidden">
+									<div className="pt-4">{chart("h-[28svh]")}</div>
+								</div>
+							</div>
+						)}
 					</DialogContent>
 				</Dialog>
 			)}

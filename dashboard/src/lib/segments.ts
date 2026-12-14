@@ -128,6 +128,40 @@ export function useSegments(): UseQueryResult<{ segments: Segment[] }, Error> {
 	});
 }
 
+// Efforts go with it (ON DELETE CASCADE).
+const DELETE_SEGMENT = /* GraphQL */ `
+	mutation DeleteSegment($id: bigint!) {
+		delete_segments_by_pk(id: $id) {
+			id
+		}
+	}
+`;
+
+export function useDeleteSegment() {
+	const queryClient = useQueryClient();
+	return useMutation({
+		mutationFn: (id: string) =>
+			graphQLClient.request<{ delete_segments_by_pk: { id: string } | null }>(
+				DELETE_SEGMENT,
+				{ id },
+			),
+		// Drop it from the list at once rather than waiting on the refetch, so the
+		// page never shows a segment that no longer exists.
+		onSuccess: (_data, id) => {
+			queryClient.setQueryData<{ segments: Segment[] }>(["segments"], (old) =>
+				old
+					? { segments: old.segments.filter((s) => String(s.id) !== id) }
+					: old,
+			);
+			queryClient.removeQueries({ queryKey: ["segments", id] });
+			return queryClient.invalidateQueries({
+				queryKey: ["segments"],
+				exact: true,
+			});
+		},
+	});
+}
+
 // One segment's efforts, newest first, with the activity each came from.
 const SEGMENT_EFFORTS = /* GraphQL */ `
 	query SegmentEfforts($segmentId: bigint!) {

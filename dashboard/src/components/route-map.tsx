@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect } from "react";
-import { Mountain } from "lucide-react";
+import { ChevronDown, Mountain } from "lucide-react";
 import type { LatLngBoundsExpression, LatLngExpression } from "leaflet";
 import "leaflet/dist/leaflet.css";
 import {
@@ -58,6 +58,28 @@ function KeepMarkerInView({ marker }: { marker: { lat: number; lng: number } }) 
 	return null;
 }
 
+// Leaflet measures its container once (and on window resize), so a container
+// that changes size on its own, like the expanded view's map growing while
+// the profile below it collapses, leaves grey gaps. Re-measure on every
+// resize, at most once per frame, keeping the map centred as it grows.
+function FollowContainerSize() {
+	const map = useMap();
+	useEffect(() => {
+		if (typeof ResizeObserver === "undefined") return;
+		let frame = 0;
+		const observer = new ResizeObserver(() => {
+			cancelAnimationFrame(frame);
+			frame = requestAnimationFrame(() => map.invalidateSize({ animate: false }));
+		});
+		observer.observe(map.getContainer());
+		return () => {
+			cancelAnimationFrame(frame);
+			observer.disconnect();
+		};
+	}, [map]);
+	return null;
+}
+
 // Map mode tabs, shrunk to fit the card header next to the expand button and
 // recoloured to sit on the card: an outlined track instead of the stock grey
 // fill, muted labels, and the active tab in the accent colour (the stock dark
@@ -79,6 +101,9 @@ export function RouteMap({
 	onExpandedChange,
 	showGrade,
 	onShowGradeChange,
+	profileCollapsed,
+	onProfileCollapsedChange,
+	profileId,
 	className,
 }: {
 	track: { lat: number; lng: number }[];
@@ -96,6 +121,12 @@ export function RouteMap({
 	// hidden when there is no elevation to grade.
 	showGrade?: boolean;
 	onShowGradeChange?: (value: boolean) => void;
+	// Hides the profile below the map so the map can take the full height; the
+	// toggle shows only when the page lays a profile out under the map.
+	profileCollapsed?: boolean;
+	onProfileCollapsedChange?: (value: boolean) => void;
+	// Id of the collapsible profile region, for the toggle's aria-controls.
+	profileId?: string;
 	className?: string;
 }) {
 	const positions: LatLngExpression[] = track.map((point) => [
@@ -157,6 +188,27 @@ export function RouteMap({
 								/>
 							</Button>
 						)}
+						{onProfileCollapsedChange && (
+							<Button
+								variant="ghost"
+								size="icon"
+								className="bg-background/90 text-muted-foreground hover:text-foreground size-7 border shadow-sm backdrop-blur"
+								aria-label={profileCollapsed ? "Show profile" : "Hide profile"}
+								title={profileCollapsed ? "Show profile" : "Hide profile"}
+								aria-expanded={!profileCollapsed}
+								aria-controls={profileId}
+								onClick={() => onProfileCollapsedChange(!profileCollapsed)}
+							>
+								{/* One chevron that turns over in step with the profile's
+								    collapse, rather than swapping icons. */}
+								<ChevronDown
+									className={cn(
+										"size-4 transition-transform duration-500 ease-[cubic-bezier(0.65,0,0.35,1)] motion-reduce:transition-none",
+										profileCollapsed && "rotate-180",
+									)}
+								/>
+							</Button>
+						)}
 					</div>
 					{mode === "3d" ? (
 						<Suspense
@@ -196,6 +248,7 @@ export function RouteMap({
 							zoomControl={false}
 							className="route-map h-full w-full"
 						>
+							<FollowContainerSize />
 							<ZoomControl position="topright" />
 							<TileLayer
 								url={STADIA_SATELLITE_TILE_URL}

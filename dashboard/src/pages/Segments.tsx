@@ -6,9 +6,11 @@ import {
 	useState,
 } from "react";
 import { Link, useSearchParams } from "react-router-dom";
+import { toast } from "sonner";
 
 import { ArrowDown } from "lucide-react";
 import { RoutePreviewMap } from "@/components/calendar/route-preview-map";
+import { ConfirmDeleteButton } from "@/components/confirm-delete-button";
 import { type MapMode, RouteMap } from "@/components/route-map";
 import { SegmentElevation } from "@/components/segments/segment-elevation";
 import { SegmentFitness } from "@/components/segments/segment-fitness";
@@ -41,6 +43,7 @@ import {
 	fmtEffortTime,
 	type Segment,
 	type SegmentEffort,
+	useDeleteSegment,
 	useEffortSamples,
 	useSegmentEfforts,
 	useSegments,
@@ -168,9 +171,12 @@ function SegmentMap({
 function Overview({
 	segment,
 	efforts,
+	action,
 }: {
 	segment: Segment;
 	efforts: SegmentEffort[] | null;
+	// Sits at the far end of the row, after the numbers.
+	action?: ReactNode;
 }) {
 	const summary = useMemo(() => summarizeEfforts(efforts ?? []), [efforts]);
 	const sport = sportOf(segment);
@@ -193,8 +199,8 @@ function Overview({
 
 	return (
 		<Card className="shrink-0 py-3">
-			<div className="flex min-w-0 flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4">
-				<div className="flex min-w-0 items-center gap-2">
+			<div className="flex min-w-0 flex-wrap items-center gap-x-6 gap-y-2 px-4">
+			<div className="mr-auto flex min-w-0 items-center gap-2">
 					<Icon size={22} className="shrink-0" style={{ color: categoryColor[sport] }} />
 					<h2 className="truncate text-xl font-semibold">{segment.name}</h2>
 				</div>
@@ -209,6 +215,7 @@ function Overview({
 						</li>
 					))}
 				</ul>
+				{action && <div className="ml-auto flex items-center">{action}</div>}
 			</div>
 		</Card>
 	);
@@ -396,10 +403,12 @@ function SegmentDetail({
 	segment,
 	mapMode,
 	onMapModeChange,
+	deleteAction,
 }: {
 	segment: Segment;
 	mapMode: MapMode;
 	onMapModeChange: (mode: MapMode) => void;
+	deleteAction?: ReactNode;
 }) {
 	const { data, isPending, isError } = useSegmentEfforts(String(segment.id));
 	const efforts = data?.segment_efforts ?? null;
@@ -462,7 +471,7 @@ function SegmentDetail({
 					/>
 				</div>
 				<div className="flex min-w-0 flex-col gap-4">
-					<Overview segment={segment} efforts={efforts} />
+					<Overview segment={segment} efforts={efforts} action={deleteAction} />
 					{profile(true)}
 					{isPending ? (
 						<p className="text-muted-foreground text-sm">Loading efforts…</p>
@@ -493,6 +502,22 @@ export function Segments() {
 	// Without a pick, show the newest segment rather than an empty page.
 	const selectedId = params.get("segment") ?? segments[0]?.id?.toString() ?? null;
 	const selected = segments.find((s) => String(s.id) === selectedId) ?? null;
+	const deleteSegment = useDeleteSegment();
+
+	const onDelete = (segment: Segment) => {
+		const id = String(segment.id);
+		// Land on the segment below it in the list (or above, if it was last),
+		// rather than jumping back to the top.
+		const index = segments.findIndex((s) => String(s.id) === id);
+		const next = segments[index + 1] ?? segments[index - 1] ?? null;
+		deleteSegment.mutate(id, {
+			onSuccess: () => {
+				toast.success(`Deleted “${segment.name}”`);
+				setParams(next ? { segment: String(next.id) } : {}, { replace: true });
+			},
+			onError: () => toast.error("Could not delete the segment"),
+		});
+	};
 
 	return (
 		// On lg the page is exactly the window's height, so it never scrolls: the
@@ -533,6 +558,13 @@ export function Segments() {
 							segment={selected}
 							mapMode={mapMode}
 							onMapModeChange={setMapMode}
+							deleteAction={
+								<ConfirmDeleteButton
+									label="Delete segment"
+									pending={deleteSegment.isPending}
+									onConfirm={() => onDelete(selected)}
+								/>
+							}
 						/>
 					)}
 				</div>
