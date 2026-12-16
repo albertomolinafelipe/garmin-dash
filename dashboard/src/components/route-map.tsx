@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { ChevronDown, Mountain } from "lucide-react";
 import type { LatLngBoundsExpression, LatLngExpression } from "leaflet";
 import "leaflet/dist/leaflet.css";
@@ -12,6 +12,7 @@ import {
 } from "react-leaflet";
 
 import "@/lib/leaflet-gesture";
+import { MapSegments } from "@/components/segments/map-segments";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -94,7 +95,8 @@ export function RouteMap({
 	track,
 	segments,
 	marker,
-	range,
+	range: selectedRange,
+	segmentActivityId,
 	mode,
 	onModeChange,
 	expanded,
@@ -112,6 +114,7 @@ export function RouteMap({
 	marker?: { lat: number; lng: number } | null;
 	// Stretch of track selected on the profile, drawn highlighted over the route.
 	range?: { lat: number; lng: number }[] | null;
+	segmentActivityId?: string;
 	mode: MapMode;
 	onModeChange: (mode: MapMode) => void;
 	// The expand button shows only when the page offers an expanded view.
@@ -129,6 +132,8 @@ export function RouteMap({
 	profileId?: string;
 	className?: string;
 }) {
+	const [preview, setPreview] = useState<typeof selectedRange>(null);
+	const range = preview ?? selectedRange;
 	const positions: LatLngExpression[] = track.map((point) => [
 		point.lat,
 		point.lng,
@@ -138,7 +143,7 @@ export function RouteMap({
 	return (
 		<Card className={cn("flex h-full flex-col overflow-hidden py-4", className)}>
 			<CardContent className="min-h-0 flex-1 px-4">
-				<div className="relative isolate h-full min-h-[320px] overflow-hidden rounded-lg border">
+				<div className="@container relative isolate h-full min-h-[320px] overflow-hidden rounded-lg border">
 					{/* Map controls float over the map's top-left corner; the maps keep
 					    their own zoom buttons top-right, clear of these. z-index beats
 					    Leaflet's panes (up to 1000) inside this isolated stack. */}
@@ -174,19 +179,21 @@ export function RouteMap({
 							<Button
 								variant="ghost"
 								size="icon"
-								className="bg-background/90 hover:text-foreground size-7 border shadow-sm backdrop-blur"
+								className="bg-background/90 text-muted-foreground hover:text-foreground aria-pressed:text-foreground size-7 border shadow-sm backdrop-blur"
 								aria-label="Colour by grade"
 								title="Colour by grade"
 								aria-pressed={showGrade}
 								onClick={() => onShowGradeChange(!showGrade)}
 							>
-								<Mountain
-									className={cn(
-										"size-4",
-										showGrade ? "text-foreground" : "text-muted-foreground",
-									)}
-								/>
+								<Mountain className="size-4" fill={showGrade ? "currentColor" : "none"} />
 							</Button>
+						)}
+						{segmentActivityId && (
+							<MapSegments
+								key={segmentActivityId}
+								activityId={segmentActivityId}
+								onPreview={setPreview}
+							/>
 						)}
 						{onProfileCollapsedChange && (
 							<Button

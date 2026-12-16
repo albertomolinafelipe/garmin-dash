@@ -156,7 +156,6 @@ export function useDeleteSegment() {
 			queryClient.removeQueries({ queryKey: ["segments", id] });
 			return queryClient.invalidateQueries({
 				queryKey: ["segments"],
-				exact: true,
 			});
 		},
 	});
@@ -278,4 +277,49 @@ export function saveSegmentError(error: unknown): string {
 		return message.charAt(0).toUpperCase() + message.slice(1);
 	}
 	return "Could not save the segment";
+}
+
+// Fetch each matched line once, even when a run crosses it several times.
+const ACTIVITY_SEGMENTS = /* GraphQL */ `
+	query ActivitySegments($activityId: bigint!) {
+		segments(where: { efforts: { activity_id: { _eq: $activityId } } }) {
+			id
+			name
+			geom
+			matches: efforts(where: { activity_id: { _eq: $activityId } }) {
+				id
+				started_at
+				elapsed_s
+			}
+			efforts { elapsed_s }
+		}
+	}
+`;
+
+type ActivitySegment = Pick<Segment, "id" | "name" | "geom"> & {
+	matches: Pick<SegmentEffort, "id" | "started_at" | "elapsed_s">[];
+	efforts: { elapsed_s: number }[];
+};
+
+export function useActivitySegments(activityId: string) {
+	return useQuery({
+		queryKey: ["segments", "activity", activityId],
+		queryFn: async () => {
+			const { segments } = await graphQLClient.request<{ segments: ActivitySegment[] }>(
+				ACTIVITY_SEGMENTS, { activityId },
+			);
+			return segments.flatMap(({ id, name, geom, matches, efforts }) => {
+				const track = geom?.coordinates.map(([lng, lat]) => ({ lat, lng }));
+				return matches.map((match) => ({
+					...match,
+					segmentId: id,
+					name,
+					track,
+					// As on the segment page, ties share a rank.
+					rank: 1 + efforts.filter((e) => e.elapsed_s < match.elapsed_s).length,
+					total: efforts.length,
+				}));
+			}).sort((a, b) => a.started_at.localeCompare(b.started_at));
+		},
+	});
 }

@@ -910,6 +910,7 @@ export function ActivityDetail() {
 	const routeMap = (isExpanded: boolean) => (
 		<RouteMap
 			track={track}
+			segmentActivityId={canHaveSegments(category) ? id : undefined}
 			segments={useSamples ? segments : undefined}
 			marker={hoverMarker}
 			range={useSamples ? rangeTrack : null}

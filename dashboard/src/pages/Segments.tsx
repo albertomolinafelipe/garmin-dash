@@ -8,12 +8,13 @@ import {
 import { Link, useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
 
-import { ArrowDown } from "lucide-react";
+import { ArrowDown, ArrowUp, ArrowUpDown } from "lucide-react";
 import { RoutePreviewMap } from "@/components/calendar/route-preview-map";
 import { ConfirmDeleteButton } from "@/components/confirm-delete-button";
 import { type MapMode, RouteMap } from "@/components/route-map";
 import { SegmentElevation } from "@/components/segments/segment-elevation";
 import { SegmentFitness } from "@/components/segments/segment-fitness";
+import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import {
@@ -221,55 +222,50 @@ function Overview({
 	);
 }
 
-type Sort = "newest" | "fastest";
+const columns = ["#", "Date", "Activity", "Time", "Gap", "HR", "Ascent"] as const;
+type SortColumn = (typeof columns)[number];
 
-// A column header that sorts the table, with an arrow while it is active.
-function SortHeader({
-	label,
-	active,
-	onClick,
-	className,
-}: {
-	label: string;
-	active: boolean;
-	onClick: () => void;
-	className?: string;
-}) {
-	return (
-		<TableHead className={className} aria-sort={active ? (label === "Time" ? "ascending" : "descending") : "none"}>
-			<button
-				type="button"
-				onClick={onClick}
-				className={cn(
-					"hover:text-foreground inline-flex items-center gap-1 transition-colors",
-					active && "text-foreground",
-				)}
-			>
-				{label}
-				<ArrowDown className={cn("size-3", active ? "opacity-100" : "opacity-0")} />
-			</button>
-		</TableHead>
-	);
+function activityName({ activity }: SegmentEffort) {
+	return activity.name ?? typeLabel(activity.activity_type, activity.subtype);
 }
 
 function EffortsTable({ efforts }: { efforts: SegmentEffort[] }) {
-	const [sort, setSort] = useState<Sort>("newest");
+	const [sort, setSort] = useState<{ column: SortColumn; desc: boolean }>({
+		column: "Date",
+		desc: true,
+	});
 	const rows = useMemo(() => {
 		const ranked = rankEfforts(efforts);
-		const sorted =
-			sort === "fastest"
-				? ranked.sort(
-						(a, b) => a.elapsed_s - b.elapsed_s || a.started_at.localeCompare(b.started_at),
-					)
-				: ranked.sort((a, b) => b.started_at.localeCompare(a.started_at));
-		// The PR (the first, on a tie) leads whatever the sort, pinned below the
-		// header so it stays in view as the rest scroll under it.
-		const prIdx = sorted.findIndex((e) => e.gap === 0);
-		if (prIdx > 0) sorted.unshift(...sorted.splice(prIdx, 1));
-		return sorted;
+		const best = summarizeEfforts(ranked).best;
+		const direction = sort.desc ? -1 : 1;
+		return ranked.sort((a, b) => {
+			// Keep the original PR pinned, including when later efforts tie it.
+			if (a === best || b === best) return Number(b === best) - Number(a === best);
+			switch (sort.column) {
+				case "Date":
+					return direction * a.started_at.localeCompare(b.started_at);
+				case "Activity":
+					return direction * activityName(a).localeCompare(activityName(b), undefined, {
+						numeric: true, sensitivity: "base",
+					});
+				case "HR":
+				case "Ascent": {
+					const key = sort.column === "HR" ? "avg_hr" : "ascent_m";
+					const x = a[key];
+					const y = b[key];
+					// Missing measurements go last in either direction.
+					if (x == null || y == null) return Number(x == null) - Number(y == null);
+					return direction * (x - y);
+				}
+				// Rank and gap are both derived from elapsed time.
+				case "#":
+				case "Gap":
+				case "Time":
+					return direction * (a.elapsed_s - b.elapsed_s) || a.started_at.localeCompare(b.started_at);
+			}
+		});
 	}, [efforts, sort]);
-	const pinned = rows[0]?.gap === 0 ? rows[0] : null;
-	const rest = pinned ? rows.slice(1) : rows;
+	const [pinned, ...rest] = rows;
 
 	// A fade over the bottom edge while there are rows below the fold.
 	const scrollRef = useRef<HTMLDivElement>(null);
@@ -309,8 +305,7 @@ function EffortsTable({ efforts }: { efforts: SegmentEffort[] }) {
 						to={`/activities/${effort.activity.id}`}
 						className="block truncate hover:underline"
 					>
-						{effort.activity.name ??
-							typeLabel(effort.activity.activity_type, effort.activity.subtype)}
+						{activityName(effort)}
 					</Link>
 				</TableCell>
 				<TableCell className="text-right font-medium tabular-nums">
@@ -356,22 +351,36 @@ function EffortsTable({ efforts }: { efforts: SegmentEffort[] }) {
 					<table className="w-full text-sm">
 						<TableHeader className="bg-card sticky top-0 z-10">
 							<TableRow>
-								<TableHead className="w-12 pl-4 text-right">#</TableHead>
-								<SortHeader
-									label="Date"
-									active={sort === "newest"}
-									onClick={() => setSort("newest")}
-								/>
-								<TableHead>Activity</TableHead>
-								<SortHeader
-									label="Time"
-									active={sort === "fastest"}
-									onClick={() => setSort("fastest")}
-									className="text-right"
-								/>
-								<TableHead className="text-right">Gap</TableHead>
-								<TableHead className="text-right">HR</TableHead>
-								<TableHead className="pr-4 text-right">Ascent</TableHead>
+								{columns.map((column) => {
+									const active = sort.column === column;
+									const Icon = !active ? ArrowUpDown : sort.desc ? ArrowDown : ArrowUp;
+									return (
+										<TableHead
+											key={column}
+											aria-sort={active ? (sort.desc ? "descending" : "ascending") : undefined}
+											className={cn(
+												column !== "Date" && column !== "Activity" && "text-right",
+												column === "#" && "w-12 pl-4",
+												column === "Ascent" && "pr-4",
+											)}
+										>
+											<Button
+												variant="ghost"
+												size="sm"
+												className="-mx-2 gap-1 px-2 has-[>svg]:px-2"
+												aria-label={column === "#" ? "Rank" : undefined}
+												title={column === "HR" ? "Sort by average heart rate" : undefined}
+												onClick={() => {
+													setSort({ column, desc: active ? !sort.desc : column === "Date" });
+													if (scrollRef.current) scrollRef.current.scrollTop = 0;
+												}}
+											>
+												{column}
+												<Icon className={cn("size-3", !active && "opacity-50")} />
+											</Button>
+										</TableHead>
+									);
+								})}
 							</TableRow>
 							{/* The PR rides in the sticky header itself, so the two stick as
 							    one block with the header's opaque background behind it and
