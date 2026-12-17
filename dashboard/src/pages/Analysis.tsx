@@ -676,7 +676,7 @@ const RUNNING_SERIES: LoadSeries[] = [
 		unit: "km",
 		color: categoryColor.running,
 		axis: "left",
-		axisMax: 80,
+		axisMax: 100,
 		contribution: (a) =>
 			a.activity_type?.includes("running") && num(a.distance_m)
 				? num(a.distance_m) / 1000

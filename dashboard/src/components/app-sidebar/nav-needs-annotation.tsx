@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link, useMatch } from "react-router-dom";
 
 import {
@@ -79,6 +79,7 @@ export function NavNeedsAnnotation() {
 		[weekNotes],
 	);
 	const count = incomplete.length + missingWeeks.length;
+	useAnnotationFavicon(count > 0);
 
 	if (count === 0) return null;
 
@@ -137,4 +138,24 @@ export function NavNeedsAnnotation() {
 			</SidebarMenu>
 		</SidebarGroup>
 	);
+}
+
+export function useAnnotationFavicon(pending: boolean) {
+	useEffect(() => {
+		if (!pending) return;
+		const icon = document.querySelector<HTMLLinkElement>('link[rel="icon"]');
+		if (!icon) return;
+		const original = icon.getAttribute("href");
+		if (!original) return;
+
+		const pendingIcon = "/favicon-pending.svg";
+		icon.href = pendingIcon;
+		const timer = window.setInterval(() => {
+			icon.href = icon.getAttribute("href") === pendingIcon ? original : pendingIcon;
+		}, 1000);
+		return () => {
+			window.clearInterval(timer);
+			icon.href = original;
+		};
+	}, [pending]);
 }

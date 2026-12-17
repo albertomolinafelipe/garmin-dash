@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { Check, ChevronDown, Footprints } from "lucide-react";
 
@@ -166,7 +167,7 @@ export function ShoeField({
 		>
 			{all.length === 0 ? (
 				<p className="text-muted-foreground text-xs">
-					No shoes — add one in Settings.
+					No shoes — add one in <Link className="underline" to="/shoes">Shoes</Link>.
 				</p>
 			) : (
 				<GalleryPicker

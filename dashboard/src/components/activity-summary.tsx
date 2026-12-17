@@ -166,6 +166,27 @@ function StatValue({ stat, size }: { stat: Stat; size: "xl" | "lg" | "md" }) {
 	);
 }
 
+export function SummaryStat({ stat, color }: { stat: Stat; color: string }) {
+	return (
+		// Unlabelled on screen: the icon and unit say what each number is.
+		// The label stays as a hover title and for screen readers.
+		<div className="flex items-center gap-3" title={stat.label}>
+			<stat.icon className="size-5 shrink-0" style={{ color }} />
+			<div className="min-w-0">
+				<span className="sr-only">{stat.label}</span>
+				<div className="flex flex-wrap items-baseline gap-x-2">
+					<StatValue stat={stat} size="md" />
+					{stat.sub && (
+						<span className="text-muted-foreground text-sm whitespace-nowrap tabular-nums">
+							{stat.sub}
+						</span>
+					)}
+				</div>
+			</div>
+		</div>
+	);
+}
+
 interface VariantProps {
 	s: Summary;
 	name: ReactNode;
@@ -190,22 +211,7 @@ function SummaryLayout({ s, name, date }: VariantProps) {
 			    space after the last. Each column stays left-aligned. */}
 			<div className="grid w-3/5 grid-cols-[repeat(3,max-content)] content-evenly justify-between gap-x-6 gap-y-4 self-stretch border-l px-16 py-6">
 				{stats.map((stat) => (
-					// Unlabelled on screen: the icon and unit say what each number is.
-					// The label stays as a hover title and for screen readers.
-					<div key={stat.label} className="flex items-center gap-3" title={stat.label}>
-						<stat.icon className="size-5 shrink-0" style={{ color: s.color }} />
-						<div className="min-w-0">
-							<span className="sr-only">{stat.label}</span>
-							<div className="flex flex-wrap items-baseline gap-x-2">
-								<StatValue stat={stat} size="md" />
-								{stat.sub && (
-									<span className="text-muted-foreground text-sm whitespace-nowrap tabular-nums">
-										{stat.sub}
-									</span>
-								)}
-							</div>
-						</div>
-					</div>
+					<SummaryStat key={stat.label} stat={stat} color={s.color} />
 				))}
 			</div>
 		</Card>

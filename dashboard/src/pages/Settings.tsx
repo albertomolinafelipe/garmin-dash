@@ -49,7 +49,6 @@ import {
 import { TagsInput } from "@/components/ui/tags-input";
 import { TimelineList } from "@/components/timeline-list";
 import { ObjectivePlanner } from "@/components/settings/objective-planner";
-import { ShoesCard } from "@/components/settings/shoes-card";
 import { useActivities } from "@/lib/queries";
 import { dayKey } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -561,7 +560,6 @@ export function Settings() {
 			<div className="flex min-w-0 flex-col gap-4">
 				<ObjectivePlanner />
 				<GapCurveCard />
-				<ShoesCard />
 			</div>
 			<div className="flex min-w-0 flex-col gap-4">
 				<RacesCard />

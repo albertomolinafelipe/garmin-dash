@@ -8,6 +8,7 @@ import { ActivityDetail } from "@/pages/ActivityDetail";
 import { Calendar } from "@/pages/Calendar";
 import { Analysis } from "@/pages/Analysis";
 import { Segments } from "@/pages/Segments";
+import { Shoes } from "@/pages/Shoes";
 import { Settings } from "@/pages/Settings";
 
 export default function App() {
@@ -38,6 +39,7 @@ export default function App() {
 				<Route path="/activities" element={<Activities />} />
 				<Route path="/activities/:id" element={<ActivityDetail />} />
 				<Route path="/segments" element={<Segments />} />
+				<Route path="/shoes" element={<Shoes />} />
 				<Route path="/settings" element={<Settings />} />
 				<Route path="*" element={<Navigate to="/analysis" replace />} />
 			</Routes>

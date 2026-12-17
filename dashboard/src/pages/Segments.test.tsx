@@ -133,15 +133,14 @@ describe("Segments page", () => {
 		expect(profileRequests.at(-1)).toBe(1);
 	});
 
-	it("sorts efforts newest first or fastest first, the PR always leading", async () => {
+	it("sorts the PR alongside other efforts by date or time", async () => {
 		const user = userEvent.setup();
 		renderPage();
-		// "Morning run" is the PR, pinned first; the rest newest first.
-		expect(activityColumn()).toEqual(["Morning run", "Easy", "Tempo"]);
+		expect(activityColumn()).toEqual(["Easy", "Morning run", "Tempo"]);
 		await user.click(screen.getByRole("button", { name: "Time" }));
 		expect(activityColumn()).toEqual(["Morning run", "Tempo", "Easy"]);
 		await user.click(screen.getByRole("button", { name: "Date" }));
-		expect(activityColumn()).toEqual(["Morning run", "Easy", "Tempo"]);
+		expect(activityColumn()).toEqual(["Easy", "Morning run", "Tempo"]);
 	});
 
 	it("switches segment from the chips", async () => {

@@ -15,6 +15,8 @@ interface NavItem {
 	icon: IconComponent;
 }
 
+const SportShoe = iconifyIcon("lucide:sport-shoe");
+
 // The app's top-level pages, in sidebar order. Adding a page is one entry here
 // plus its route in App.tsx.
 const NAV: NavItem[] = [
@@ -25,6 +27,11 @@ const NAV: NavItem[] = [
 		to: "/segments",
 		label: "Segments",
 		icon: iconifyIcon("mdi:vector-polyline"),
+	},
+	{
+		to: "/shoes",
+		label: "Shoes",
+		icon: (props) => <SportShoe {...props} className="-scale-x-100" />,
 	},
 	{ to: "/settings", label: "Settings", icon: iconifyIcon("mdi:cog") },
 ];

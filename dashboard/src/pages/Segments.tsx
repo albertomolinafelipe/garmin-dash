@@ -236,11 +236,8 @@ function EffortsTable({ efforts }: { efforts: SegmentEffort[] }) {
 	});
 	const rows = useMemo(() => {
 		const ranked = rankEfforts(efforts);
-		const best = summarizeEfforts(ranked).best;
 		const direction = sort.desc ? -1 : 1;
 		return ranked.sort((a, b) => {
-			// Keep the original PR pinned, including when later efforts tie it.
-			if (a === best || b === best) return Number(b === best) - Number(a === best);
 			switch (sort.column) {
 				case "Date":
 					return direction * a.started_at.localeCompare(b.started_at);
@@ -265,7 +262,6 @@ function EffortsTable({ efforts }: { efforts: SegmentEffort[] }) {
 			}
 		});
 	}, [efforts, sort]);
-	const [pinned, ...rest] = rows;
 
 	// A fade over the bottom edge while there are rows below the fold.
 	const scrollRef = useRef<HTMLDivElement>(null);
@@ -283,16 +279,11 @@ function EffortsTable({ efforts }: { efforts: SegmentEffort[] }) {
 		return () => observer.disconnect();
 	}, [rows]);
 
-	const effortRow = (effort: (typeof rows)[number], isPinned: boolean) => {
+	const effortRow = (effort: (typeof rows)[number]) => {
 		const pr = effort.gap === 0;
 		return (
 			<TableRow
 				key={effort.id}
-				// Pinned, a line under it stands in for the row border, which (with
-				// collapsed table borders) would stay behind as the header sticks.
-				className={cn(
-					isPinned && "border-b-0 [&>td]:shadow-[inset_0_-1px_0_var(--border)]",
-				)}
 				// A faint wash of the PR colour (hex + alpha).
 				style={pr ? { backgroundColor: `${SELECTION_COLOR}14` } : undefined}
 			>
@@ -382,12 +373,8 @@ function EffortsTable({ efforts }: { efforts: SegmentEffort[] }) {
 									);
 								})}
 							</TableRow>
-							{/* The PR rides in the sticky header itself, so the two stick as
-							    one block with the header's opaque background behind it and
-							    no gap between them for rows to show through. */}
-							{pinned && effortRow(pinned, true)}
 						</TableHeader>
-						<TableBody>{rest.map((effort) => effortRow(effort, false))}</TableBody>
+						<TableBody>{rows.map(effortRow)}</TableBody>
 					</table>
 				</div>
 				<div
