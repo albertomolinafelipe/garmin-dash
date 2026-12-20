@@ -1,0 +1,32 @@
+table:
+  name: block_types
+  schema: public
+array_relationships:
+  - name: training_blocks
+    using:
+      foreign_key_constraint_on:
+        column: block_type_id
+        table:
+          name: training_blocks
+          schema: public
+select_permissions:
+  - role: user
+    permission:
+      columns: "*"
+      filter: {}
+      allow_aggregations: true
+insert_permissions:
+  - role: user
+    permission:
+      check: {}
+      columns: "*"
+update_permissions:
+  - role: user
+    permission:
+      columns: "*"
+      filter: {}
+      check: {}
+delete_permissions:
+  - role: user
+    permission:
+      filter: {}
