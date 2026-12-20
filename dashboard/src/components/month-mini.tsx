@@ -15,13 +15,8 @@ import {
 	CardHeader,
 	CardTitle,
 } from "@/components/ui/card";
-import { categoryColor } from "@/lib/activity-types";
-import {
-	dayMarker,
-	type DaySlice,
-	VIEWBOX,
-	wedgePath,
-} from "@/lib/day-marker";
+import { categoryColor, categoryOf, MountainActivityIcon } from "@/lib/activity-types";
+import { dayMarker, type DaySlice, VIEWBOX, wedgePath } from "@/lib/day-marker";
 import { dayKey, LOCALE } from "@/lib/format";
 import { raceIcon } from "@/lib/plans";
 import { cn } from "@/lib/utils";
@@ -48,13 +43,16 @@ function weeksOfMonth(month: Date): Date[] {
 // Each activity keeps its own wedge, so two runs read as two slices rather than
 // one. Drawn like the plots: solid outline over a translucent fill.
 function DayMarker({
+	mountain,
 	slices,
 	className,
 }: {
 	slices: DaySlice[];
+	mountain: boolean;
 	className?: string;
 }) {
 	const center = VIEWBOX / 2;
+	const iconSize = slices[0].radius * 0.8;
 	return (
 		<svg
 			viewBox={`0 0 ${VIEWBOX} ${VIEWBOX}`}
@@ -87,6 +85,15 @@ function DayMarker({
 						/>
 					);
 				})
+			)}
+			{mountain && (
+				<g
+					transform={`translate(${center - iconSize / 2} ${center - iconSize / 2})`}
+					color={categoryColor.running}
+					opacity={0.4}
+				>
+					<MountainActivityIcon size={iconSize} />
+				</g>
 			)}
 		</svg>
 	);
@@ -141,6 +148,11 @@ export function MonthMini({ className }: { className?: string }) {
 								const offMonth = day.getMonth() !== month.getMonth();
 								const dayActivities = byDay.get(key) ?? [];
 								const slices = dayMarker(dayActivities, categoryColor);
+								const mountain = dayActivities.some(
+									(a) =>
+										a.subtype === "mountain" &&
+										categoryOf(a.activity_type, a.subtype) === "running",
+								);
 								// A laurel marks race days. Upcoming races are faint: the race
 								// is on the calendar but hasn't been run yet, so it shouldn't
 								// read as solidly as one already in the bag.
@@ -190,7 +202,7 @@ export function MonthMini({ className }: { className?: string }) {
 									>
 										<button
 											type="button"
-											aria-label={`Activities on ${day.toLocaleDateString(LOCALE)}`}
+											aria-label={`Activities on ${day.toLocaleDateString(LOCALE)}${mountain ? ", mountain run" : ""}`}
 											onClick={() => setOpenDay(key)}
 											className={cn(
 												cellClass,
@@ -200,6 +212,7 @@ export function MonthMini({ className }: { className?: string }) {
 										>
 											<DayMarker
 												slices={slices}
+												mountain={mountain}
 												className={offMonth ? "opacity-25" : undefined}
 											/>
 											{raceMark}

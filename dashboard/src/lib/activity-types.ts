@@ -24,6 +24,8 @@ export function iconifyIcon(name: string): IconComponent {
 		});
 }
 
+export const MountainActivityIcon = iconifyIcon("tabler:mountain");
+
 export type Category =
 	| "running"
 	| "climbing"

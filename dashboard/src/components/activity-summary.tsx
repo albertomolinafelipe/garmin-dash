@@ -11,6 +11,7 @@ import {
 	categoryOf,
 	effectiveSubtype,
 	iconifyIcon,
+	MountainActivityIcon,
 	needsAnnotation,
 } from "@/lib/activity-types";
 import { fmtDate, fmtDistance } from "@/lib/format";
@@ -25,7 +26,7 @@ const SUBTYPE_ICON: Record<string, ReturnType<typeof iconifyIcon>> = {
 	road: iconifyIcon("tabler:road"),
 	treadmill: iconifyIcon("tabler:treadmill"),
 	trail: iconifyIcon("tabler:trees"),
-	mountain: iconifyIcon("tabler:mountain"),
+	mountain: MountainActivityIcon,
 	boulder: iconifyIcon("game-icons:stone-pile"),
 	route: iconifyIcon("game-icons:mountain-climbing"),
 };
