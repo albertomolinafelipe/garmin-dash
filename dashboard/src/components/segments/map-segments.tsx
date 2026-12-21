@@ -1,4 +1,4 @@
-import { Trophy } from "@/theme/icons";
+import { SegmentsIcon } from "@/theme/icons";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
@@ -52,7 +52,7 @@ export function MapSegments({ activityId, onPreview }: {
 				aria-expanded={!!open}
 				onClick={() => setOpen(open === "pinned" ? null : "pinned")}
 			>
-				<Trophy className="size-4" />
+				<SegmentsIcon className="size-4" />
 			</Button>
 			{open && (
 				<div className="absolute top-full right-0 z-10 w-64 pt-1 @min-[34rem]:top-0 @min-[34rem]:right-auto @min-[34rem]:left-full @min-[34rem]:pt-0 @min-[34rem]:pl-1">

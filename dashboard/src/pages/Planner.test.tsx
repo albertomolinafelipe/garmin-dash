@@ -49,7 +49,7 @@ it("starts at the oldest plan and follows the visible season", async () => {
 	const rows = feed.querySelectorAll("section");
 	expect(rows).toHaveLength(new Set(months.map((m) => m.name)).size);
 	const future = feed.querySelector(`[data-week="${seasons[1].start}"]`)!;
-	expect(future).toHaveClass("saturate-[0.3]");
+	expect(future).toHaveStyle({filter:"saturate(0.3)"});
 	Object.defineProperty(rows[rows.length - 1], "offsetHeight", { value: 120 });
 	fireEvent.scroll(feed);
 	expect(panel.getByText("City marathon")).toBeInTheDocument();

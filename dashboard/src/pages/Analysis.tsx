@@ -8,7 +8,7 @@ import {
 	useState,
 	type CSSProperties,
 } from "react";
-import { glyphs, ClipboardList } from "@/theme/icons";
+import { ExpandIcon, CollapseIcon, ClipboardList } from "@/theme/icons";
 import {
 	Area,
 	Bar,
@@ -71,8 +71,6 @@ import { useWeekObjectivesQuery } from "@/graphql/hooks";
 import { type Metric, METRIC_META, type Sport, toIsoWeek } from "@/lib/plans";
 import { cn } from "@/lib/utils";
 
-const ExpandIcon = glyphs.arrowExpand;
-const CollapseIcon = glyphs.arrowCollapse;
 
 const WINDOW_DAYS = 7; // trailing window each daily point aggregates
 const SPAN_DAYS = 30; // how many days a collapsed panel plots

@@ -316,7 +316,7 @@ function AcwrGauge({
 				/>
 				{ratio != null && (
 					<div
-						className="border-background absolute top-1/2 size-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 bg-white"
+						className="border-background absolute top-1/2 size-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 bg-readiness-marker"
 						style={{ left: `${pos(ratio)}%` }}
 					/>
 				)}

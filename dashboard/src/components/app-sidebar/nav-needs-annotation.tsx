@@ -1,4 +1,4 @@
-import { glyphs } from "@/theme/icons";
+import { ChevronDown, Megaphone } from "@/theme/icons";
 import { useEffect, useMemo, useState } from "react";
 import { Link, useMatch } from "react-router-dom";
 
@@ -27,9 +27,6 @@ import {
 	weekNoteHref,
 	weeksMissingNote,
 } from "@/lib/week-notes";
-
-const Megaphone = glyphs.bullhorn;
-const ChevronDown = glyphs.chevronDown;
 
 function AnnotateLink({
 	to,

@@ -1,4 +1,4 @@
-import { palette } from "@/theme/colors";
+import { readinessTiers } from "@/theme/colors";
 import { num, type ReadinessDay } from "@/lib/queries";
 
 // The six inputs Garmin blends into the readiness score. Each carries a 0-100
@@ -50,16 +50,7 @@ export const READINESS_FACTORS: FactorDef[] = [
 ];
 
 // Qualitative tiers, worst → best, shared by factor feedback and readiness level.
-export const TIER_COLOR: Record<string, string> = {
-	POOR: palette.autumnRed,
-	LOW: palette.roninYellow,
-	MODERATE: palette.autumnYellow,
-	GOOD: palette.waveAqua2,
-	VERY_GOOD: palette.autumnGreen,
-	HIGH: palette.autumnGreen,
-	PRIME: palette.springGreen,
-	NONE: palette.unknownReadiness,
-};
+export const TIER_COLOR: Record<string, string> = readinessTiers;
 
 const TIER_RANK: Record<string, number> = {
 	POOR: 0,

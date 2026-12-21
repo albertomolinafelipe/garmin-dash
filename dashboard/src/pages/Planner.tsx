@@ -1,3 +1,4 @@
+import { inactiveBlockFilter } from "@/theme/colors";
 import { useLayoutEffect, useRef, useState } from "react";
 import { Plus } from "@/theme/icons";
 import { raceIcon as RaceIcon } from "@/lib/plans";
@@ -125,7 +126,12 @@ export function Planner() {
 											<button
 												type="button"
 												data-week={w.index}
-												style={b && blockStyle(colors[b.type])}
+												style={{
+													...(b && blockStyle(colors[b.type])),
+													filter: contains(w.season, today)
+														? undefined
+														: inactiveBlockFilter,
+												}}
 												key={w.index}
 												aria-current={w.index === today ? "date" : undefined}
 												aria-pressed={w.index === focus}
@@ -135,7 +141,6 @@ export function Planner() {
 													"@container/week flex min-h-22 min-w-0 cursor-pointer flex-col justify-between gap-2 rounded-lg border p-1.5 text-left text-xs hover:ring-1 @4xl:p-2.5",
 													!b &&
 														"border-dashed bg-muted/25 text-muted-foreground",
-													!contains(w.season, today) && "saturate-[0.3]",
 													w.index === focus &&
 														"ring-2 ring-foreground ring-offset-1 ring-offset-background",
 												)}

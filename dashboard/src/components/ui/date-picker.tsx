@@ -1,4 +1,4 @@
-import { glyphs } from "@/theme/icons";
+import { CalendarDays } from "@/theme/icons";
 import { format } from "date-fns";
 import { useState } from "react";
 
@@ -12,7 +12,6 @@ import {
 import { dayKey } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
-const CalendarIcon = glyphs.calendar;
 
 interface DatePickerProps {
 	value: string;
@@ -45,7 +44,7 @@ export function DatePicker({
 						!value && "text-muted-foreground",
 					)}
 				>
-					<CalendarIcon className="size-4" />
+					<CalendarDays className="size-4" />
 					{selected ? format(selected, "d MMM yyyy") : placeholder}
 				</Button>
 			</PopoverTrigger>

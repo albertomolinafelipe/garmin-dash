@@ -1,15 +1,26 @@
-import { useState } from "react";
+import { type CSSProperties, useState } from "react";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { NhostLogo } from "@/components/nhost-logo";
 import { useJournalKindsQuery } from "@/graphql/hooks";
-import { categoryColor } from "@/lib/activity-types";
+import { categoryColor, sportColor } from "@/lib/activity-types";
 import { GRADE_BANDS } from "@/lib/grade";
 import { FALLBACK_KIND, journalIcon } from "@/lib/journal";
 import { TIER_COLOR } from "@/lib/readiness";
 import { SLEEP_STAGE_COLORS } from "@/lib/sleep";
-import { blockColors, custom, palette, roles, series } from "@/theme/colors";
+import {
+	blockColors,
+	blockStyle,
+	inactiveBlockFilter,
+	custom,
+	palette,
+	roles,
+	roleToken,
+	series,
+	terrainFallbacks,
+	heartRateGradient,
+} from "@/theme/colors";
 import {
 	controls,
 	glyphNames,
@@ -25,6 +36,7 @@ type Item = {
 	value: string;
 	source?: string;
 	icon?: IconComponent;
+	swatch?: CSSProperties;
 };
 type Group = { section: Section; title: string; items: Item[] };
 const namesByHex = new Map<string, string>(
@@ -46,12 +58,11 @@ const dashboard: Group[] = [
 		section: "Dashboard",
 		title: "Interface",
 		items: Object.entries(roles).map(([name, target]) => {
-			const token =
-				target in roles ? roles[target as keyof typeof roles] : target;
+			const token = roleToken(name as keyof typeof roles);
 			return {
 				name: `--${name}`,
 				source: target === token ? token : `--${target} → ${token}`,
-				value: palette[token as keyof typeof palette],
+				value: palette[token],
 			};
 		}),
 	},
@@ -76,6 +87,41 @@ const dashboard: Group[] = [
 			),
 		),
 	),
+	swatches(
+		"Terrain fallbacks",
+		Object.fromEntries(
+			terrainFallbacks.map((color, i) => ["Fallback " + (i + 1), color]),
+		),
+	),
+	{
+		section: "Dashboard",
+		title: "Block tints",
+		items: Object.entries(blockColors).flatMap(([name, token]) =>
+			[false, true].map((inactive) => ({
+				name: name + (inactive ? " · inactive" : " · current"),
+				value: token,
+				swatch: {
+					...blockStyle(token),
+					filter: inactive ? inactiveBlockFilter : undefined,
+				},
+			})),
+		),
+	},
+	swatches(
+		"Sport saturation · variants",
+		Object.fromEntries(
+			Object.keys(categoryColor).map((name) => [name, sportColor(name)]),
+		),
+	),
+	{
+		section: "Dashboard",
+		title: "Heart rate zone fill",
+		items: Object.entries(heartRateGradient).map(([name, opacity]) => ({
+			name: name + " · " + opacity * 100 + "%",
+			value: series.activity.heartRateZones,
+			swatch: { opacity },
+		})),
+	},
 	swatches("Sleep stages", SLEEP_STAGE_COLORS),
 	swatches("Readiness tiers", TIER_COLOR),
 	swatches(
@@ -101,7 +147,7 @@ for (const group of ["Dragon", "Wave & shared", "Lotus"]) {
 groups.push(
 	{
 		section: "Icons",
-		title: "Dashboard · Iconify",
+		title: "Sports & metrics · Iconify",
 		items: Object.entries(glyphNames).map(([name, value]) => ({
 			name,
 			value,
@@ -110,7 +156,7 @@ groups.push(
 	},
 	{
 		section: "Icons",
-		title: "Controls · Lucide",
+		title: "Navigation & controls · Lucide",
 		items: Object.entries(controls).map(([name, icon]) => ({
 			name,
 			value: "lucide-react",
@@ -135,7 +181,7 @@ function Tile({ item }: { item: Item }) {
 			) : (
 				<span
 					className="size-10 shrink-0 rounded-md border border-foreground/10"
-					style={{ backgroundColor: value }}
+					style={{ backgroundColor: value, ...item.swatch }}
 				/>
 			)}
 			<div className="min-w-0">

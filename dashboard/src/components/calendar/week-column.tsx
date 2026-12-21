@@ -1,4 +1,4 @@
-import { glyphs } from "@/theme/icons";
+import { Plus, WeekNoteIcon } from "@/theme/icons";
 import type { ReactNode } from "react";
 
 import {
@@ -22,9 +22,6 @@ import type { CalendarActivity } from "@/lib/queries";
 import { cn } from "@/lib/utils";
 import { weekLabel } from "@/lib/week-notes";
 import { objectiveActual, type WeekObjective, type WeekTotals } from "./model";
-
-const PlusIcon = glyphs.plus;
-const NoteIcon = glyphs.weekNote;
 
 export function TotalRow({
 	category,
@@ -195,7 +192,7 @@ export function WeekObjectives({
 				aria-label="Add objective"
 				className="bg-muted-foreground/10 text-muted-foreground hover:bg-muted-foreground/20 hover:text-foreground flex w-full items-center justify-center rounded py-1 transition-colors"
 			>
-				<PlusIcon size={14} />
+				<Plus size={14} />
 			</button>
 		</div>
 	);
@@ -284,7 +281,7 @@ export function WeekNotePreview({
 						: "text-muted-foreground hover:text-foreground",
 				)}
 			>
-				<NoteIcon size={15} />
+				<WeekNoteIcon size={15} />
 			</button>
 		</NoteHover>
 	);

@@ -1,4 +1,3 @@
-import { palette } from "@/theme/colors";
 import {
 	type ComponentProps,
 	useCallback,
@@ -8,7 +7,7 @@ import {
 	useState,
 } from "react";
 import { useSearchParams } from "react-router-dom";
-import { glyphs, CalendarDays, ChevronDown, ChevronUp } from "@/theme/icons";
+import { JournalIcon, CalendarDays, ChevronDown, ChevronUp } from "@/theme/icons";
 
 import { SelectableCell } from "@/components/calendar/cell";
 import {
@@ -76,7 +75,6 @@ export function Calendar() {
 function monthToken(date: Date): string {
 	return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
 }
-const JournalIcon = glyphs.journal;
 
 function parseMonthToken(token: string | null): Date | null {
 	if (!token) return null;
@@ -289,7 +287,7 @@ function CalendarInner() {
 									onClick={() => setFilter(active ? null : c)}
 									style={
 										active
-											? { backgroundColor: categoryColor[c], color: palette.markerWhite }
+											? { backgroundColor: categoryColor[c], color: "var(--filter-active)" }
 											: { color: categoryColor[c] }
 									}
 								>

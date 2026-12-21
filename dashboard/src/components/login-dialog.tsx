@@ -62,7 +62,7 @@ export function LoginDialog({
 	}
 
 	return (
-		<div className="fixed inset-0 z-[1200] flex items-center justify-center bg-black/70 p-4">
+		<div className="fixed inset-0 z-[1200] flex items-center justify-center bg-overlay/70 p-4">
 			<div className="bg-card text-card-foreground relative w-full max-w-sm rounded-xl border p-6 shadow-xl">
 				<div className="mb-4 text-center">
 					<NhostLogo className="mx-auto mb-2 size-11" />

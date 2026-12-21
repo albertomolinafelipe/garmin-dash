@@ -1,6 +1,6 @@
-import { palette } from "@/theme/colors";
+import { series } from "@/theme/colors";
 import { lazy, Suspense, useEffect, useState } from "react";
-import { glyphs, ChevronDown, Mountain } from "@/theme/icons";
+import { glyphs, ChevronDown, ExpandIcon, CollapseIcon } from "@/theme/icons";
 import type { LatLngBoundsExpression, LatLngExpression } from "leaflet";
 import "leaflet/dist/leaflet.css";
 import {
@@ -38,8 +38,6 @@ const TerrainMap = lazy(() =>
 	import("@/components/TerrainMap").then((m) => ({ default: m.TerrainMap })),
 );
 
-const ExpandIcon = glyphs.arrowExpand;
-const CollapseIcon = glyphs.arrowCollapse;
 
 // Satellite: Stadia imagery (Leaflet). Terrain: flat topo map with hillshade and
 // contours (MapLibre). 3D: MapTiler outdoor style with 3D terrain.
@@ -185,7 +183,7 @@ export function RouteMap({
 								aria-pressed={showGrade}
 								onClick={() => onShowGradeChange(!showGrade)}
 							>
-								<Mountain className="size-4" fill={showGrade ? "currentColor" : "none"} />
+								<glyphs.mountain className="size-4" />
 							</Button>
 						)}
 						{segmentActivityId && (
@@ -298,7 +296,7 @@ export function RouteMap({
 									center={[marker.lat, marker.lng]}
 									radius={6}
 									pathOptions={{
-										color: palette.markerWhite,
+										color: series.map.marker,
 										weight: 2,
 										fillColor: routeColor(),
 										fillOpacity: 1,

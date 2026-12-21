@@ -1,14 +1,6 @@
 import { series } from "@/theme/colors";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
-import {
-	Check,
-	Clock3,
-	Flame,
-	Gauge,
-	Heart,
-	Mountain,
-	Route,
-} from "@/theme/icons";
+import { glyphs, Check, type IconComponent } from "@/theme/icons";
 import { Link, useParams } from "react-router-dom";
 import {
 	Area,
@@ -270,7 +262,7 @@ function fmtPace(seconds: number, km: number): string {
 
 interface RangeRow {
 	label: string;
-	icon: typeof Route;
+	icon: IconComponent;
 	value: string;
 	unit?: string;
 }
@@ -281,34 +273,34 @@ function rangeRows(stats: RangeStats): RangeRow[] {
 	const rows: RangeRow[] = [
 		{
 			label: "Distance",
-			icon: Route,
+			icon: glyphs.distance,
 			value: stats.distanceKm.toFixed(2),
 			unit: "km",
 		},
 		{
 			label: "Time",
-			icon: Clock3,
+			icon: glyphs.duration,
 			value: stats.seconds === 0 ? "0s" : fmtDuration(stats.seconds),
 		},
 	];
 	if (stats.distanceKm > 0.01 && stats.seconds > 0)
 		rows.push({
 			label: "Pace",
-			icon: Gauge,
+			icon: glyphs.pace,
 			value: fmtPace(stats.seconds, stats.distanceKm),
 			unit: "/km",
 		});
 	if (stats.avgHr != null)
 		rows.push({
 			label: "Heart rate (avg / max)",
-			icon: Heart,
+			icon: glyphs.heartRate,
 			value: `${Math.round(stats.avgHr)} / ${Math.round(stats.maxHr ?? 0)}`,
 			unit: "bpm",
 		});
 	if (stats.elevationChange != null)
 		rows.push({
 			label: "Climbed / descended",
-			icon: Mountain,
+			icon: glyphs.mountain,
 			value: `+${Math.round(stats.ascent)} / −${Math.round(stats.descent)}`,
 			unit: "m",
 		});

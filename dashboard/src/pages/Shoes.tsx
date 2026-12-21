@@ -1,18 +1,6 @@
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import {
-	Activity,
-	Clock3,
-	Mountain,
-	Route,
-	Timer,
-	Archive,
-	ArchiveRestore,
-	ChevronDown,
-	Footprints,
-	Pencil,
-	Plus,
-} from "@/theme/icons";
+import { glyphs, Archive, ArchiveRestore, ChevronDown, ShoesIcon, Pencil, Plus } from "@/theme/icons";
 import { toast } from "sonner";
 
 import { SummaryStat } from "@/components/activity-summary";
@@ -130,10 +118,10 @@ function ShoeList({
 						alt=""
 						src={shoe.image_url}
 						loading="lazy"
-						className="size-full bg-white object-contain"
+						className="size-full bg-shoe-image object-contain"
 					/>
 				) : (
-					<Footprints className="text-muted-foreground" />
+					<ShoesIcon className="text-muted-foreground" />
 				)}
 			</span>
 			<span className="min-w-0 text-sm font-medium">
@@ -164,7 +152,7 @@ function BrandLogo({ name }: { name: string }) {
 		<img
 			src={src}
 			alt={brand}
-			className="h-10 w-20 shrink-0 rounded bg-neutral-900 object-contain p-1 dark:bg-transparent"
+			className="h-10 w-20 shrink-0 rounded bg-shoe-brand object-contain p-1 dark:bg-transparent"
 		/>
 	) : (
 		<span
@@ -182,25 +170,25 @@ function Summary({ shoe, onEdit }: { shoe: Shoe; onEdit: () => void }) {
 	const distance = wearsByDistance(shoe.sport);
 	const stats = [
 		...(distance
-			? [{ label: "Distance", icon: Route, value: number.format(lifetimeKm(shoe)), unit: "km" }]
+			? [{ label: "Distance", icon: glyphs.distance, value: number.format(lifetimeKm(shoe)), unit: "km" }]
 			: []),
-		{ label: "Time", icon: Clock3, value: number.format(lifetimeHours(shoe)), unit: "h" },
+		{ label: "Time", icon: glyphs.duration, value: number.format(lifetimeHours(shoe)), unit: "h" },
 		...(distance
 			? [
 					{
 						label: "Ascent",
-						icon: Mountain,
+						icon: glyphs.mountain,
 						value: Math.round(lifetimeElevationM(shoe)).toLocaleString(),
 						unit: "m",
 					},
 				]
 			: []),
-		{ label: "Activities", icon: Activity, value: count.toLocaleString() },
+		{ label: "Activities", icon: glyphs.sessions, value: count.toLocaleString() },
 		...(!distance && count
 			? [
 					{
 						label: "Average session",
-						icon: Timer,
+						icon: glyphs.duration,
 						value: String(Math.round((lifetimeHours(shoe) * 60) / count)),
 						unit: "min",
 					},

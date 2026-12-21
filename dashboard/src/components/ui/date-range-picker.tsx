@@ -1,4 +1,4 @@
-import { glyphs } from "@/theme/icons";
+import { CalendarDays } from "@/theme/icons";
 import { format } from "date-fns";
 import { useState } from "react";
 import type { DateRange } from "react-day-picker";
@@ -13,7 +13,6 @@ import {
 import { dayKey } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
-const CalendarIcon = glyphs.calendar;
 
 const toDate = (value: string) =>
 	value ? new Date(`${value}T00:00:00`) : undefined;
@@ -57,7 +56,7 @@ export function DateRangePicker({
 						className,
 					)}
 				>
-					<CalendarIcon size={16} />
+					<CalendarDays size={16} />
 					{label}
 				</Button>
 			</PopoverTrigger>

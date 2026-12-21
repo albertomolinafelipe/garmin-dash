@@ -1,15 +1,10 @@
-import { glyphs } from "@/theme/icons";
-import {
-	type Category,
-	CATEGORY_ORDER,
-} from "@/lib/activity-types";
+import { DragIcon } from "@/theme/icons";
+import { type Category, CATEGORY_ORDER } from "@/lib/activity-types";
 import { dayKey } from "@/lib/format";
 import { sportIcon } from "@/lib/plans";
 import { cn } from "@/lib/utils";
 import { dayPlanDragProps, useDayPlanDnd } from "./dnd";
 import type { DayPlan } from "./model";
-
-const DragIcon = glyphs.dragVerticalFill;
 
 // Ordering keeps a day's chips stable as plans are added; sportless plans first.
 const sportRank = (sport: string | null) =>

@@ -65,6 +65,13 @@
    You normally DON'T edit this block — change the values above instead.
    ------------------------------------------------------------------------- */
 @theme inline {
+	--color-destructive-foreground: var(--destructive-foreground);
+	--color-overlay: var(--overlay);
+	--color-shoe-image: var(--shoe-image);
+	--color-shoe-placeholder: var(--shoe-placeholder);
+	--color-shoe-brand: var(--shoe-brand);
+	--color-readiness-marker: var(--readiness-marker);
+	--color-filter-active: var(--filter-active);
 	--radius-sm: calc(var(--radius) - 4px);
 	--radius-md: calc(var(--radius) - 2px);
 	--radius-lg: var(--radius);

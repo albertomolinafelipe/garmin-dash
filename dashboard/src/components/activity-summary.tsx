@@ -1,7 +1,7 @@
 // The activity page's summary card: identity (subtype glyph, name, date,
 // badges) on the left, every headline number in an even grid on the right.
 import type { ReactNode } from "react";
-import { glyphs, Clock3, Flame, Gauge, Heart, Mountain, Route } from "@/theme/icons";
+import { glyphs } from "@/theme/icons";
 
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
@@ -21,7 +21,7 @@ import { type ActivityDetail, num, type RaceRef, raceForStartTime } from "@/lib/
 import { cn } from "@/lib/utils";
 
 // A glyph per subtype, so a trail run and a treadmill run read differently at
-// a glance. Climbing's are placeholders until that category gets its own pass.
+// a glance. Climbing distinguishes boulders from routes.
 const SUBTYPE_ICON: Record<string, IconComponent> = {
 	road: glyphs.road,
 	treadmill: glyphs.treadmill,
@@ -46,7 +46,7 @@ function pace(speed: number): string {
 
 interface Stat {
 	label: string;
-	icon: typeof Route;
+	icon: IconComponent;
 	value: string;
 	unit?: string;
 	sub?: string | null;
@@ -60,18 +60,18 @@ function summary(activity: ActivityDetail, racesByDay: Map<string, RaceRef[]>) {
 	const main = [
 		num(activity.distance_m) && {
 			label: "Distance",
-			icon: Route,
+			icon: glyphs.distance,
 			value: fmtDistance(num(activity.distance_m)).replace(" km", ""),
 			unit: fmtDistance(num(activity.distance_m)).endsWith("km") ? "km" : undefined,
 		},
 		num(activity.duration_s) && {
 			label: "Time",
-			icon: Clock3,
+			icon: glyphs.duration,
 			value: clock(num(activity.duration_s)),
 		},
 		speed && {
 			label: "Pace",
-			icon: Gauge,
+			icon: glyphs.pace,
 			value: pace(speed),
 			unit: "/km",
 			sub: ratio != null ? `GAP ${pace(speed * ratio)}` : null,
@@ -80,20 +80,20 @@ function summary(activity: ActivityDetail, racesByDay: Map<string, RaceRef[]>) {
 	const extra = [
 		activity.avg_hr && {
 			label: "Heart rate",
-			icon: Heart,
+			icon: glyphs.heartRate,
 			value: String(activity.avg_hr),
 			unit: "bpm",
 			sub: activity.max_hr ? `${activity.max_hr} max` : null,
 		},
 		num(activity.elevation_gain_m) && {
 			label: "Climb",
-			icon: Mountain,
+			icon: glyphs.mountain,
 			value: String(Math.round(num(activity.elevation_gain_m))),
 			unit: "m",
 		},
 		activity.calories && {
 			label: "Energy",
-			icon: Flame,
+			icon: glyphs.energy,
 			value: String(activity.calories),
 			unit: "kcal",
 		},

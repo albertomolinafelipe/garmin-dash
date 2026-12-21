@@ -1,4 +1,4 @@
-import { palette } from "@/theme/colors";
+import { series } from "@/theme/colors";
 import { useEffect, useRef } from "react";
 import maplibregl from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
@@ -380,7 +380,7 @@ export function TerrainMap({
 		}
 		if (!markerRef.current) {
 			const element = document.createElement("div");
-			element.style.cssText = `width:12px;height:12px;border-radius:9999px;background:${routeColor()};border:2px solid ${palette.markerWhite};`;
+			element.style.cssText = `width:12px;height:12px;border-radius:9999px;background:${routeColor()};border:2px solid ${series.map.marker};`;
 			markerRef.current = new maplibregl.Marker({ element });
 		}
 		markerRef.current.setLngLat([marker.lng, marker.lat]).addTo(map);

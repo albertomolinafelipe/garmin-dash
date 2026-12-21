@@ -1,4 +1,4 @@
-import { palette, series } from "@/theme/colors";
+import { series, terrainFallbacks } from "@/theme/colors";
 import { useState } from "react";
 import {
 	addMonths,
@@ -371,7 +371,7 @@ function Breakdown({ shoe, history }: Props) {
 			label: label.replaceAll("_", " "),
 			value,
 			percent: total ? (100 * value) / total : 0,
-			color: terrainColors[label] ?? [palette.waveAqua2, palette.autumnYellow, palette.oniViolet, palette.dragonBlue, palette.sakuraPink][i % 5],
+			color: terrainColors[label] ?? terrainFallbacks[i % terrainFallbacks.length],
 		}));
 	return (
 		<Card className={cn(panel, "justify-center lg:flex-1")}>

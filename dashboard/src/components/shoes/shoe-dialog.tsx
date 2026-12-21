@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { Footprints } from "@/theme/icons";
+import { ShoesIcon } from "@/theme/icons";
 import { toast } from "sonner";
 
 import { SegmentedField, cap } from "@/components/annotations/fields";
@@ -31,7 +31,7 @@ function ShoeThumb({ src, className }: { src: string; className?: string }) {
 	return (
 		<div
 			className={cn(
-				"flex shrink-0 items-center justify-center overflow-hidden rounded-md border bg-white",
+				"flex shrink-0 items-center justify-center overflow-hidden rounded-md border bg-shoe-image",
 				className,
 			)}
 		>
@@ -39,7 +39,7 @@ function ShoeThumb({ src, className }: { src: string; className?: string }) {
 				// biome-ignore lint/a11y/useAltText: decorative shoe thumbnail
 				<img src={src} alt="" className="size-full object-contain" />
 			) : (
-				<Footprints className="size-1/2 text-neutral-400" />
+				<ShoesIcon className="size-1/2 text-shoe-placeholder" />
 			)}
 		</div>
 	);

@@ -1,4 +1,13 @@
-import { glyphs, Palette, LayoutDashboard, PanelsTopLeft } from "@/theme/icons";
+import {
+	CalendarDays,
+	Search,
+	SegmentsIcon,
+	ShoesIcon,
+	SettingsIcon,
+	Palette,
+	LayoutDashboard,
+	PanelsTopLeft,
+} from "@/theme/icons";
 import { Link, useMatch } from "react-router-dom";
 
 import {
@@ -15,27 +24,25 @@ interface NavItem {
 	icon: IconComponent;
 }
 
-const SportShoe = glyphs.shoes;
-
 // The app's top-level pages, in sidebar order. Adding a page is one entry here
 // plus its route in App.tsx.
 const NAV: NavItem[] = [
 	{ to: "/analysis", label: "Analysis", icon: LayoutDashboard },
-	{ to: "/calendar", label: "Calendar", icon: glyphs.calendarPage },
+	{ to: "/calendar", label: "Calendar", icon: CalendarDays },
 	{ to: "/planner", label: "Planner", icon: PanelsTopLeft },
-	{ to: "/activities", label: "Activities", icon: glyphs.activitiesPage },
+	{ to: "/activities", label: "Activities", icon: Search },
 	{
 		to: "/segments",
 		label: "Segments",
-		icon: glyphs.segments,
+		icon: SegmentsIcon,
 	},
 	{
 		to: "/shoes",
 		label: "Shoes",
-		icon: (props) => <SportShoe {...props} className="-scale-x-100" />,
+		icon: ShoesIcon,
 	},
 	{ to: "/theme", label: "Theme", icon: Palette },
-	{ to: "/settings", label: "Settings", icon: glyphs.settings },
+	{ to: "/settings", label: "Settings", icon: SettingsIcon },
 ];
 
 function NavMainItem({ to, label, icon: Icon }: NavItem) {

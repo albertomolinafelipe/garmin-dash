@@ -1,4 +1,4 @@
-import { palette, series } from "@/theme/colors";
+import { series } from "@/theme/colors";
 // Basemaps shared by the activity detail route map and the calendar hover
 // preview, both from Stadia Maps.
 //
@@ -37,7 +37,7 @@ export function routeColor(): string {
 	return value || ROUTE_COLOR_FALLBACK;
 }
 
-const ROUTE_COLOR_FALLBACK = palette.routeFallback;
+const ROUTE_COLOR_FALLBACK = series.map.routeFallback;
 
 // Casing drawn under routes: the page background, so the line reads as cut out
 // of the map. The theme defines it in oklch, which MapLibre cannot parse, so
@@ -55,7 +55,7 @@ export function routeCasingColor(): string {
 	return `rgb(${r}, ${g}, ${b})`;
 }
 
-const CASING_COLOR_FALLBACK = palette.casingFallback;
+const CASING_COLOR_FALLBACK = series.map.casingFallback;
 
 // A range picked on the activity profile, drawn over the route and shaded on
 // the profile. Kanagawa autumnYellow, the theme's yellow elsewhere too.

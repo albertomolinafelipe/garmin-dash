@@ -9,14 +9,7 @@ import {
 import { blockColors as colors } from "@/theme/colors";
 export { colors };
 
-export function blockStyle(token: (typeof colors)[keyof typeof colors]) {
-	const accent = `var(--${token})`;
-	return {
-		color: `color-mix(in srgb, ${accent} 70%, var(--foreground))`,
-		backgroundColor: `color-mix(in srgb, ${accent} 16%, var(--background))`,
-		borderColor: `color-mix(in srgb, ${accent} 55%, var(--background))`,
-	};
-}
+export { blockStyle } from "@/theme/colors";
 export type Block = {
 	name: string;
 	type: keyof typeof colors;

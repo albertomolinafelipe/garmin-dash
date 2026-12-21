@@ -1,4 +1,4 @@
-import { palette } from "@/theme/colors";
+import { series } from "@/theme/colors";
 import { useQueries } from "@tanstack/react-query";
 import type { LatLngBoundsExpression, LatLngExpression } from "leaflet";
 import "leaflet/dist/leaflet.css";
@@ -114,7 +114,7 @@ export function RacesMap({ races }: { races: RaceRoute[] }) {
 					center={positions[0]}
 					radius={5}
 					pathOptions={{
-						color: palette.markerWhite,
+						color: series.map.marker,
 						weight: 2,
 						fillColor: color,
 						fillOpacity: 1,

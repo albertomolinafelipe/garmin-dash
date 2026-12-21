@@ -1,4 +1,4 @@
-import { palette } from "@/theme/colors";
+import { gradeColors } from "@/theme/colors";
 // Route steepness, derived from the full-resolution samples in the browser so
 // the window and thresholds can be tuned without touching the database.
 
@@ -17,12 +17,12 @@ const MAX_GRADE = 60;
 // Steepness bands by absolute grade, flat to steep. The thresholds match the
 // database's grade_band(), so a band here means the same thing as a band there.
 export const GRADE_BANDS = [
-	{ min: 0, label: "<3%", color: palette.crystalBlue }, // crystalBlue
-	{ min: 3, label: "3–8%", color: palette.waveAqua2 }, // waveAqua2
-	{ min: 8, label: "8–15%", color: palette.carpYellow }, // carpYellow
-	{ min: 15, label: "15–25%", color: palette.surimiOrange }, // surimiOrange
-	{ min: 25, label: "25–35%", color: palette.peachRed }, // peachRed
-	{ min: 35, label: "35%+", color: palette.autumnRed }, // autumnRed
+	{ min: 0, label: "<3%", color: gradeColors[0] },
+	{ min: 3, label: "3–8%", color: gradeColors[3] },
+	{ min: 8, label: "8–15%", color: gradeColors[8] },
+	{ min: 15, label: "15–25%", color: gradeColors[15] },
+	{ min: 25, label: "25–35%", color: gradeColors[25] },
+	{ min: 35, label: "35%+", color: gradeColors[35] },
 ] as const;
 
 export function gradeBand(grade: number): number {

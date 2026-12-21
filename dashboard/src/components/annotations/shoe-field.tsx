@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { useEffect, useState } from "react";
-import { Check, ChevronDown, Footprints } from "@/theme/icons";
+import { Check, ChevronDown, ShoesIcon } from "@/theme/icons";
 
 import type { AnnotationInput } from "@/lib/annotations";
 import {
@@ -25,7 +25,7 @@ function Thumb({ shoe, className }: { shoe?: Shoe; className?: string }) {
 	return (
 		<div
 			className={cn(
-				"flex shrink-0 items-center justify-center overflow-hidden rounded-md bg-white",
+				"flex shrink-0 items-center justify-center overflow-hidden rounded-md bg-shoe-image",
 				className,
 			)}
 		>
@@ -33,7 +33,7 @@ function Thumb({ shoe, className }: { shoe?: Shoe; className?: string }) {
 				// biome-ignore lint/a11y/useAltText: decorative shoe thumbnail
 				<img src={shoe.image_url} alt="" className="size-full object-contain" />
 			) : (
-				<Footprints className="size-[50%] text-neutral-400" />
+				<ShoesIcon className="size-[50%] text-shoe-placeholder" />
 			)}
 		</div>
 	);

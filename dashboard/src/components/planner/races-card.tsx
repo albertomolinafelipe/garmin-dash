@@ -255,9 +255,7 @@ export function RacesCard() {
 									)}
 								>
 									<span className="flex items-center gap-1.5 truncate text-sm font-medium">
-										{String(race.date) < today ? (
-											<RaceIcon className="text-race size-4 shrink-0" />
-										) : null}
+										<RaceIcon className="text-race size-4 shrink-0" />
 										<span className="truncate">{race.name}</span>
 									</span>
 									<span className="text-muted-foreground block truncate text-xs">

@@ -1,4 +1,4 @@
-import { palette } from "@/theme/colors";
+import { activityColors } from "@/theme/colors";
 import {
 	type IconComponent,
 	glyphs,
@@ -222,18 +222,9 @@ export const categoryIcon: Record<Category, IconComponent> = {
 	other: glyphs.other,
 };
 
-// Category accent colors (Kanagawa "autumn" tones). One place to tweak per-category
-// colors used by the calendar chips + week totals + charts.
-export const categoryColor: Record<Category, string> = {
-	running: palette.dragonBlue,
-	climbing: palette.autumnYellow,
-	skiing: palette.lightBlue,
-	strength: palette.autumnRed,
-	hiking: palette.autumnGreen,
-	swimming: palette.waveAqua2,
-	cycling: palette.oniViolet,
-	other: palette.fujiGray,
-};
+// Category accent colors shared by the
+// calendar chips + week totals + charts.
+export const categoryColor: Record<Category, string> = activityColors;
 
 // A more saturated, slightly brighter take on a category color, used where plan
 // items (workouts, requirement bars) borrow the sport's identity but need to pop.

@@ -64,7 +64,7 @@ export function ConfirmDeleteButton({
 				"focus-visible:ring-ring/50 inline-flex h-7 shrink-0 items-center rounded-md border px-1.5 text-xs font-medium outline-none focus-visible:ring-[3px]",
 				"transition-[background-color,border-color,color] duration-200 motion-reduce:transition-none",
 				armed
-					? "bg-destructive border-destructive text-white"
+					? "bg-destructive border-destructive text-destructive-foreground"
 					: "text-muted-foreground hover:text-destructive hover:border-destructive/40 border-transparent bg-transparent",
 				className,
 			)}

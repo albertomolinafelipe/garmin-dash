@@ -6,7 +6,7 @@ import {
 	setISOWeekYear,
 	startOfISOWeek,
 } from "date-fns";
-import { glyphs, Route } from "@/theme/icons";
+import { glyphs } from "@/theme/icons";
 
 import {
 	CATEGORY_ORDER,
@@ -83,7 +83,7 @@ export const METRIC_META: Record<
 > = {
 	distance: {
 		label: "Distance",
-		icon: Route,
+		icon: glyphs.distance,
 		activityColumn: "distance_m",
 		inputUnit: "km",
 		toBase: (km) => km * 1000,
@@ -92,7 +92,7 @@ export const METRIC_META: Record<
 	},
 	elevation: {
 		label: "Elevation",
-		icon: glyphs.elevation,
+		icon: glyphs.mountain,
 		activityColumn: "elevation_gain_m",
 		inputUnit: "m",
 		toBase: (m) => m,

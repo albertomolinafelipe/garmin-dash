@@ -1,4 +1,4 @@
-import { series } from "@/theme/colors";
+import { series, heartRateGradient } from "@/theme/colors";
 import { type ReactNode, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { ChevronLeft, ChevronRight } from "@/theme/icons";
@@ -24,15 +24,14 @@ import { categoryOf } from "@/lib/activity-types";
 import { fmtDuration, LOCALE } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
-// One red (the theme's autumnRed), fading in intensity toward Z5 so the hardest
-// zone reads strongest and the easy zones recede.
+// All five bars share a single red gradient and outline.
 const RED = series.activity.heartRateZones;
 const ZONES = [
-	{ zone: 1, label: "Z1", min: 0, max: 119, opacity: 0.2 },
-	{ zone: 2, label: "Z2", min: 120, max: 139, opacity: 0.4 },
-	{ zone: 3, label: "Z3", min: 140, max: 159, opacity: 0.6 },
-	{ zone: 4, label: "Z4", min: 160, max: 169, opacity: 0.8 },
-	{ zone: 5, label: "Z5", min: 170, max: Infinity, opacity: 1 },
+	{ zone: 1, label: "Z1", min: 0, max: 119 },
+	{ zone: 2, label: "Z2", min: 120, max: 139 },
+	{ zone: 3, label: "Z3", min: 140, max: 159 },
+	{ zone: 4, label: "Z4", min: 160, max: 169 },
+	{ zone: 5, label: "Z5", min: 170, max: Infinity },
 ] as const;
 
 // A sample represents the seconds until the next one, so a gap longer than this
@@ -177,7 +176,6 @@ export function WeeklyHrZones({ className }: { className?: string }) {
 				return {
 					zone: z.label,
 					range: z.max === Infinity ? `${z.min}+ bpm` : `${z.min}–${z.max} bpm`,
-					opacity: z.opacity,
 					seconds: s,
 					text: s > 0 ? fmtDuration(s) : "",
 				};
@@ -279,7 +277,6 @@ function ZoneChart({
 	rows: {
 		zone: string;
 		range: string;
-		opacity: number;
 		seconds: number;
 		text: string;
 	}[];
@@ -297,8 +294,8 @@ function ZoneChart({
 			<BarChart data={rows} margin={{ top: 20, right: 8, left: 8, bottom: 4 }}>
 				<defs>
 					<linearGradient id="hr-zone-fill" x1="0" y1="0" x2="0" y2="1">
-						<stop offset="0%" stopColor={RED} stopOpacity={0.5} />
-						<stop offset="100%" stopColor={RED} stopOpacity={0.05} />
+						<stop offset="0%" stopColor={RED} stopOpacity={heartRateGradient.top} />
+						<stop offset="100%" stopColor={RED} stopOpacity={heartRateGradient.bottom} />
 					</linearGradient>
 				</defs>
 				<CartesianGrid vertical={false} strokeDasharray="3 3" />

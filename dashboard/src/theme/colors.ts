@@ -2,6 +2,9 @@ import { kanagawa } from "./kanagawa";
 // Non-Kanagawa literals required for branding, map contrast and fallbacks.
 export const custom = {
 	markerWhite: "#fff",
+	black: "#000",
+	neutral400: "#a1a1a1",
+	neutral900: "#171717",
 	routeFallback: "#2F7DF6",
 	casingFallback: "#09090b",
 	unknownReadiness: "#6B7280",
@@ -35,6 +38,13 @@ export const roles = {
 	accent: "dragonBlack5",
 	"accent-foreground": "foreground",
 	destructive: "dragonRed",
+	"destructive-foreground": "markerWhite",
+	overlay: "black",
+	"shoe-image": "markerWhite",
+	"shoe-placeholder": "neutral400",
+	"shoe-brand": "neutral900",
+	"readiness-marker": "markerWhite",
+	"filter-active": "markerWhite",
 	plan: "dragonPink",
 	race: "dragonYellow",
 	route: "dragonBlue2",
@@ -92,5 +102,82 @@ export const series = {
 		mountain: palette.autumnYellow,
 		hiking: palette.lightBlue,
 	},
-	map: { selection: palette.autumnYellow, selectionText: palette.sumiInk3 },
+	map: {
+		marker: palette.markerWhite,
+		routeFallback: palette.routeFallback,
+		casingFallback: palette.casingFallback,
+		selection: palette.autumnYellow,
+		selectionText: palette.sumiInk3,
+	},
 } as const;
+
+export const activityColors = {
+	running: palette.dragonBlue,
+	climbing: palette.autumnYellow,
+	skiing: palette.lightBlue,
+	strength: palette.autumnRed,
+	hiking: palette.autumnGreen,
+	swimming: palette.waveAqua2,
+	cycling: palette.oniViolet,
+	other: palette.fujiGray,
+} as const;
+
+export const readinessTiers = {
+	POOR: palette.autumnRed,
+	LOW: palette.roninYellow,
+	MODERATE: palette.autumnYellow,
+	GOOD: palette.waveAqua2,
+	VERY_GOOD: palette.autumnGreen,
+	HIGH: palette.autumnGreen,
+	PRIME: palette.springGreen,
+	NONE: palette.unknownReadiness,
+} as const;
+
+export const sleepStages = {
+	deep: palette.waveBlue2,
+	light: palette.crystalBlue,
+	rem: palette.oniViolet,
+	awake: palette.sakuraPink,
+} as const;
+export function blockStyle(
+	token: (typeof blockColors)[keyof typeof blockColors],
+) {
+	const accent = `var(--${token})`;
+	return {
+		color: `color-mix(in srgb, ${accent} 70%, var(--foreground))`,
+		backgroundColor: `color-mix(in srgb, ${accent} 16%, var(--background))`,
+		borderColor: `color-mix(in srgb, ${accent} 55%, var(--background))`,
+	};
+}
+
+export const gradeColors = {
+	0: palette.crystalBlue,
+	3: palette.waveAqua2,
+	8: palette.carpYellow,
+	15: palette.surimiOrange,
+	25: palette.peachRed,
+	35: palette.autumnRed,
+} as const;
+export const terrainFallbacks = [
+	palette.waveAqua2,
+	palette.autumnYellow,
+	palette.oniViolet,
+	palette.dragonBlue,
+	palette.sakuraPink,
+];
+export const inactiveBlockFilter = "saturate(0.3)";
+export const heartRateGradient = { top: 0.5, bottom: 0.05 };
+
+// Follow the same alias chain that CSS uses, including linked roles like card → sidebar.
+export function roleToken(role: keyof typeof roles): keyof typeof palette {
+	let name: string = roles[role];
+	const seen = new Set<string>();
+	while (Object.hasOwn(roles, name)) {
+		if (seen.has(name)) throw new Error("Circular theme alias: " + name);
+		seen.add(name);
+		name = roles[name as keyof typeof roles];
+	}
+	if (!Object.hasOwn(palette, name))
+		throw new Error("Unknown palette token: " + name);
+	return name as keyof typeof palette;
+}
