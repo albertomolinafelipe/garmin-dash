@@ -68,6 +68,21 @@ nhost config apply --subdomain <subdomain>   # nhost.toml
 # migrations + metadata: via the Nhost dashboard or CLI
 ```
 
+### Phase 18 historical segment backfill
+
+After deploying phase 18 to an existing database, run this once outside the
+Nhost deployment and while activity sync is idle. Set `DB_CONNECTION_STRING`
+to the intended database's direct PostgreSQL connection string first.
+
+```sh
+psql -X "$DB_CONNECTION_STRING" -f nhost/scripts/backfill_phase18.sql
+```
+
+This remeasures existing segments, fills missing tracks and rematches efforts.
+It can exceed the deployment gateway timeout. Each segment's rematch commits
+separately, so the script can be rerun after interruption. Empty installations
+need no backfill.
+
 ### Extensions
 
 Migrations run as `nhost_hasura`, which is not a superuser. `timescaledb` is a
