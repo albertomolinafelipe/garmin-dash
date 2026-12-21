@@ -45,23 +45,19 @@ vi.mock("@/graphql/hooks", () => ({
 		isPending: false,
 	}),
 	useRacesQuery: () => ({ data: [], isLoading: false, isError: false }),
-	useInsertRaceMutation: () => ({ mutateAsync: mocks.insert, isPending: false }),
-	useUpdateRaceMutation: () => ({ mutateAsync: mocks.update, isPending: false }),
-	useDeleteRaceMutation: () => ({ mutateAsync: mocks.remove, isPending: false }),
-	useCalendarActivitiesQuery: () => ({ data: { activities: [] } }),
-	useWeekObjectivesQuery: () => ({ data: [] }),
-	useInsertWeekObjectiveMutation: () => ({
+	useInsertRaceMutation: () => ({
 		mutateAsync: mocks.insert,
 		isPending: false,
 	}),
-	useUpdateWeekObjectiveMutation: () => ({
+	useUpdateRaceMutation: () => ({
 		mutateAsync: mocks.update,
 		isPending: false,
 	}),
-	useDeleteWeekObjectiveMutation: () => ({
+	useDeleteRaceMutation: () => ({
 		mutateAsync: mocks.remove,
 		isPending: false,
 	}),
+	useCalendarActivitiesQuery: () => ({ data: { activities: [] } }),
 }));
 
 function setup() {

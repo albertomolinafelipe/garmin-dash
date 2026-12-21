@@ -1,127 +1,223 @@
-import {
-	addDays,
-	addWeeks,
-	differenceInCalendarWeeks,
-	format,
-	startOfISOWeek,
-} from "date-fns";
+import { createContext, useContext, useState } from "react";
+import { addWeeks, startOfISOWeek } from "date-fns";
+import type { GeneratedPlannerQuery } from "@/graphql/generated";
+import { monday, type blockVariables, type WeekType } from "./model";
 
-import { blockColors as colors } from "@/theme/colors";
-export { colors };
-
-export type Block = {
-	name: string;
-	type: keyof typeof colors;
-	start: number;
-	end: number;
-	intention: string;
-};
-// Inclusive week offsets in the sample season, not calendar week numbers.
-const template: Block[] = [
-	{
-		name: "Aerobic base",
-		type: "Base",
-		start: 0,
-		end: 4,
-		intention:
-			"Build consistency with easy runs and a longer outing on Sundays.",
-	},
-	{
-		name: "Reset",
-		type: "Recovery",
-		start: 5,
-		end: 5,
-		intention: "Keep runs short and leave the weekend free.",
-	},
-	{
-		name: "Hill strength",
-		type: "Build",
-		start: 6,
-		end: 9,
-		intention: "Introduce sustained climbs and controlled descents.",
-	},
-	{
-		name: "Trail endurance",
-		type: "Build",
-		start: 11,
-		end: 13,
-		intention: "Extend time on feet and practice fueling on the move.",
-	},
-	{
-		name: "Easy week",
-		type: "Recovery",
-		start: 14,
-		end: 14,
-		intention: "Recover from the tune-up race.",
-	},
-	{
-		name: "Mountain terrain",
-		type: "Specific",
-		start: 15,
-		end: 18,
-		intention: "Rehearse race-day terrain, poles and kit in the Sierra.",
-	},
-	{
-		name: "Race prep",
-		type: "Taper",
-		start: 19,
-		end: 20,
-		intention: "Reduce volume and keep a little speed before race day.",
-	},
-];
-// Extend the opening block to the first Monday of December without moving later weeks.
-const monday = new Date(2026, 11, 7);
-export const today = Math.max(
-	0,
-	differenceInCalendarWeeks(startOfISOWeek(new Date()), monday, {
-		weekStartsOn: 1,
-	}),
-);
-export const seasons = [
-	{ name: "Sierra ultra", start: 0, end: today + 21 },
-	{ name: "City marathon", start: today + 22, end: today + 52 },
-];
-export const sample: Block[] = [
-	...template.map((b) => ({
-		...b,
-		start: b.start === 0 ? 0 : today + b.start,
-		end: today + b.end,
-	})),
-	...template.slice(0, 3).map((b, i) => ({
-		...b,
-		start: b.start + seasons[1].start,
-		end: b.end + seasons[1].start,
-		...(i === 2
-			? {
-					name: "Tempo work",
-					intention: "Build controlled efforts on flat routes.",
-				}
-			: {}),
-	})),
-];
-function calendarWeek(index: number) {
-	const date = addWeeks(monday, index);
-	const sunday = addDays(date, 6);
+export function previewPlan(now = new Date()) {
+	const origin = startOfISOWeek(now);
+	const date = (offset: number) => monday(addWeeks(origin, offset));
+	const periods = ["Transition", "Base", "Precompetition", "Competition"].map(
+		(name) => ({ id: name, name }),
+	);
+	const training_weeks: GeneratedPlannerQuery["training_weeks"] = [];
+	function block(
+		start: number,
+		period: string,
+		name: string,
+		intention: string,
+		types: WeekType[],
+	) {
+		types.forEach((week_type, i) =>
+			training_weeks.push({ start_week: date(start + i), week_type }),
+		);
+		return {
+			id: `block-${start}`,
+			period_id: period,
+			name,
+			intention,
+			start_week: date(start),
+			end_week: date(start + types.length - 1),
+		};
+	}
+	const seasons = [
+		{
+			id: "past",
+			name: "Winter trails",
+			start_week: date(-16),
+			end_week: date(-5),
+			training_blocks: [
+				block(
+					-16,
+					"Base",
+					"Winter base",
+					"Build a routine on rolling trails.",
+					["B", "B", "B", "R", "B", "I", "R"],
+				),
+				block(
+					-9,
+					"Precompetition",
+					"Climbing strength",
+					"Practice long climbs at race effort.",
+					["I", "S", "S"],
+				),
+				block(
+					-6,
+					"Competition",
+					"Trail half",
+					"Arrive fresh for the final race.",
+					["T", "G"],
+				),
+			],
+		},
+		{
+			id: "current",
+			name: "Sierra ultra",
+			start_week: date(-4),
+			end_week: date(11),
+			training_blocks: [
+				block(
+					-4,
+					"Transition",
+					"Return to running",
+					"Ease back into regular runs after the winter race.",
+					["B", "B", "R"],
+				),
+				block(
+					-1,
+					"Base",
+					"Aerobic base",
+					"Build consistency with easy runs and a longer outing on Sundays.",
+					["B", "B", "B", "R"],
+				),
+				block(
+					3,
+					"Base",
+					"Hill strength",
+					"Introduce sustained climbs and controlled descents.",
+					["I", "B", "R"],
+				),
+				block(
+					6,
+					"Precompetition",
+					"Mountain terrain",
+					"Rehearse race-day terrain, poles and fueling on long days.",
+					["S", "S", "R"],
+				),
+				block(
+					9,
+					"Competition",
+					"Race prep",
+					"Reduce volume and keep a little speed before race day.",
+					["T", "G"],
+				),
+			],
+		},
+		{
+			id: "future",
+			name: "City marathon",
+			start_week: date(12),
+			end_week: date(27),
+			training_blocks: [
+				block(
+					12,
+					"Transition",
+					"Reset",
+					"Recover from the ultra before adding volume.",
+					["R", "R", "B"],
+				),
+				block(
+					15,
+					"Base",
+					"Road endurance",
+					"Build mileage on flatter routes.",
+					["B", "B", "B", "R", "B", "I"],
+				),
+				block(
+					21,
+					"Precompetition",
+					"Tempo work",
+					"Practice marathon pace on tired legs.",
+					["S", "R", "I", "S"],
+				),
+				block(25, "Competition", "Marathon", "Taper for the city course.", [
+					"T",
+					"T",
+					"G",
+				]),
+			],
+		},
+	];
 	return {
-		index,
-		number: format(date, "'W'II"),
-		monthYear: format(date, "MM/yy"),
-		start: format(date, "d MMM"),
-		end: format(sunday, "d MMM"),
-		range: `${format(date, "d MMM")} – ${format(sunday, "d MMM")}`,
-		key: format(date, "yyyy-MM-dd"),
+		data: {
+			seasons,
+			training_periods: periods,
+			training_weeks,
+		} as GeneratedPlannerQuery,
 	};
 }
-export const weeks = seasons.flatMap((season) =>
-	Array.from({ length: season.end - season.start + 1 }, (_, offset) => ({
-		...calendarWeek(season.start + offset),
-		season,
-	})),
-);
-export type Week = (typeof weeks)[number];
-export const months = [...new Set(weeks.map((w) => w.monthYear))].map(
-	(name) => ({ name, items: weeks.filter((w) => w.monthYear === name) }),
-);
-export function contains(block: Pick<Block, "start" | "end">, index: number) {
-	return block.start <= index && index <= block.end;
+
+export function savePreviewBlock(
+	data: GeneratedPlannerQuery,
+	vars: ReturnType<typeof blockVariables>,
+	id: string,
+) {
+	const changed = new Set([
+		...vars.clear,
+		...vars.weeks.map((w) => w.start_week),
+	]);
+	return {
+		...data,
+		training_weeks: [
+			...data.training_weeks.filter((w) => !changed.has(String(w.start_week))),
+			...vars.weeks,
+		],
+		seasons: data.seasons.map((s) =>
+			s.id !== vars.block.season_id
+				? s
+				: {
+						...s,
+						training_blocks: [
+							...s.training_blocks.filter((b) => b.id !== id),
+							{ id, ...vars.changes },
+						].sort((a, b) =>
+							String(a.start_week).localeCompare(String(b.start_week)),
+						),
+					},
+		),
+	};
+}
+
+export function usePreviewPlan() {
+	const [plan, setPlan] = useState(() => previewPlan());
+	return {
+		...plan,
+		saveBlock(vars: ReturnType<typeof blockVariables>) {
+			const id = vars.create ? crypto.randomUUID() : String(vars.id);
+			setPlan((p) => ({ ...p, data: savePreviewBlock(p.data, vars, id) }));
+		},
+		removeBlock(id: string) {
+			setPlan((p) => ({
+				...p,
+				data: {
+					...p.data,
+					seasons: p.data.seasons.map((s) => ({
+						...s,
+						training_blocks: s.training_blocks.filter((b) => b.id !== id),
+					})),
+				},
+			}));
+		},
+		createSeason(season: {
+			name: string;
+			start_week: string;
+			end_week: string;
+		}) {
+			const row = { ...season, id: crypto.randomUUID(), training_blocks: [] };
+			setPlan((p) => ({
+				...p,
+				data: {
+					...p.data,
+					seasons: [...p.data.seasons, row].sort((a, b) =>
+						String(a.start_week).localeCompare(String(b.start_week)),
+					),
+				},
+			}));
+		},
+	};
+}
+export const PreviewContext = createContext<ReturnType<
+	typeof usePreviewPlan
+> | null>(null);
+export function usePreview() {
+	return useContext(PreviewContext);
 }

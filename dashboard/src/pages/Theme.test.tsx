@@ -9,7 +9,7 @@ import {
 	palette,
 	roles,
 	roleToken,
-	blockColors,
+	weekColors,
 } from "@/theme/colors";
 import { kanagawa } from "@/theme/kanagawa";
 import { controls, glyphNames, glyphs } from "@/theme/icons";
@@ -74,7 +74,7 @@ it("references the same semantic colours and icons as the dashboard", async () =
 	expect(roleToken("card")).toBe(roleToken("sidebar"));
 	const column = within(screen.getByRole("region", { name: "Dashboard" }));
 	expect(column.getByText("Base · inactive").parentElement).toHaveTextContent(
-		blockColors.Base,
+		weekColors.B,
 	);
 	expect(column.getAllByText("running")[0].parentElement).toHaveTextContent(
 		activityColors.running,

@@ -1,3 +1,4 @@
+import { weekTypes } from "@/components/planner/model";
 import { type CSSProperties, useState } from "react";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -10,7 +11,7 @@ import { FALLBACK_KIND, journalIcon } from "@/lib/journal";
 import { TIER_COLOR } from "@/lib/readiness";
 import { SLEEP_STAGE_COLORS } from "@/lib/sleep";
 import {
-	blockColors,
+	weekColors,
 	timelineMark,
 	custom,
 	palette,
@@ -67,11 +68,11 @@ const dashboard: Group[] = [
 	},
 	swatches("Activities", categoryColor),
 	swatches(
-		"Training blocks",
+		"Week types",
 		Object.fromEntries(
-			Object.entries(blockColors).map(([name, token]) => [
-				name,
-				palette[token],
+			Object.entries(weekTypes).map(([code, name]) => [
+				code + " · " + name,
+				palette[weekColors[code as keyof typeof weekColors]],
 			]),
 		),
 	),
@@ -94,12 +95,14 @@ const dashboard: Group[] = [
 	),
 	{
 		section: "Dashboard",
-		title: "Block timeline",
-		items: Object.entries(blockColors).flatMap(([name, token]) =>
+		title: "Week timeline",
+		items: Object.entries(weekColors).flatMap(([code, token]) =>
 			[false, true].map((inactive) => ({
-				name: name + (inactive ? " · inactive" : " · current"),
+				name:
+					weekTypes[code as keyof typeof weekTypes] +
+					(inactive ? " · inactive" : " · current"),
 				value: token,
-				swatch: timelineMark(token, !inactive),
+				swatch: timelineMark(code as keyof typeof weekColors, !inactive),
 			})),
 		),
 	},

@@ -1,40 +1,90 @@
-import { useLayoutEffect, useRef, useState } from "react";
+import { useSearchParams } from "react-router-dom";
+import { PreviewContext, usePreviewPlan } from "@/components/planner/preview";
+import { useMemo, useLayoutEffect, useRef, useState } from "react";
 import { WeekCard } from "@/components/planner/week-card";
 import { raceIcon as RaceIcon } from "@/lib/plans";
-import { format, parseISO, startOfISOWeek } from "date-fns";
-import { useRacesQuery } from "@/graphql/hooks";
+
+import { usePlannerQuery, useRacesQuery } from "@/graphql/hooks";
 import { RacesCard } from "@/components/planner/races-card";
 import { BlockEditor } from "@/components/planner/block-editor";
 import { SeasonPanel } from "@/components/planner/season-panel";
 import {
 	type Block,
+	buildPlanner,
+	groupRaces,
+	raceTone,
 	contains,
-	months,
-	sample,
-	seasons,
-	today,
-	weeks,
-} from "@/components/planner/preview";
+	weekTypes,
+	type PlannerModel,
+} from "@/components/planner/model";
+import { SeasonEditor } from "@/components/planner/season-editor";
 import { PanelNav } from "@/components/panel-nav";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 
 export function Planner() {
-	const [blocks, setBlocks] = useState(sample);
-	const [focus, setFocus] = useState(today);
-	const [draft, setDraft] = useState<Block | null>(null);
+	const [params] = useSearchParams();
+	return params.get("mode") === "saved" ? <SavedPlanner /> : <PreviewPlanner />;
+}
+function PreviewPlanner() {
+	const preview = usePreviewPlan();
+	const model = useMemo(() => buildPlanner(preview.data), [preview.data]);
+	return (
+		<PreviewContext.Provider value={preview}>
+			<Calendar model={model} />
+		</PreviewContext.Provider>
+	);
+}
+function SavedPlanner() {
+	const query = usePlannerQuery();
+	const model = useMemo(
+		() => query.data && buildPlanner(query.data),
+		[query.data],
+	);
+	if (!model)
+		return (
+			<main className="p-4">
+				{query.isError ? (
+					<Card className="items-center p-6" role="alert">
+						Could not load the planner.
+						<Button onClick={() => query.refetch()}>Retry</Button>
+					</Card>
+				) : (
+					"Loading planner…"
+				)}
+			</main>
+		);
+	if (!model.initial)
+		return (
+			<main className="grid gap-4 p-4 lg:grid-cols-[1.55fr_1fr]">
+				<Card className="items-center justify-center p-8 text-center">
+					<h2 className="text-xl font-semibold">Plan your first season</h2>
+					<p className="text-sm text-muted-foreground">
+						Set a date range, then add training blocks and week types.
+					</p>
+					<SeasonEditor weeks={[]} onCreated={() => {}} />
+				</Card>
+				<RacesCard />
+			</main>
+		);
+	return <Calendar model={model} />;
+}
+function Calendar({ model }: { model: PlannerModel }) {
+	const { weeks, initial, months, blocks, seasons, periods } = model;
+	const [selected, setSelected] = useState(initial!.key);
+	const focus = (weeks.find((w) => w.key === selected) ?? initial!).index;
+	const setFocus = (index: number) => setSelected(weeks[index].key);
+	const [draft, setDraft] = useState<{
+		block: Block;
+		model: PlannerModel;
+	} | null>(null);
 	const feed = useRef<HTMLDivElement>(null);
 	const { data: races } = useRacesQuery();
-	const raceNames = new Map<string, string[]>();
-	for (const race of races ?? []) {
-		const key = format(
-			startOfISOWeek(parseISO(String(race.date))),
-			"yyyy-MM-dd",
-		);
-		raceNames.set(key, [...(raceNames.get(key) ?? []), race.name]);
-	}
+	const weekRaces = groupRaces(races ?? []);
 	const week = weeks[focus];
+	const race = weekRaces.get(week.key);
 	const season = week.season;
+	const selectedBlock = blocks.find((b) => contains(b, focus));
 	const at = (index: number) => blocks.find((b) => contains(b, index));
 	function jump(index: number) {
 		setFocus(index);
@@ -46,9 +96,9 @@ export function Planner() {
 		}
 	}
 	function alignCurrentPlan() {
-		const current = weeks[today].season;
+		const current = initial!.season;
 		const start =
-			sample.find((block) => contains(current, block.start))?.start ??
+			blocks.find((block) => contains(current, block.start))?.start ??
 			current.start;
 		const list = feed.current;
 		const row = list
@@ -64,6 +114,7 @@ export function Planner() {
 		if (!list) return;
 		const line = list.scrollTop + list.clientHeight * 0.4;
 		if (
+			list.scrollHeight > list.clientHeight &&
 			list.clientHeight &&
 			list.scrollTop + list.clientHeight >= list.scrollHeight - 1
 		) {
@@ -78,15 +129,16 @@ export function Planner() {
 		if (!items.some((w) => w.season === season)) setFocus(items[0].index);
 	}
 	function edit(index: number) {
-		setDraft(
-			at(index) ?? {
+		setDraft({
+			model,
+			block: at(index) ?? {
 				start: index,
 				end: index,
-				type: "Base",
+				period: periods.find((p) => p.name === "Base") ?? periods[0],
 				name: "",
 				intention: "",
 			},
-		);
+		});
 	}
 	return (
 		<main className="@container p-3 lg:p-4">
@@ -120,7 +172,7 @@ export function Planner() {
 											key={w.index}
 											week={w}
 											block={at(w.index)}
-											race={raceNames.get(w.key)?.join(" · ")}
+											race={weekRaces.get(w.key)}
 											selected={focus === w.index}
 											onSelect={() => setFocus(w.index)}
 										/>
@@ -128,44 +180,51 @@ export function Planner() {
 								</div>
 							</section>
 						))}
-						<p className="py-4 text-center text-xs text-muted-foreground">
-							52 weeks ahead · End of preview
-						</p>
 					</div>
 				</Card>
 				<aside className="flex min-w-0 flex-col gap-3 @4xl:overflow-y-auto [scrollbar-width:thin]">
 					<Card className="gap-3 p-4">
-						<div className="grid grid-cols-[1fr_auto_1fr] items-center gap-1">
-							<span className="text-sm text-muted-foreground">
-								{contains(season, today)
-									? "Current"
-									: season.start > today
-										? "Upcoming"
-										: "Past"}
-							</span>
-							<h2 className="text-center text-xl font-semibold tracking-tight">
-								{season.name}
-							</h2>
-							<div className="justify-self-end">
-								<PanelNav
-									unit="season"
-									canForward={season.end < weeks.length - 1}
-									back={() =>
-										jump(
-											seasons[Math.max(0, seasons.indexOf(season) - 1)].start,
-										)
-									}
-									forward={() => jump(season.end + 1)}
-									latest={() => jump(weeks.length - 1)}
+						<div className="flex items-start justify-between gap-2">
+							<div className="flex min-w-0 flex-wrap items-baseline gap-x-3">
+								<h2 className="min-w-0 break-words text-xl font-semibold tracking-tight">
+									{season.name}
+								</h2>
+								<span className="whitespace-nowrap text-sm text-muted-foreground">
+									{season.end - season.start + 1}{" "}
+									{season.end === season.start ? "week" : "weeks"} (
+									{weeks[season.start].number} - {weeks[season.end].number})
+								</span>
+							</div>
+							<div className="flex shrink-0 items-center gap-1 text-muted-foreground">
+								{seasons.length > 1 && (
+									<PanelNav
+										unit="season"
+										canForward={season.end < weeks.length - 1}
+										back={() =>
+											jump(
+												seasons[Math.max(0, seasons.indexOf(season) - 1)].start,
+											)
+										}
+										forward={() => jump(season.end + 1)}
+										latest={() => jump(weeks.length - 1)}
+									/>
+								)}
+								<SeasonEditor
+									weeks={weeks}
+									onCreated={(date) => {
+										setSelected(date);
+										requestAnimationFrame(() =>
+											feed.current
+												?.querySelector('[data-date="' + date + '"]')
+												?.scrollIntoView({ block: "nearest" }),
+										);
+									}}
 								/>
 							</div>
 						</div>
-						<div className="text-center text-sm text-muted-foreground">
-							{weeks[season.start].start} – {weeks[season.end].end} ·{" "}
-							{season.end - season.start + 1} weeks
-						</div>
 						<SeasonPanel
-							raceNames={raceNames}
+							weeks={weeks}
+							weekRaces={weekRaces}
 							blocks={blocks.filter((b) => contains(season, b.start))}
 							week={week}
 							jump={jump}
@@ -175,25 +234,34 @@ export function Planner() {
 						<div className="flex items-center justify-between gap-2">
 							<div>
 								<h3 className="text-lg font-semibold break-words">
-									{at(focus)?.name ?? "Unassigned week"}
+									{selectedBlock?.name ?? "Unassigned week"}
 								</h3>
 								<div className="text-sm text-muted-foreground">
 									{week.number} · {week.range}
 								</div>
 							</div>
-							<Button size="sm" variant="outline" onClick={() => edit(focus)}>
-								{at(focus) ? "Edit block" : "New block"}
+							<Button
+								disabled={!periods.length}
+								size="sm"
+								variant="outline"
+								onClick={() => edit(focus)}
+							>
+								{selectedBlock ? "Edit block" : "New block"}
 							</Button>
 						</div>
-						{at(focus)?.intention && (
+						<div className="text-sm text-muted-foreground">
+							{selectedBlock && selectedBlock.period.name + " · "}
+							{week.type ? weekTypes[week.type] + " week" : "No week type"}
+						</div>
+						{selectedBlock?.intention && (
 							<p className="text-sm text-muted-foreground break-words">
-								{at(focus)?.intention}
+								{selectedBlock?.intention}
 							</p>
 						)}
-						{raceNames.get(week.key)?.join(" · ") && (
+						{race && (
 							<div className="flex items-center gap-2 text-sm">
-								<RaceIcon className="size-4 text-race" />
-								{raceNames.get(week.key)?.join(" · ")}
+								<RaceIcon className={"size-4 " + raceTone(race.past)} />
+								{race.name}
 							</div>
 						)}
 					</Card>
@@ -202,12 +270,15 @@ export function Planner() {
 			</div>
 			{draft && (
 				<BlockEditor
-					original={draft}
-					blocks={blocks}
-					onChange={(next) => {
-						const saved = next.find((b) => !blocks.includes(b));
-						setBlocks(next);
-						if (saved && !contains(saved, focus)) jump(saved.start);
+					original={draft.block}
+					model={draft.model}
+					onSaved={(saved) => {
+						const start = draft.model.weeks[saved.start].key;
+						const end = draft.model.weeks[saved.end].key;
+						if (week.key < start || week.key > end) {
+							const target = weeks.find((w) => w.key === start);
+							if (target) jump(target.index);
+						}
 						setDraft(null);
 					}}
 					close={() => setDraft(null)}

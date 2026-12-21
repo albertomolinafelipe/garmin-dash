@@ -1,8 +1,9 @@
-import { lazy, Suspense, useState } from "react";
+import { raceTone } from "./model";
+import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
 import { format } from "date-fns";
-import { Map as MapIcon, Plus, Trash2 } from "@/theme/icons";
+import { Plus, Trash2 } from "@/theme/icons";
 import { toast } from "sonner";
 
 import {
@@ -46,11 +47,6 @@ import {
 	useRacesQuery,
 } from "@/graphql/hooks";
 import { raceIcon as RaceIcon } from "@/lib/plans";
-
-// Leaflet ships its own CSS bundle, so keep it out of the initial bundle.
-const RacesMap = lazy(() =>
-	import("@/components/races-map").then((m) => ({ default: m.RacesMap })),
-);
 
 function RaceDialog({
 	open,
@@ -162,7 +158,6 @@ export function RacesCard() {
 	const activities = useActivities();
 	const remove = useDeleteRaceMutation();
 	const [createOpen, setCreateOpen] = useState(false);
-	const [mapOpen, setMapOpen] = useState(false);
 	const today = dayKey(new Date());
 
 	const list = [...(races.data ?? [])].sort((a, b) =>
@@ -182,13 +177,6 @@ export function RacesCard() {
 		return ids && ids.length === 1 ? ids[0] : null;
 	};
 
-	const raceRoutes = list.flatMap((race) => {
-		const activityId = activityForRace(String(race.date));
-		return activityId
-			? [{ id: String(race.id), name: race.name, activityId }]
-			: [];
-	});
-
 	const deleteRace = async (id: unknown) => {
 		try {
 			await remove.mutateAsync({ id });
@@ -203,20 +191,10 @@ export function RacesCard() {
 			<CardHeader className="px-4">
 				<CardTitle>Races</CardTitle>
 				<CardAction>
-					<div className="flex items-center gap-2">
-						<Button
-							size="sm"
-							variant="outline"
-							onClick={() => setMapOpen(true)}
-						>
-							<MapIcon className="size-4" />
-							Map
-						</Button>
-						<Button size="sm" onClick={() => setCreateOpen(true)}>
-							<Plus className="size-4" />
-							New race
-						</Button>
-					</div>
+					<Button size="sm" onClick={() => setCreateOpen(true)}>
+						<Plus className="size-4" />
+						New race
+					</Button>
 				</CardAction>
 			</CardHeader>
 			<CardContent className="px-4">
@@ -255,7 +233,12 @@ export function RacesCard() {
 									)}
 								>
 									<span className="flex items-center gap-1.5 truncate text-sm font-medium">
-										<RaceIcon className="text-race size-4 shrink-0" />
+										<RaceIcon
+											className={cn(
+												"size-4 shrink-0",
+												raceTone(String(race.date) < today),
+											)}
+										/>
 										<span className="truncate">{race.name}</span>
 									</span>
 									<span className="text-muted-foreground block truncate text-xs">
@@ -299,23 +282,6 @@ export function RacesCard() {
 					}}
 				/>
 				<RaceDialog open={createOpen} onOpenChange={setCreateOpen} />
-				<Dialog open={mapOpen} onOpenChange={setMapOpen}>
-					<DialogContent className="flex h-[70svh] w-[calc(100vw-4rem)] max-w-none flex-col sm:max-w-none">
-						<DialogHeader>
-							<DialogTitle>Race routes</DialogTitle>
-							<DialogDescription>
-								Every past race that matched a recorded activity.
-							</DialogDescription>
-						</DialogHeader>
-						<div className="isolate min-h-0 flex-1 overflow-hidden rounded-lg border">
-							{mapOpen ? (
-								<Suspense fallback={null}>
-									<RacesMap races={raceRoutes} />
-								</Suspense>
-							) : null}
-						</div>
-					</DialogContent>
-				</Dialog>
 			</CardContent>
 		</Card>
 	);

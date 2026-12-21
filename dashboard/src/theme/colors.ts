@@ -14,12 +14,14 @@ export const custom = {
 	muscleDark: "#3f3f46",
 } as const;
 export const palette = { ...kanagawa, ...custom };
-export const blockColors = {
-	Base: "dragonGreen",
-	Build: "dragonBlue2",
-	Specific: "dragonPink",
-	Recovery: "dragonGray2",
-	Taper: "dragonOrange",
+const recoveryColor = "dragonGray2";
+export const weekColors = {
+	B: "oniViolet",
+	I: "sakuraPink",
+	R: recoveryColor,
+	S: "dragonOrange2",
+	T: recoveryColor,
+	G: "fujiWhite",
 } as const satisfies Record<string, keyof typeof kanagawa>;
 // Aliases (e.g. card -> sidebar) stay linked when their target changes.
 export const roles = {
@@ -140,20 +142,29 @@ export const sleepStages = {
 	rem: palette.oniViolet,
 	awake: palette.sakuraPink,
 } as const;
-type BlockToken = (typeof blockColors)[keyof typeof blockColors];
-export function blockRail(token: BlockToken) {
+type PlannerToken = keyof typeof kanagawa;
+export function weekRail(token: PlannerToken) {
 	return {
-		backgroundColor: "var(--background)",
 		borderColor: `var(--${token})`,
 		borderLeftWidth: 5,
 	};
 }
-export function timelineMark(token: BlockToken, current: boolean) {
-	const accent = `var(--${token})`;
+export function timelineMark(type: keyof typeof weekColors, current: boolean) {
+	const accent = `var(--${weekColors[type]})`;
+	if (type === "G") {
+		const tint = `color-mix(in srgb, ${accent} ${current ? 22 : 10}%, transparent)`;
+		return {
+			borderColor: accent,
+			backgroundColor: "transparent",
+			backgroundImage: `conic-gradient(${tint} 25%, transparent 0 50%, ${tint} 0 75%, transparent 0)`,
+			backgroundSize: "16px 16px",
+			backgroundPosition: "center",
+		};
+	}
 	return {
 		borderColor: accent,
-		backgroundColor: current ? accent : "var(--background)",
-		color: current ? "var(--dragonBlack0)" : accent,
+		backgroundColor: `color-mix(in srgb, ${accent} ${current ? 18 : 8}%, transparent)`,
+		color: accent,
 		filter: current ? undefined : "saturate(0.3)",
 	};
 }

@@ -1,31 +1,44 @@
+import { usePreview } from "./preview";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
 	Dialog,
 	DialogContent,
 	DialogTitle,
-	DialogDescription,
 	DialogHeader,
 	DialogFooter,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { type Block, colors, weeks } from "./preview";
+import {
+	type Block,
+	type PlannerModel,
+	type WeekType,
+	weekTypes,
+	blockVariables,
+} from "./model";
+import { useSaveBlockMutation, useRemoveBlockMutation } from "@/graphql/hooks";
 
 export function BlockEditor({
 	original,
-	blocks,
-	onChange,
+	model,
+	onSaved,
 	close,
 }: {
 	original: Block;
-	blocks: Block[];
-	onChange: (blocks: Block[]) => void;
+	model: PlannerModel;
+	onSaved: (block: Block) => void;
 	close: () => void;
 }) {
+	const preview = usePreview();
 	const [draft, set] = useState(original);
-	const editing = blocks.includes(original);
-	const others = blocks.filter((b) => b !== original);
+	const { weeks, blocks, periods } = model;
+	const save = useSaveBlockMutation(),
+		remove = useRemoveBlockMutation();
+	const pending = save.isPending || remove.isPending;
+	const [edits, setEdits] = useState<Record<string, WeekType | "">>({});
+	const editing = !!original.id;
+	const others = blocks.filter((b) => b.id !== original.id);
 	const overlap = others.find(
 		(b) => b.start <= draft.end && draft.start <= b.end,
 	);
@@ -41,26 +54,28 @@ export function BlockEditor({
 		<Dialog
 			open
 			onOpenChange={(open) => {
-				if (!open) close();
+				if (!open && !pending) close();
 			}}
 		>
-			<DialogContent className="max-h-[90dvh] overflow-auto">
+			<DialogContent
+				aria-describedby={undefined}
+				className="max-h-[90dvh] overflow-auto"
+			>
 				<DialogHeader>
 					<DialogTitle>{editing ? "Edit block" : "New block"}</DialogTitle>
-					<DialogDescription>
-						Sample season · Changes last until you leave this page.
-					</DialogDescription>
 				</DialogHeader>
 				<form
 					className="grid gap-4 text-sm font-medium"
 					onSubmit={(e) => {
 						e.preventDefault();
-						if (!error && draft.name.trim())
-							onChange(
-								[...others, { ...draft, name: draft.name.trim() }].sort(
-									(a, b) => a.start - b.start,
-								),
-							);
+						if (error || !draft.name.trim() || pending) return;
+						const vars = blockVariables(draft, weeks, edits);
+						if (preview) {
+							preview.saveBlock(vars);
+							onSaved(draft);
+							return;
+						}
+						save.mutate(vars, { onSuccess: () => onSaved(draft) });
 					}}
 				>
 					<label className="grid gap-1.5">
@@ -72,16 +87,21 @@ export function BlockEditor({
 						/>
 					</label>
 					<label className="grid gap-1.5">
-						Type
+						Training period
 						<select
 							className={select}
-							value={draft.type}
+							value={draft.period.id}
 							onChange={(e) =>
-								set({ ...draft, type: e.target.value as Block["type"] })
+								set({
+									...draft,
+									period: periods.find((p) => p.id === e.target.value)!,
+								})
 							}
 						>
-							{Object.keys(colors).map((type) => (
-								<option key={type}>{type}</option>
+							{periods.map((p) => (
+								<option key={p.id} value={p.id}>
+									{p.name}
+								</option>
 							))}
 						</select>
 					</label>
@@ -119,21 +139,75 @@ export function BlockEditor({
 							onChange={(e) => set({ ...draft, intention: e.target.value })}
 						/>
 					</label>
+					{!error && (
+						<fieldset className="grid gap-2">
+							<legend className="mb-2">Week types</legend>
+							{weeks.slice(draft.start, draft.end + 1).map((w) => (
+								<label
+									key={w.key}
+									className="grid grid-cols-2 items-center gap-2"
+								>
+									<span>
+										{w.number} · {w.range}
+									</span>
+									<select
+										aria-label={"Week type " + w.key}
+										className={select}
+										value={edits[w.key] ?? w.type ?? ""}
+										onChange={(e) =>
+											setEdits({
+												...edits,
+												[w.key]: e.target.value as WeekType | "",
+											})
+										}
+									>
+										<option value="">Unassigned</option>
+										{Object.entries(weekTypes).map(([code, name]) => (
+											<option key={code} value={code}>
+												{code} · {name}
+											</option>
+										))}
+									</select>
+								</label>
+							))}
+						</fieldset>
+					)}
+					{(save.isError || remove.isError) && (
+						<p role="alert" className="text-destructive">
+							Could not save changes. Check for overlapping blocks and try
+							again.
+						</p>
+					)}
 					<DialogFooter>
 						{editing && (
 							<Button
 								type="button"
 								className="text-destructive sm:mr-auto"
 								variant="ghost"
-								onClick={() => onChange(others)}
+								disabled={pending}
+								onClick={() => {
+									if (preview) {
+										preview.removeBlock(original.id!);
+										close();
+										return;
+									}
+									remove.mutate({ id: original.id }, { onSuccess: close });
+								}}
 							>
 								Remove block
 							</Button>
 						)}
-						<Button type="button" variant="outline" onClick={close}>
+						<Button
+							type="button"
+							variant="outline"
+							disabled={pending}
+							onClick={close}
+						>
 							Cancel
 						</Button>
-						<Button disabled={!!error || !draft.name.trim()}>Save block</Button>
+						<Button disabled={pending || !!error || !draft.name.trim()}>
+							Save block
+						</Button>
 					</DialogFooter>
 				</form>
 			</DialogContent>

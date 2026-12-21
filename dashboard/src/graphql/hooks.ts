@@ -1,8 +1,15 @@
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toActivitySetInput, type AnnotationInput } from "@/lib/annotations";
 import { graphQLClient } from "./client";
 import {
 	ActivitiesSmokeDocument,
+	PlannerDocument,
+	CreateSeasonDocument,
+	SaveTrainingBlockDocument,
+	RemoveTrainingBlockDocument,
+	type GeneratedCreateSeasonMutationVariables,
+	type GeneratedSaveTrainingBlockMutationVariables,
+	type GeneratedRemoveTrainingBlockMutationVariables,
 	ActivityDetailDocument,
 	type GeneratedActivityDetailQueryVariables,
 	CalendarActivitiesDocument,
@@ -283,4 +290,36 @@ export function useDeleteWeekObjectiveMutation() {
 		mutationFn: (variables: GeneratedDeleteWeekObjectiveMutationVariables) =>
 			graphQLClient.request(DeleteWeekObjectiveDocument, variables),
 	});
+}
+
+export function usePlannerQuery() {
+	return useQuery({
+		queryKey: ["planner"],
+		queryFn: () => graphQLClient.request(PlannerDocument),
+	});
+}
+function usePlannerMutation<T>(mutationFn: (variables: T) => Promise<unknown>) {
+	const client = useQueryClient();
+	return useMutation({
+		mutationFn,
+		onSuccess: () => client.invalidateQueries({ queryKey: ["planner"] }),
+	});
+}
+export function useCreateSeasonMutation() {
+	return usePlannerMutation(
+		(variables: GeneratedCreateSeasonMutationVariables) =>
+			graphQLClient.request(CreateSeasonDocument, variables),
+	);
+}
+export function useSaveBlockMutation() {
+	return usePlannerMutation(
+		(variables: GeneratedSaveTrainingBlockMutationVariables) =>
+			graphQLClient.request(SaveTrainingBlockDocument, variables),
+	);
+}
+export function useRemoveBlockMutation() {
+	return usePlannerMutation(
+		(variables: GeneratedRemoveTrainingBlockMutationVariables) =>
+			graphQLClient.request(RemoveTrainingBlockDocument, variables),
+	);
 }

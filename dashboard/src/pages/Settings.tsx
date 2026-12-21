@@ -23,7 +23,6 @@ import {
 } from "@/components/ui/collapsible";
 import { Input } from "@/components/ui/input";
 import { TagsInput } from "@/components/ui/tags-input";
-import { ObjectivePlanner } from "@/components/settings/objective-planner";
 import {
 	useDeleteExerciseMutation,
 	useExercisesQuery,
@@ -262,17 +261,10 @@ function ExercisesCard() {
 }
 
 export function Settings() {
-	// Two explicit stacks rather than one grid, so a tall card never stretches
-	// the one beside it and each card keeps its column.
 	return (
 		<div className="grid grid-cols-1 items-start gap-4 p-4 lg:grid-cols-2">
-			<div className="flex min-w-0 flex-col gap-4">
-				<ObjectivePlanner />
-				<GapCurveCard />
-			</div>
-			<div className="flex min-w-0 flex-col gap-4">
-				<ExercisesCard />
-			</div>
+			<GapCurveCard />
+			<ExercisesCard />
 		</div>
 	);
 }

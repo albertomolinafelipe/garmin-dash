@@ -145,6 +145,10 @@ export type Activities = {
   name?: Maybe<Scalars['String']['output']>;
   notes?: Maybe<Scalars['String']['output']>;
   samples_synced_at?: Maybe<Scalars['timestamptz']['output']>;
+  /** An array relationship */
+  segment_efforts: Array<Segment_Efforts>;
+  /** An aggregate relationship */
+  segment_efforts_aggregate: Segment_Efforts_Aggregate;
   /** An object relationship */
   shoe?: Maybe<Shoes>;
   shoe_id?: Maybe<Scalars['bigint']['output']>;
@@ -175,6 +179,26 @@ export type ActivitiesActivity_Streams_AggregateArgs = {
   offset?: InputMaybe<Scalars['Int']['input']>;
   order_by?: InputMaybe<Array<Activity_Streams_Order_By>>;
   where?: InputMaybe<Activity_Streams_Bool_Exp>;
+};
+
+
+/** columns and relationships of "activities" */
+export type ActivitiesSegment_EffortsArgs = {
+  distinct_on?: InputMaybe<Array<Segment_Efforts_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Segment_Efforts_Order_By>>;
+  where?: InputMaybe<Segment_Efforts_Bool_Exp>;
+};
+
+
+/** columns and relationships of "activities" */
+export type ActivitiesSegment_Efforts_AggregateArgs = {
+  distinct_on?: InputMaybe<Array<Segment_Efforts_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Segment_Efforts_Order_By>>;
+  where?: InputMaybe<Segment_Efforts_Bool_Exp>;
 };
 
 
@@ -395,6 +419,8 @@ export type Activities_Bool_Exp = {
   name?: InputMaybe<String_Comparison_Exp>;
   notes?: InputMaybe<String_Comparison_Exp>;
   samples_synced_at?: InputMaybe<Timestamptz_Comparison_Exp>;
+  segment_efforts?: InputMaybe<Segment_Efforts_Bool_Exp>;
+  segment_efforts_aggregate?: InputMaybe<Segment_Efforts_Aggregate_Bool_Exp>;
   shoe?: InputMaybe<Shoes_Bool_Exp>;
   shoe_id?: InputMaybe<Bigint_Comparison_Exp>;
   start_lat?: InputMaybe<Float8_Comparison_Exp>;
@@ -472,6 +498,7 @@ export type Activities_Insert_Input = {
   name?: InputMaybe<Scalars['String']['input']>;
   notes?: InputMaybe<Scalars['String']['input']>;
   samples_synced_at?: InputMaybe<Scalars['timestamptz']['input']>;
+  segment_efforts?: InputMaybe<Segment_Efforts_Arr_Rel_Insert_Input>;
   shoe?: InputMaybe<Shoes_Obj_Rel_Insert_Input>;
   shoe_id?: InputMaybe<Scalars['bigint']['input']>;
   start_lat?: InputMaybe<Scalars['float8']['input']>;
@@ -661,6 +688,7 @@ export type Activities_Order_By = {
   name?: InputMaybe<Order_By>;
   notes?: InputMaybe<Order_By>;
   samples_synced_at?: InputMaybe<Order_By>;
+  segment_efforts_aggregate?: InputMaybe<Segment_Efforts_Aggregate_Order_By>;
   shoe?: InputMaybe<Shoes_Order_By>;
   shoe_id?: InputMaybe<Order_By>;
   start_lat?: InputMaybe<Order_By>;
@@ -8598,6 +8626,18 @@ export type Mutation_Root = {
   delete_races?: Maybe<Races_Mutation_Response>;
   /** delete single row from the table: "races" */
   delete_races_by_pk?: Maybe<Races>;
+  /** delete data from the table: "seasons" */
+  delete_seasons?: Maybe<Seasons_Mutation_Response>;
+  /** delete single row from the table: "seasons" */
+  delete_seasons_by_pk?: Maybe<Seasons>;
+  /** delete data from the table: "segment_efforts" */
+  delete_segment_efforts?: Maybe<Segment_Efforts_Mutation_Response>;
+  /** delete single row from the table: "segment_efforts" */
+  delete_segment_efforts_by_pk?: Maybe<Segment_Efforts>;
+  /** delete data from the table: "segments" */
+  delete_segments?: Maybe<Segments_Mutation_Response>;
+  /** delete single row from the table: "segments" */
+  delete_segments_by_pk?: Maybe<Segments>;
   /** delete data from the table: "shoes" */
   delete_shoes?: Maybe<Shoes_Mutation_Response>;
   /** delete single row from the table: "shoes" */
@@ -8610,10 +8650,22 @@ export type Mutation_Root = {
   delete_sports?: Maybe<Sports_Mutation_Response>;
   /** delete single row from the table: "sports" */
   delete_sports_by_pk?: Maybe<Sports>;
+  /** delete data from the table: "training_blocks" */
+  delete_training_blocks?: Maybe<Training_Blocks_Mutation_Response>;
+  /** delete single row from the table: "training_blocks" */
+  delete_training_blocks_by_pk?: Maybe<Training_Blocks>;
+  /** delete data from the table: "training_periods" */
+  delete_training_periods?: Maybe<Training_Periods_Mutation_Response>;
+  /** delete single row from the table: "training_periods" */
+  delete_training_periods_by_pk?: Maybe<Training_Periods>;
   /** delete data from the table: "training_readiness" */
   delete_training_readiness?: Maybe<Training_Readiness_Mutation_Response>;
   /** delete single row from the table: "training_readiness" */
   delete_training_readiness_by_pk?: Maybe<Training_Readiness>;
+  /** delete data from the table: "training_weeks" */
+  delete_training_weeks?: Maybe<Training_Weeks_Mutation_Response>;
+  /** delete single row from the table: "training_weeks" */
+  delete_training_weeks_by_pk?: Maybe<Training_Weeks>;
   /** delete data from the table: "week_notes" */
   delete_week_notes?: Maybe<Week_Notes_Mutation_Response>;
   /** delete single row from the table: "week_notes" */
@@ -8726,6 +8778,18 @@ export type Mutation_Root = {
   insert_races?: Maybe<Races_Mutation_Response>;
   /** insert a single row into the table: "races" */
   insert_races_one?: Maybe<Races>;
+  /** insert data into the table: "seasons" */
+  insert_seasons?: Maybe<Seasons_Mutation_Response>;
+  /** insert a single row into the table: "seasons" */
+  insert_seasons_one?: Maybe<Seasons>;
+  /** insert data into the table: "segment_efforts" */
+  insert_segment_efforts?: Maybe<Segment_Efforts_Mutation_Response>;
+  /** insert a single row into the table: "segment_efforts" */
+  insert_segment_efforts_one?: Maybe<Segment_Efforts>;
+  /** insert data into the table: "segments" */
+  insert_segments?: Maybe<Segments_Mutation_Response>;
+  /** insert a single row into the table: "segments" */
+  insert_segments_one?: Maybe<Segments>;
   /** insert data into the table: "shoes" */
   insert_shoes?: Maybe<Shoes_Mutation_Response>;
   /** insert a single row into the table: "shoes" */
@@ -8738,10 +8802,22 @@ export type Mutation_Root = {
   insert_sports?: Maybe<Sports_Mutation_Response>;
   /** insert a single row into the table: "sports" */
   insert_sports_one?: Maybe<Sports>;
+  /** insert data into the table: "training_blocks" */
+  insert_training_blocks?: Maybe<Training_Blocks_Mutation_Response>;
+  /** insert a single row into the table: "training_blocks" */
+  insert_training_blocks_one?: Maybe<Training_Blocks>;
+  /** insert data into the table: "training_periods" */
+  insert_training_periods?: Maybe<Training_Periods_Mutation_Response>;
+  /** insert a single row into the table: "training_periods" */
+  insert_training_periods_one?: Maybe<Training_Periods>;
   /** insert data into the table: "training_readiness" */
   insert_training_readiness?: Maybe<Training_Readiness_Mutation_Response>;
   /** insert a single row into the table: "training_readiness" */
   insert_training_readiness_one?: Maybe<Training_Readiness>;
+  /** insert data into the table: "training_weeks" */
+  insert_training_weeks?: Maybe<Training_Weeks_Mutation_Response>;
+  /** insert a single row into the table: "training_weeks" */
+  insert_training_weeks_one?: Maybe<Training_Weeks>;
   /** insert data into the table: "week_notes" */
   insert_week_notes?: Maybe<Week_Notes_Mutation_Response>;
   /** insert a single row into the table: "week_notes" */
@@ -8750,6 +8826,8 @@ export type Mutation_Root = {
   insert_week_objectives?: Maybe<Week_Objectives_Mutation_Response>;
   /** insert a single row into the table: "week_objectives" */
   insert_week_objectives_one?: Maybe<Week_Objectives>;
+  /** execute VOLATILE function "save_segment" which returns "segments" */
+  save_segment: Array<Segments>;
   /** update single row of the table: "auth.oauth2_auth_requests" */
   updateAuthOauth2AuthRequest?: Maybe<AuthOauth2AuthRequests>;
   /** update data of the table: "auth.oauth2_auth_requests" */
@@ -8902,6 +8980,24 @@ export type Mutation_Root = {
   update_races_by_pk?: Maybe<Races>;
   /** update multiples rows of table: "races" */
   update_races_many?: Maybe<Array<Maybe<Races_Mutation_Response>>>;
+  /** update data of the table: "seasons" */
+  update_seasons?: Maybe<Seasons_Mutation_Response>;
+  /** update single row of the table: "seasons" */
+  update_seasons_by_pk?: Maybe<Seasons>;
+  /** update multiples rows of table: "seasons" */
+  update_seasons_many?: Maybe<Array<Maybe<Seasons_Mutation_Response>>>;
+  /** update data of the table: "segment_efforts" */
+  update_segment_efforts?: Maybe<Segment_Efforts_Mutation_Response>;
+  /** update single row of the table: "segment_efforts" */
+  update_segment_efforts_by_pk?: Maybe<Segment_Efforts>;
+  /** update multiples rows of table: "segment_efforts" */
+  update_segment_efforts_many?: Maybe<Array<Maybe<Segment_Efforts_Mutation_Response>>>;
+  /** update data of the table: "segments" */
+  update_segments?: Maybe<Segments_Mutation_Response>;
+  /** update single row of the table: "segments" */
+  update_segments_by_pk?: Maybe<Segments>;
+  /** update multiples rows of table: "segments" */
+  update_segments_many?: Maybe<Array<Maybe<Segments_Mutation_Response>>>;
   /** update data of the table: "shoes" */
   update_shoes?: Maybe<Shoes_Mutation_Response>;
   /** update single row of the table: "shoes" */
@@ -8920,12 +9016,30 @@ export type Mutation_Root = {
   update_sports_by_pk?: Maybe<Sports>;
   /** update multiples rows of table: "sports" */
   update_sports_many?: Maybe<Array<Maybe<Sports_Mutation_Response>>>;
+  /** update data of the table: "training_blocks" */
+  update_training_blocks?: Maybe<Training_Blocks_Mutation_Response>;
+  /** update single row of the table: "training_blocks" */
+  update_training_blocks_by_pk?: Maybe<Training_Blocks>;
+  /** update multiples rows of table: "training_blocks" */
+  update_training_blocks_many?: Maybe<Array<Maybe<Training_Blocks_Mutation_Response>>>;
+  /** update data of the table: "training_periods" */
+  update_training_periods?: Maybe<Training_Periods_Mutation_Response>;
+  /** update single row of the table: "training_periods" */
+  update_training_periods_by_pk?: Maybe<Training_Periods>;
+  /** update multiples rows of table: "training_periods" */
+  update_training_periods_many?: Maybe<Array<Maybe<Training_Periods_Mutation_Response>>>;
   /** update data of the table: "training_readiness" */
   update_training_readiness?: Maybe<Training_Readiness_Mutation_Response>;
   /** update single row of the table: "training_readiness" */
   update_training_readiness_by_pk?: Maybe<Training_Readiness>;
   /** update multiples rows of table: "training_readiness" */
   update_training_readiness_many?: Maybe<Array<Maybe<Training_Readiness_Mutation_Response>>>;
+  /** update data of the table: "training_weeks" */
+  update_training_weeks?: Maybe<Training_Weeks_Mutation_Response>;
+  /** update single row of the table: "training_weeks" */
+  update_training_weeks_by_pk?: Maybe<Training_Weeks>;
+  /** update multiples rows of table: "training_weeks" */
+  update_training_weeks_many?: Maybe<Array<Maybe<Training_Weeks_Mutation_Response>>>;
   /** update multiples rows of table: "auth.users" */
   update_users_many?: Maybe<Array<Maybe<Users_Mutation_Response>>>;
   /** update multiples rows of table: "storage.virus" */
@@ -9259,6 +9373,42 @@ export type Mutation_RootDelete_Races_By_PkArgs = {
 
 
 /** mutation root */
+export type Mutation_RootDelete_SeasonsArgs = {
+  where: Seasons_Bool_Exp;
+};
+
+
+/** mutation root */
+export type Mutation_RootDelete_Seasons_By_PkArgs = {
+  id: Scalars['bigint']['input'];
+};
+
+
+/** mutation root */
+export type Mutation_RootDelete_Segment_EffortsArgs = {
+  where: Segment_Efforts_Bool_Exp;
+};
+
+
+/** mutation root */
+export type Mutation_RootDelete_Segment_Efforts_By_PkArgs = {
+  id: Scalars['bigint']['input'];
+};
+
+
+/** mutation root */
+export type Mutation_RootDelete_SegmentsArgs = {
+  where: Segments_Bool_Exp;
+};
+
+
+/** mutation root */
+export type Mutation_RootDelete_Segments_By_PkArgs = {
+  id: Scalars['bigint']['input'];
+};
+
+
+/** mutation root */
 export type Mutation_RootDelete_ShoesArgs = {
   where: Shoes_Bool_Exp;
 };
@@ -9295,6 +9445,30 @@ export type Mutation_RootDelete_Sports_By_PkArgs = {
 
 
 /** mutation root */
+export type Mutation_RootDelete_Training_BlocksArgs = {
+  where: Training_Blocks_Bool_Exp;
+};
+
+
+/** mutation root */
+export type Mutation_RootDelete_Training_Blocks_By_PkArgs = {
+  id: Scalars['bigint']['input'];
+};
+
+
+/** mutation root */
+export type Mutation_RootDelete_Training_PeriodsArgs = {
+  where: Training_Periods_Bool_Exp;
+};
+
+
+/** mutation root */
+export type Mutation_RootDelete_Training_Periods_By_PkArgs = {
+  id: Scalars['bigint']['input'];
+};
+
+
+/** mutation root */
 export type Mutation_RootDelete_Training_ReadinessArgs = {
   where: Training_Readiness_Bool_Exp;
 };
@@ -9303,6 +9477,18 @@ export type Mutation_RootDelete_Training_ReadinessArgs = {
 /** mutation root */
 export type Mutation_RootDelete_Training_Readiness_By_PkArgs = {
   id: Scalars['bigint']['input'];
+};
+
+
+/** mutation root */
+export type Mutation_RootDelete_Training_WeeksArgs = {
+  where: Training_Weeks_Bool_Exp;
+};
+
+
+/** mutation root */
+export type Mutation_RootDelete_Training_Weeks_By_PkArgs = {
+  start_week: Scalars['date']['input'];
 };
 
 
@@ -9695,6 +9881,48 @@ export type Mutation_RootInsert_Races_OneArgs = {
 
 
 /** mutation root */
+export type Mutation_RootInsert_SeasonsArgs = {
+  objects: Array<Seasons_Insert_Input>;
+  on_conflict?: InputMaybe<Seasons_On_Conflict>;
+};
+
+
+/** mutation root */
+export type Mutation_RootInsert_Seasons_OneArgs = {
+  object: Seasons_Insert_Input;
+  on_conflict?: InputMaybe<Seasons_On_Conflict>;
+};
+
+
+/** mutation root */
+export type Mutation_RootInsert_Segment_EffortsArgs = {
+  objects: Array<Segment_Efforts_Insert_Input>;
+  on_conflict?: InputMaybe<Segment_Efforts_On_Conflict>;
+};
+
+
+/** mutation root */
+export type Mutation_RootInsert_Segment_Efforts_OneArgs = {
+  object: Segment_Efforts_Insert_Input;
+  on_conflict?: InputMaybe<Segment_Efforts_On_Conflict>;
+};
+
+
+/** mutation root */
+export type Mutation_RootInsert_SegmentsArgs = {
+  objects: Array<Segments_Insert_Input>;
+  on_conflict?: InputMaybe<Segments_On_Conflict>;
+};
+
+
+/** mutation root */
+export type Mutation_RootInsert_Segments_OneArgs = {
+  object: Segments_Insert_Input;
+  on_conflict?: InputMaybe<Segments_On_Conflict>;
+};
+
+
+/** mutation root */
 export type Mutation_RootInsert_ShoesArgs = {
   objects: Array<Shoes_Insert_Input>;
   on_conflict?: InputMaybe<Shoes_On_Conflict>;
@@ -9737,6 +9965,34 @@ export type Mutation_RootInsert_Sports_OneArgs = {
 
 
 /** mutation root */
+export type Mutation_RootInsert_Training_BlocksArgs = {
+  objects: Array<Training_Blocks_Insert_Input>;
+  on_conflict?: InputMaybe<Training_Blocks_On_Conflict>;
+};
+
+
+/** mutation root */
+export type Mutation_RootInsert_Training_Blocks_OneArgs = {
+  object: Training_Blocks_Insert_Input;
+  on_conflict?: InputMaybe<Training_Blocks_On_Conflict>;
+};
+
+
+/** mutation root */
+export type Mutation_RootInsert_Training_PeriodsArgs = {
+  objects: Array<Training_Periods_Insert_Input>;
+  on_conflict?: InputMaybe<Training_Periods_On_Conflict>;
+};
+
+
+/** mutation root */
+export type Mutation_RootInsert_Training_Periods_OneArgs = {
+  object: Training_Periods_Insert_Input;
+  on_conflict?: InputMaybe<Training_Periods_On_Conflict>;
+};
+
+
+/** mutation root */
 export type Mutation_RootInsert_Training_ReadinessArgs = {
   objects: Array<Training_Readiness_Insert_Input>;
   on_conflict?: InputMaybe<Training_Readiness_On_Conflict>;
@@ -9747,6 +10003,20 @@ export type Mutation_RootInsert_Training_ReadinessArgs = {
 export type Mutation_RootInsert_Training_Readiness_OneArgs = {
   object: Training_Readiness_Insert_Input;
   on_conflict?: InputMaybe<Training_Readiness_On_Conflict>;
+};
+
+
+/** mutation root */
+export type Mutation_RootInsert_Training_WeeksArgs = {
+  objects: Array<Training_Weeks_Insert_Input>;
+  on_conflict?: InputMaybe<Training_Weeks_On_Conflict>;
+};
+
+
+/** mutation root */
+export type Mutation_RootInsert_Training_Weeks_OneArgs = {
+  object: Training_Weeks_Insert_Input;
+  on_conflict?: InputMaybe<Training_Weeks_On_Conflict>;
 };
 
 
@@ -9775,6 +10045,17 @@ export type Mutation_RootInsert_Week_ObjectivesArgs = {
 export type Mutation_RootInsert_Week_Objectives_OneArgs = {
   object: Week_Objectives_Insert_Input;
   on_conflict?: InputMaybe<Week_Objectives_On_Conflict>;
+};
+
+
+/** mutation root */
+export type Mutation_RootSave_SegmentArgs = {
+  args: Save_Segment_Args;
+  distinct_on?: InputMaybe<Array<Segments_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Segments_Order_By>>;
+  where?: InputMaybe<Segments_Bool_Exp>;
 };
 
 
@@ -10409,6 +10690,70 @@ export type Mutation_RootUpdate_Races_ManyArgs = {
 
 
 /** mutation root */
+export type Mutation_RootUpdate_SeasonsArgs = {
+  _set?: InputMaybe<Seasons_Set_Input>;
+  where: Seasons_Bool_Exp;
+};
+
+
+/** mutation root */
+export type Mutation_RootUpdate_Seasons_By_PkArgs = {
+  _set?: InputMaybe<Seasons_Set_Input>;
+  pk_columns: Seasons_Pk_Columns_Input;
+};
+
+
+/** mutation root */
+export type Mutation_RootUpdate_Seasons_ManyArgs = {
+  updates: Array<Seasons_Updates>;
+};
+
+
+/** mutation root */
+export type Mutation_RootUpdate_Segment_EffortsArgs = {
+  _inc?: InputMaybe<Segment_Efforts_Inc_Input>;
+  _set?: InputMaybe<Segment_Efforts_Set_Input>;
+  where: Segment_Efforts_Bool_Exp;
+};
+
+
+/** mutation root */
+export type Mutation_RootUpdate_Segment_Efforts_By_PkArgs = {
+  _inc?: InputMaybe<Segment_Efforts_Inc_Input>;
+  _set?: InputMaybe<Segment_Efforts_Set_Input>;
+  pk_columns: Segment_Efforts_Pk_Columns_Input;
+};
+
+
+/** mutation root */
+export type Mutation_RootUpdate_Segment_Efforts_ManyArgs = {
+  updates: Array<Segment_Efforts_Updates>;
+};
+
+
+/** mutation root */
+export type Mutation_RootUpdate_SegmentsArgs = {
+  _inc?: InputMaybe<Segments_Inc_Input>;
+  _set?: InputMaybe<Segments_Set_Input>;
+  where: Segments_Bool_Exp;
+};
+
+
+/** mutation root */
+export type Mutation_RootUpdate_Segments_By_PkArgs = {
+  _inc?: InputMaybe<Segments_Inc_Input>;
+  _set?: InputMaybe<Segments_Set_Input>;
+  pk_columns: Segments_Pk_Columns_Input;
+};
+
+
+/** mutation root */
+export type Mutation_RootUpdate_Segments_ManyArgs = {
+  updates: Array<Segments_Updates>;
+};
+
+
+/** mutation root */
 export type Mutation_RootUpdate_ShoesArgs = {
   _inc?: InputMaybe<Shoes_Inc_Input>;
   _set?: InputMaybe<Shoes_Set_Input>;
@@ -10475,6 +10820,48 @@ export type Mutation_RootUpdate_Sports_ManyArgs = {
 
 
 /** mutation root */
+export type Mutation_RootUpdate_Training_BlocksArgs = {
+  _inc?: InputMaybe<Training_Blocks_Inc_Input>;
+  _set?: InputMaybe<Training_Blocks_Set_Input>;
+  where: Training_Blocks_Bool_Exp;
+};
+
+
+/** mutation root */
+export type Mutation_RootUpdate_Training_Blocks_By_PkArgs = {
+  _inc?: InputMaybe<Training_Blocks_Inc_Input>;
+  _set?: InputMaybe<Training_Blocks_Set_Input>;
+  pk_columns: Training_Blocks_Pk_Columns_Input;
+};
+
+
+/** mutation root */
+export type Mutation_RootUpdate_Training_Blocks_ManyArgs = {
+  updates: Array<Training_Blocks_Updates>;
+};
+
+
+/** mutation root */
+export type Mutation_RootUpdate_Training_PeriodsArgs = {
+  _set?: InputMaybe<Training_Periods_Set_Input>;
+  where: Training_Periods_Bool_Exp;
+};
+
+
+/** mutation root */
+export type Mutation_RootUpdate_Training_Periods_By_PkArgs = {
+  _set?: InputMaybe<Training_Periods_Set_Input>;
+  pk_columns: Training_Periods_Pk_Columns_Input;
+};
+
+
+/** mutation root */
+export type Mutation_RootUpdate_Training_Periods_ManyArgs = {
+  updates: Array<Training_Periods_Updates>;
+};
+
+
+/** mutation root */
 export type Mutation_RootUpdate_Training_ReadinessArgs = {
   _inc?: InputMaybe<Training_Readiness_Inc_Input>;
   _set?: InputMaybe<Training_Readiness_Set_Input>;
@@ -10493,6 +10880,26 @@ export type Mutation_RootUpdate_Training_Readiness_By_PkArgs = {
 /** mutation root */
 export type Mutation_RootUpdate_Training_Readiness_ManyArgs = {
   updates: Array<Training_Readiness_Updates>;
+};
+
+
+/** mutation root */
+export type Mutation_RootUpdate_Training_WeeksArgs = {
+  _set?: InputMaybe<Training_Weeks_Set_Input>;
+  where: Training_Weeks_Bool_Exp;
+};
+
+
+/** mutation root */
+export type Mutation_RootUpdate_Training_Weeks_By_PkArgs = {
+  _set?: InputMaybe<Training_Weeks_Set_Input>;
+  pk_columns: Training_Weeks_Pk_Columns_Input;
+};
+
+
+/** mutation root */
+export type Mutation_RootUpdate_Training_Weeks_ManyArgs = {
+  updates: Array<Training_Weeks_Updates>;
 };
 
 
@@ -10740,6 +11147,24 @@ export type Query_Root = {
   races_aggregate: Races_Aggregate;
   /** fetch data from the table: "races" using primary key columns */
   races_by_pk?: Maybe<Races>;
+  /** fetch data from the table: "seasons" */
+  seasons: Array<Seasons>;
+  /** fetch aggregated fields from the table: "seasons" */
+  seasons_aggregate: Seasons_Aggregate;
+  /** fetch data from the table: "seasons" using primary key columns */
+  seasons_by_pk?: Maybe<Seasons>;
+  /** An array relationship */
+  segment_efforts: Array<Segment_Efforts>;
+  /** An aggregate relationship */
+  segment_efforts_aggregate: Segment_Efforts_Aggregate;
+  /** fetch data from the table: "segment_efforts" using primary key columns */
+  segment_efforts_by_pk?: Maybe<Segment_Efforts>;
+  /** fetch data from the table: "segments" */
+  segments: Array<Segments>;
+  /** fetch aggregated fields from the table: "segments" */
+  segments_aggregate: Segments_Aggregate;
+  /** fetch data from the table: "segments" using primary key columns */
+  segments_by_pk?: Maybe<Segments>;
   /** An array relationship */
   shoes: Array<Shoes>;
   /** An aggregate relationship */
@@ -10758,12 +11183,30 @@ export type Query_Root = {
   sports_aggregate: Sports_Aggregate;
   /** fetch data from the table: "sports" using primary key columns */
   sports_by_pk?: Maybe<Sports>;
+  /** An array relationship */
+  training_blocks: Array<Training_Blocks>;
+  /** An aggregate relationship */
+  training_blocks_aggregate: Training_Blocks_Aggregate;
+  /** fetch data from the table: "training_blocks" using primary key columns */
+  training_blocks_by_pk?: Maybe<Training_Blocks>;
+  /** fetch data from the table: "training_periods" */
+  training_periods: Array<Training_Periods>;
+  /** fetch aggregated fields from the table: "training_periods" */
+  training_periods_aggregate: Training_Periods_Aggregate;
+  /** fetch data from the table: "training_periods" using primary key columns */
+  training_periods_by_pk?: Maybe<Training_Periods>;
   /** fetch data from the table: "training_readiness" */
   training_readiness: Array<Training_Readiness>;
   /** fetch aggregated fields from the table: "training_readiness" */
   training_readiness_aggregate: Training_Readiness_Aggregate;
   /** fetch data from the table: "training_readiness" using primary key columns */
   training_readiness_by_pk?: Maybe<Training_Readiness>;
+  /** fetch data from the table: "training_weeks" */
+  training_weeks: Array<Training_Weeks>;
+  /** fetch aggregated fields from the table: "training_weeks" */
+  training_weeks_aggregate: Training_Weeks_Aggregate;
+  /** fetch data from the table: "training_weeks" using primary key columns */
+  training_weeks_by_pk?: Maybe<Training_Weeks>;
   /** fetch data from the table: "auth.users" using primary key columns */
   user?: Maybe<Users>;
   /** fetch data from the table: "auth.users" */
@@ -11416,6 +11859,75 @@ export type Query_RootRaces_By_PkArgs = {
 };
 
 
+export type Query_RootSeasonsArgs = {
+  distinct_on?: InputMaybe<Array<Seasons_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Seasons_Order_By>>;
+  where?: InputMaybe<Seasons_Bool_Exp>;
+};
+
+
+export type Query_RootSeasons_AggregateArgs = {
+  distinct_on?: InputMaybe<Array<Seasons_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Seasons_Order_By>>;
+  where?: InputMaybe<Seasons_Bool_Exp>;
+};
+
+
+export type Query_RootSeasons_By_PkArgs = {
+  id: Scalars['bigint']['input'];
+};
+
+
+export type Query_RootSegment_EffortsArgs = {
+  distinct_on?: InputMaybe<Array<Segment_Efforts_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Segment_Efforts_Order_By>>;
+  where?: InputMaybe<Segment_Efforts_Bool_Exp>;
+};
+
+
+export type Query_RootSegment_Efforts_AggregateArgs = {
+  distinct_on?: InputMaybe<Array<Segment_Efforts_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Segment_Efforts_Order_By>>;
+  where?: InputMaybe<Segment_Efforts_Bool_Exp>;
+};
+
+
+export type Query_RootSegment_Efforts_By_PkArgs = {
+  id: Scalars['bigint']['input'];
+};
+
+
+export type Query_RootSegmentsArgs = {
+  distinct_on?: InputMaybe<Array<Segments_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Segments_Order_By>>;
+  where?: InputMaybe<Segments_Bool_Exp>;
+};
+
+
+export type Query_RootSegments_AggregateArgs = {
+  distinct_on?: InputMaybe<Array<Segments_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Segments_Order_By>>;
+  where?: InputMaybe<Segments_Bool_Exp>;
+};
+
+
+export type Query_RootSegments_By_PkArgs = {
+  id: Scalars['bigint']['input'];
+};
+
+
 export type Query_RootShoesArgs = {
   distinct_on?: InputMaybe<Array<Shoes_Select_Column>>;
   limit?: InputMaybe<Scalars['Int']['input']>;
@@ -11485,6 +11997,52 @@ export type Query_RootSports_By_PkArgs = {
 };
 
 
+export type Query_RootTraining_BlocksArgs = {
+  distinct_on?: InputMaybe<Array<Training_Blocks_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Training_Blocks_Order_By>>;
+  where?: InputMaybe<Training_Blocks_Bool_Exp>;
+};
+
+
+export type Query_RootTraining_Blocks_AggregateArgs = {
+  distinct_on?: InputMaybe<Array<Training_Blocks_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Training_Blocks_Order_By>>;
+  where?: InputMaybe<Training_Blocks_Bool_Exp>;
+};
+
+
+export type Query_RootTraining_Blocks_By_PkArgs = {
+  id: Scalars['bigint']['input'];
+};
+
+
+export type Query_RootTraining_PeriodsArgs = {
+  distinct_on?: InputMaybe<Array<Training_Periods_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Training_Periods_Order_By>>;
+  where?: InputMaybe<Training_Periods_Bool_Exp>;
+};
+
+
+export type Query_RootTraining_Periods_AggregateArgs = {
+  distinct_on?: InputMaybe<Array<Training_Periods_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Training_Periods_Order_By>>;
+  where?: InputMaybe<Training_Periods_Bool_Exp>;
+};
+
+
+export type Query_RootTraining_Periods_By_PkArgs = {
+  id: Scalars['bigint']['input'];
+};
+
+
 export type Query_RootTraining_ReadinessArgs = {
   distinct_on?: InputMaybe<Array<Training_Readiness_Select_Column>>;
   limit?: InputMaybe<Scalars['Int']['input']>;
@@ -11505,6 +12063,29 @@ export type Query_RootTraining_Readiness_AggregateArgs = {
 
 export type Query_RootTraining_Readiness_By_PkArgs = {
   id: Scalars['bigint']['input'];
+};
+
+
+export type Query_RootTraining_WeeksArgs = {
+  distinct_on?: InputMaybe<Array<Training_Weeks_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Training_Weeks_Order_By>>;
+  where?: InputMaybe<Training_Weeks_Bool_Exp>;
+};
+
+
+export type Query_RootTraining_Weeks_AggregateArgs = {
+  distinct_on?: InputMaybe<Array<Training_Weeks_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Training_Weeks_Order_By>>;
+  where?: InputMaybe<Training_Weeks_Bool_Exp>;
+};
+
+
+export type Query_RootTraining_Weeks_By_PkArgs = {
+  start_week: Scalars['date']['input'];
 };
 
 
@@ -11843,6 +12424,1293 @@ export type Races_Variance_Fields = {
   distance_m?: Maybe<Scalars['Float']['output']>;
   elevation_gain_m?: Maybe<Scalars['Float']['output']>;
   id?: Maybe<Scalars['Float']['output']>;
+};
+
+export type Save_Segment_Args = {
+  activity_id?: InputMaybe<Scalars['bigint']['input']>;
+  from_elapsed_s?: InputMaybe<Scalars['Int']['input']>;
+  name?: InputMaybe<Scalars['String']['input']>;
+  to_elapsed_s?: InputMaybe<Scalars['Int']['input']>;
+};
+
+/** columns and relationships of "seasons" */
+export type Seasons = {
+  __typename?: 'seasons';
+  description?: Maybe<Scalars['String']['output']>;
+  end_week: Scalars['date']['output'];
+  id: Scalars['bigint']['output'];
+  name: Scalars['String']['output'];
+  start_week: Scalars['date']['output'];
+  /** An array relationship */
+  training_blocks: Array<Training_Blocks>;
+  /** An aggregate relationship */
+  training_blocks_aggregate: Training_Blocks_Aggregate;
+};
+
+
+/** columns and relationships of "seasons" */
+export type SeasonsTraining_BlocksArgs = {
+  distinct_on?: InputMaybe<Array<Training_Blocks_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Training_Blocks_Order_By>>;
+  where?: InputMaybe<Training_Blocks_Bool_Exp>;
+};
+
+
+/** columns and relationships of "seasons" */
+export type SeasonsTraining_Blocks_AggregateArgs = {
+  distinct_on?: InputMaybe<Array<Training_Blocks_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Training_Blocks_Order_By>>;
+  where?: InputMaybe<Training_Blocks_Bool_Exp>;
+};
+
+/** aggregated selection of "seasons" */
+export type Seasons_Aggregate = {
+  __typename?: 'seasons_aggregate';
+  aggregate?: Maybe<Seasons_Aggregate_Fields>;
+  nodes: Array<Seasons>;
+};
+
+/** aggregate fields of "seasons" */
+export type Seasons_Aggregate_Fields = {
+  __typename?: 'seasons_aggregate_fields';
+  avg?: Maybe<Seasons_Avg_Fields>;
+  count: Scalars['Int']['output'];
+  max?: Maybe<Seasons_Max_Fields>;
+  min?: Maybe<Seasons_Min_Fields>;
+  stddev?: Maybe<Seasons_Stddev_Fields>;
+  stddev_pop?: Maybe<Seasons_Stddev_Pop_Fields>;
+  stddev_samp?: Maybe<Seasons_Stddev_Samp_Fields>;
+  sum?: Maybe<Seasons_Sum_Fields>;
+  var_pop?: Maybe<Seasons_Var_Pop_Fields>;
+  var_samp?: Maybe<Seasons_Var_Samp_Fields>;
+  variance?: Maybe<Seasons_Variance_Fields>;
+};
+
+
+/** aggregate fields of "seasons" */
+export type Seasons_Aggregate_FieldsCountArgs = {
+  columns?: InputMaybe<Array<Seasons_Select_Column>>;
+  distinct?: InputMaybe<Scalars['Boolean']['input']>;
+};
+
+/** aggregate avg on columns */
+export type Seasons_Avg_Fields = {
+  __typename?: 'seasons_avg_fields';
+  id?: Maybe<Scalars['Float']['output']>;
+};
+
+/** Boolean expression to filter rows from the table "seasons". All fields are combined with a logical 'AND'. */
+export type Seasons_Bool_Exp = {
+  _and?: InputMaybe<Array<Seasons_Bool_Exp>>;
+  _not?: InputMaybe<Seasons_Bool_Exp>;
+  _or?: InputMaybe<Array<Seasons_Bool_Exp>>;
+  description?: InputMaybe<String_Comparison_Exp>;
+  end_week?: InputMaybe<Date_Comparison_Exp>;
+  id?: InputMaybe<Bigint_Comparison_Exp>;
+  name?: InputMaybe<String_Comparison_Exp>;
+  start_week?: InputMaybe<Date_Comparison_Exp>;
+  training_blocks?: InputMaybe<Training_Blocks_Bool_Exp>;
+  training_blocks_aggregate?: InputMaybe<Training_Blocks_Aggregate_Bool_Exp>;
+};
+
+/** unique or primary key constraints on table "seasons" */
+export enum Seasons_Constraint {
+  /** unique or primary key constraint on columns "id" */
+  SeasonsPkey = 'seasons_pkey'
+}
+
+/** input type for inserting data into table "seasons" */
+export type Seasons_Insert_Input = {
+  description?: InputMaybe<Scalars['String']['input']>;
+  end_week?: InputMaybe<Scalars['date']['input']>;
+  name?: InputMaybe<Scalars['String']['input']>;
+  start_week?: InputMaybe<Scalars['date']['input']>;
+  training_blocks?: InputMaybe<Training_Blocks_Arr_Rel_Insert_Input>;
+};
+
+/** aggregate max on columns */
+export type Seasons_Max_Fields = {
+  __typename?: 'seasons_max_fields';
+  description?: Maybe<Scalars['String']['output']>;
+  end_week?: Maybe<Scalars['date']['output']>;
+  id?: Maybe<Scalars['bigint']['output']>;
+  name?: Maybe<Scalars['String']['output']>;
+  start_week?: Maybe<Scalars['date']['output']>;
+};
+
+/** aggregate min on columns */
+export type Seasons_Min_Fields = {
+  __typename?: 'seasons_min_fields';
+  description?: Maybe<Scalars['String']['output']>;
+  end_week?: Maybe<Scalars['date']['output']>;
+  id?: Maybe<Scalars['bigint']['output']>;
+  name?: Maybe<Scalars['String']['output']>;
+  start_week?: Maybe<Scalars['date']['output']>;
+};
+
+/** response of any mutation on the table "seasons" */
+export type Seasons_Mutation_Response = {
+  __typename?: 'seasons_mutation_response';
+  /** number of rows affected by the mutation */
+  affected_rows: Scalars['Int']['output'];
+  /** data from the rows affected by the mutation */
+  returning: Array<Seasons>;
+};
+
+/** input type for inserting object relation for remote table "seasons" */
+export type Seasons_Obj_Rel_Insert_Input = {
+  data: Seasons_Insert_Input;
+  /** upsert condition */
+  on_conflict?: InputMaybe<Seasons_On_Conflict>;
+};
+
+/** on_conflict condition type for table "seasons" */
+export type Seasons_On_Conflict = {
+  constraint: Seasons_Constraint;
+  update_columns?: Array<Seasons_Update_Column>;
+  where?: InputMaybe<Seasons_Bool_Exp>;
+};
+
+/** Ordering options when selecting data from "seasons". */
+export type Seasons_Order_By = {
+  description?: InputMaybe<Order_By>;
+  end_week?: InputMaybe<Order_By>;
+  id?: InputMaybe<Order_By>;
+  name?: InputMaybe<Order_By>;
+  start_week?: InputMaybe<Order_By>;
+  training_blocks_aggregate?: InputMaybe<Training_Blocks_Aggregate_Order_By>;
+};
+
+/** primary key columns input for table: seasons */
+export type Seasons_Pk_Columns_Input = {
+  id: Scalars['bigint']['input'];
+};
+
+/** select columns of table "seasons" */
+export enum Seasons_Select_Column {
+  /** column name */
+  Description = 'description',
+  /** column name */
+  EndWeek = 'end_week',
+  /** column name */
+  Id = 'id',
+  /** column name */
+  Name = 'name',
+  /** column name */
+  StartWeek = 'start_week'
+}
+
+/** input type for updating data in table "seasons" */
+export type Seasons_Set_Input = {
+  description?: InputMaybe<Scalars['String']['input']>;
+  end_week?: InputMaybe<Scalars['date']['input']>;
+  name?: InputMaybe<Scalars['String']['input']>;
+  start_week?: InputMaybe<Scalars['date']['input']>;
+};
+
+/** aggregate stddev on columns */
+export type Seasons_Stddev_Fields = {
+  __typename?: 'seasons_stddev_fields';
+  id?: Maybe<Scalars['Float']['output']>;
+};
+
+/** aggregate stddev_pop on columns */
+export type Seasons_Stddev_Pop_Fields = {
+  __typename?: 'seasons_stddev_pop_fields';
+  id?: Maybe<Scalars['Float']['output']>;
+};
+
+/** aggregate stddev_samp on columns */
+export type Seasons_Stddev_Samp_Fields = {
+  __typename?: 'seasons_stddev_samp_fields';
+  id?: Maybe<Scalars['Float']['output']>;
+};
+
+/** Streaming cursor of the table "seasons" */
+export type Seasons_Stream_Cursor_Input = {
+  /** Stream column input with initial value */
+  initial_value: Seasons_Stream_Cursor_Value_Input;
+  /** cursor ordering */
+  ordering?: InputMaybe<Cursor_Ordering>;
+};
+
+/** Initial value of the column from where the streaming should start */
+export type Seasons_Stream_Cursor_Value_Input = {
+  description?: InputMaybe<Scalars['String']['input']>;
+  end_week?: InputMaybe<Scalars['date']['input']>;
+  id?: InputMaybe<Scalars['bigint']['input']>;
+  name?: InputMaybe<Scalars['String']['input']>;
+  start_week?: InputMaybe<Scalars['date']['input']>;
+};
+
+/** aggregate sum on columns */
+export type Seasons_Sum_Fields = {
+  __typename?: 'seasons_sum_fields';
+  id?: Maybe<Scalars['bigint']['output']>;
+};
+
+/** update columns of table "seasons" */
+export enum Seasons_Update_Column {
+  /** column name */
+  Description = 'description',
+  /** column name */
+  EndWeek = 'end_week',
+  /** column name */
+  Name = 'name',
+  /** column name */
+  StartWeek = 'start_week'
+}
+
+export type Seasons_Updates = {
+  /** sets the columns of the filtered rows to the given values */
+  _set?: InputMaybe<Seasons_Set_Input>;
+  /** filter the rows which have to be updated */
+  where: Seasons_Bool_Exp;
+};
+
+/** aggregate var_pop on columns */
+export type Seasons_Var_Pop_Fields = {
+  __typename?: 'seasons_var_pop_fields';
+  id?: Maybe<Scalars['Float']['output']>;
+};
+
+/** aggregate var_samp on columns */
+export type Seasons_Var_Samp_Fields = {
+  __typename?: 'seasons_var_samp_fields';
+  id?: Maybe<Scalars['Float']['output']>;
+};
+
+/** aggregate variance on columns */
+export type Seasons_Variance_Fields = {
+  __typename?: 'seasons_variance_fields';
+  id?: Maybe<Scalars['Float']['output']>;
+};
+
+/** columns and relationships of "segment_efforts" */
+export type Segment_Efforts = {
+  __typename?: 'segment_efforts';
+  /** An object relationship */
+  activity: Activities;
+  activity_id: Scalars['bigint']['output'];
+  ascent_m?: Maybe<Scalars['Float']['output']>;
+  avg_hr?: Maybe<Scalars['Float']['output']>;
+  descent_m?: Maybe<Scalars['Float']['output']>;
+  distance_m: Scalars['float8']['output'];
+  elapsed_s: Scalars['Int']['output'];
+  ended_at: Scalars['timestamptz']['output'];
+  id: Scalars['bigint']['output'];
+  max_hr?: Maybe<Scalars['smallint']['output']>;
+  /** An object relationship */
+  segment: Segments;
+  segment_id: Scalars['bigint']['output'];
+  started_at: Scalars['timestamptz']['output'];
+};
+
+/** aggregated selection of "segment_efforts" */
+export type Segment_Efforts_Aggregate = {
+  __typename?: 'segment_efforts_aggregate';
+  aggregate?: Maybe<Segment_Efforts_Aggregate_Fields>;
+  nodes: Array<Segment_Efforts>;
+};
+
+export type Segment_Efforts_Aggregate_Bool_Exp = {
+  avg?: InputMaybe<Segment_Efforts_Aggregate_Bool_Exp_Avg>;
+  corr?: InputMaybe<Segment_Efforts_Aggregate_Bool_Exp_Corr>;
+  count?: InputMaybe<Segment_Efforts_Aggregate_Bool_Exp_Count>;
+  covar_samp?: InputMaybe<Segment_Efforts_Aggregate_Bool_Exp_Covar_Samp>;
+  max?: InputMaybe<Segment_Efforts_Aggregate_Bool_Exp_Max>;
+  min?: InputMaybe<Segment_Efforts_Aggregate_Bool_Exp_Min>;
+  stddev_samp?: InputMaybe<Segment_Efforts_Aggregate_Bool_Exp_Stddev_Samp>;
+  sum?: InputMaybe<Segment_Efforts_Aggregate_Bool_Exp_Sum>;
+  var_samp?: InputMaybe<Segment_Efforts_Aggregate_Bool_Exp_Var_Samp>;
+};
+
+export type Segment_Efforts_Aggregate_Bool_Exp_Avg = {
+  arguments: Segment_Efforts_Select_Column_Segment_Efforts_Aggregate_Bool_Exp_Avg_Arguments_Columns;
+  distinct?: InputMaybe<Scalars['Boolean']['input']>;
+  filter?: InputMaybe<Segment_Efforts_Bool_Exp>;
+  predicate: Float8_Comparison_Exp;
+};
+
+export type Segment_Efforts_Aggregate_Bool_Exp_Corr = {
+  arguments: Segment_Efforts_Aggregate_Bool_Exp_Corr_Arguments;
+  distinct?: InputMaybe<Scalars['Boolean']['input']>;
+  filter?: InputMaybe<Segment_Efforts_Bool_Exp>;
+  predicate: Float8_Comparison_Exp;
+};
+
+export type Segment_Efforts_Aggregate_Bool_Exp_Corr_Arguments = {
+  X: Segment_Efforts_Select_Column_Segment_Efforts_Aggregate_Bool_Exp_Corr_Arguments_Columns;
+  Y: Segment_Efforts_Select_Column_Segment_Efforts_Aggregate_Bool_Exp_Corr_Arguments_Columns;
+};
+
+export type Segment_Efforts_Aggregate_Bool_Exp_Count = {
+  arguments?: InputMaybe<Array<Segment_Efforts_Select_Column>>;
+  distinct?: InputMaybe<Scalars['Boolean']['input']>;
+  filter?: InputMaybe<Segment_Efforts_Bool_Exp>;
+  predicate: Int_Comparison_Exp;
+};
+
+export type Segment_Efforts_Aggregate_Bool_Exp_Covar_Samp = {
+  arguments: Segment_Efforts_Aggregate_Bool_Exp_Covar_Samp_Arguments;
+  distinct?: InputMaybe<Scalars['Boolean']['input']>;
+  filter?: InputMaybe<Segment_Efforts_Bool_Exp>;
+  predicate: Float8_Comparison_Exp;
+};
+
+export type Segment_Efforts_Aggregate_Bool_Exp_Covar_Samp_Arguments = {
+  X: Segment_Efforts_Select_Column_Segment_Efforts_Aggregate_Bool_Exp_Covar_Samp_Arguments_Columns;
+  Y: Segment_Efforts_Select_Column_Segment_Efforts_Aggregate_Bool_Exp_Covar_Samp_Arguments_Columns;
+};
+
+export type Segment_Efforts_Aggregate_Bool_Exp_Max = {
+  arguments: Segment_Efforts_Select_Column_Segment_Efforts_Aggregate_Bool_Exp_Max_Arguments_Columns;
+  distinct?: InputMaybe<Scalars['Boolean']['input']>;
+  filter?: InputMaybe<Segment_Efforts_Bool_Exp>;
+  predicate: Float8_Comparison_Exp;
+};
+
+export type Segment_Efforts_Aggregate_Bool_Exp_Min = {
+  arguments: Segment_Efforts_Select_Column_Segment_Efforts_Aggregate_Bool_Exp_Min_Arguments_Columns;
+  distinct?: InputMaybe<Scalars['Boolean']['input']>;
+  filter?: InputMaybe<Segment_Efforts_Bool_Exp>;
+  predicate: Float8_Comparison_Exp;
+};
+
+export type Segment_Efforts_Aggregate_Bool_Exp_Stddev_Samp = {
+  arguments: Segment_Efforts_Select_Column_Segment_Efforts_Aggregate_Bool_Exp_Stddev_Samp_Arguments_Columns;
+  distinct?: InputMaybe<Scalars['Boolean']['input']>;
+  filter?: InputMaybe<Segment_Efforts_Bool_Exp>;
+  predicate: Float8_Comparison_Exp;
+};
+
+export type Segment_Efforts_Aggregate_Bool_Exp_Sum = {
+  arguments: Segment_Efforts_Select_Column_Segment_Efforts_Aggregate_Bool_Exp_Sum_Arguments_Columns;
+  distinct?: InputMaybe<Scalars['Boolean']['input']>;
+  filter?: InputMaybe<Segment_Efforts_Bool_Exp>;
+  predicate: Float8_Comparison_Exp;
+};
+
+export type Segment_Efforts_Aggregate_Bool_Exp_Var_Samp = {
+  arguments: Segment_Efforts_Select_Column_Segment_Efforts_Aggregate_Bool_Exp_Var_Samp_Arguments_Columns;
+  distinct?: InputMaybe<Scalars['Boolean']['input']>;
+  filter?: InputMaybe<Segment_Efforts_Bool_Exp>;
+  predicate: Float8_Comparison_Exp;
+};
+
+/** aggregate fields of "segment_efforts" */
+export type Segment_Efforts_Aggregate_Fields = {
+  __typename?: 'segment_efforts_aggregate_fields';
+  avg?: Maybe<Segment_Efforts_Avg_Fields>;
+  count: Scalars['Int']['output'];
+  max?: Maybe<Segment_Efforts_Max_Fields>;
+  min?: Maybe<Segment_Efforts_Min_Fields>;
+  stddev?: Maybe<Segment_Efforts_Stddev_Fields>;
+  stddev_pop?: Maybe<Segment_Efforts_Stddev_Pop_Fields>;
+  stddev_samp?: Maybe<Segment_Efforts_Stddev_Samp_Fields>;
+  sum?: Maybe<Segment_Efforts_Sum_Fields>;
+  var_pop?: Maybe<Segment_Efforts_Var_Pop_Fields>;
+  var_samp?: Maybe<Segment_Efforts_Var_Samp_Fields>;
+  variance?: Maybe<Segment_Efforts_Variance_Fields>;
+};
+
+
+/** aggregate fields of "segment_efforts" */
+export type Segment_Efforts_Aggregate_FieldsCountArgs = {
+  columns?: InputMaybe<Array<Segment_Efforts_Select_Column>>;
+  distinct?: InputMaybe<Scalars['Boolean']['input']>;
+};
+
+/** order by aggregate values of table "segment_efforts" */
+export type Segment_Efforts_Aggregate_Order_By = {
+  avg?: InputMaybe<Segment_Efforts_Avg_Order_By>;
+  count?: InputMaybe<Order_By>;
+  max?: InputMaybe<Segment_Efforts_Max_Order_By>;
+  min?: InputMaybe<Segment_Efforts_Min_Order_By>;
+  stddev?: InputMaybe<Segment_Efforts_Stddev_Order_By>;
+  stddev_pop?: InputMaybe<Segment_Efforts_Stddev_Pop_Order_By>;
+  stddev_samp?: InputMaybe<Segment_Efforts_Stddev_Samp_Order_By>;
+  sum?: InputMaybe<Segment_Efforts_Sum_Order_By>;
+  var_pop?: InputMaybe<Segment_Efforts_Var_Pop_Order_By>;
+  var_samp?: InputMaybe<Segment_Efforts_Var_Samp_Order_By>;
+  variance?: InputMaybe<Segment_Efforts_Variance_Order_By>;
+};
+
+/** input type for inserting array relation for remote table "segment_efforts" */
+export type Segment_Efforts_Arr_Rel_Insert_Input = {
+  data: Array<Segment_Efforts_Insert_Input>;
+  /** upsert condition */
+  on_conflict?: InputMaybe<Segment_Efforts_On_Conflict>;
+};
+
+/** aggregate avg on columns */
+export type Segment_Efforts_Avg_Fields = {
+  __typename?: 'segment_efforts_avg_fields';
+  activity_id?: Maybe<Scalars['Float']['output']>;
+  ascent_m?: Maybe<Scalars['Float']['output']>;
+  avg_hr?: Maybe<Scalars['Float']['output']>;
+  descent_m?: Maybe<Scalars['Float']['output']>;
+  distance_m?: Maybe<Scalars['Float']['output']>;
+  elapsed_s?: Maybe<Scalars['Float']['output']>;
+  id?: Maybe<Scalars['Float']['output']>;
+  max_hr?: Maybe<Scalars['Float']['output']>;
+  segment_id?: Maybe<Scalars['Float']['output']>;
+};
+
+/** order by avg() on columns of table "segment_efforts" */
+export type Segment_Efforts_Avg_Order_By = {
+  activity_id?: InputMaybe<Order_By>;
+  ascent_m?: InputMaybe<Order_By>;
+  avg_hr?: InputMaybe<Order_By>;
+  descent_m?: InputMaybe<Order_By>;
+  distance_m?: InputMaybe<Order_By>;
+  elapsed_s?: InputMaybe<Order_By>;
+  id?: InputMaybe<Order_By>;
+  max_hr?: InputMaybe<Order_By>;
+  segment_id?: InputMaybe<Order_By>;
+};
+
+/** Boolean expression to filter rows from the table "segment_efforts". All fields are combined with a logical 'AND'. */
+export type Segment_Efforts_Bool_Exp = {
+  _and?: InputMaybe<Array<Segment_Efforts_Bool_Exp>>;
+  _not?: InputMaybe<Segment_Efforts_Bool_Exp>;
+  _or?: InputMaybe<Array<Segment_Efforts_Bool_Exp>>;
+  activity?: InputMaybe<Activities_Bool_Exp>;
+  activity_id?: InputMaybe<Bigint_Comparison_Exp>;
+  ascent_m?: InputMaybe<Float_Comparison_Exp>;
+  avg_hr?: InputMaybe<Float_Comparison_Exp>;
+  descent_m?: InputMaybe<Float_Comparison_Exp>;
+  distance_m?: InputMaybe<Float8_Comparison_Exp>;
+  elapsed_s?: InputMaybe<Int_Comparison_Exp>;
+  ended_at?: InputMaybe<Timestamptz_Comparison_Exp>;
+  id?: InputMaybe<Bigint_Comparison_Exp>;
+  max_hr?: InputMaybe<Smallint_Comparison_Exp>;
+  segment?: InputMaybe<Segments_Bool_Exp>;
+  segment_id?: InputMaybe<Bigint_Comparison_Exp>;
+  started_at?: InputMaybe<Timestamptz_Comparison_Exp>;
+};
+
+/** unique or primary key constraints on table "segment_efforts" */
+export enum Segment_Efforts_Constraint {
+  /** unique or primary key constraint on columns "id" */
+  SegmentEffortsPkey = 'segment_efforts_pkey',
+  /** unique or primary key constraint on columns "started_at", "segment_id", "activity_id" */
+  SegmentEffortsUnique = 'segment_efforts_unique'
+}
+
+/** input type for incrementing numeric columns in table "segment_efforts" */
+export type Segment_Efforts_Inc_Input = {
+  activity_id?: InputMaybe<Scalars['bigint']['input']>;
+  ascent_m?: InputMaybe<Scalars['Float']['input']>;
+  avg_hr?: InputMaybe<Scalars['Float']['input']>;
+  descent_m?: InputMaybe<Scalars['Float']['input']>;
+  distance_m?: InputMaybe<Scalars['float8']['input']>;
+  elapsed_s?: InputMaybe<Scalars['Int']['input']>;
+  max_hr?: InputMaybe<Scalars['smallint']['input']>;
+  segment_id?: InputMaybe<Scalars['bigint']['input']>;
+};
+
+/** input type for inserting data into table "segment_efforts" */
+export type Segment_Efforts_Insert_Input = {
+  activity?: InputMaybe<Activities_Obj_Rel_Insert_Input>;
+  activity_id?: InputMaybe<Scalars['bigint']['input']>;
+  ascent_m?: InputMaybe<Scalars['Float']['input']>;
+  avg_hr?: InputMaybe<Scalars['Float']['input']>;
+  descent_m?: InputMaybe<Scalars['Float']['input']>;
+  distance_m?: InputMaybe<Scalars['float8']['input']>;
+  elapsed_s?: InputMaybe<Scalars['Int']['input']>;
+  ended_at?: InputMaybe<Scalars['timestamptz']['input']>;
+  max_hr?: InputMaybe<Scalars['smallint']['input']>;
+  segment?: InputMaybe<Segments_Obj_Rel_Insert_Input>;
+  segment_id?: InputMaybe<Scalars['bigint']['input']>;
+  started_at?: InputMaybe<Scalars['timestamptz']['input']>;
+};
+
+/** aggregate max on columns */
+export type Segment_Efforts_Max_Fields = {
+  __typename?: 'segment_efforts_max_fields';
+  activity_id?: Maybe<Scalars['bigint']['output']>;
+  ascent_m?: Maybe<Scalars['Float']['output']>;
+  avg_hr?: Maybe<Scalars['Float']['output']>;
+  descent_m?: Maybe<Scalars['Float']['output']>;
+  distance_m?: Maybe<Scalars['float8']['output']>;
+  elapsed_s?: Maybe<Scalars['Int']['output']>;
+  ended_at?: Maybe<Scalars['timestamptz']['output']>;
+  id?: Maybe<Scalars['bigint']['output']>;
+  max_hr?: Maybe<Scalars['smallint']['output']>;
+  segment_id?: Maybe<Scalars['bigint']['output']>;
+  started_at?: Maybe<Scalars['timestamptz']['output']>;
+};
+
+/** order by max() on columns of table "segment_efforts" */
+export type Segment_Efforts_Max_Order_By = {
+  activity_id?: InputMaybe<Order_By>;
+  ascent_m?: InputMaybe<Order_By>;
+  avg_hr?: InputMaybe<Order_By>;
+  descent_m?: InputMaybe<Order_By>;
+  distance_m?: InputMaybe<Order_By>;
+  elapsed_s?: InputMaybe<Order_By>;
+  ended_at?: InputMaybe<Order_By>;
+  id?: InputMaybe<Order_By>;
+  max_hr?: InputMaybe<Order_By>;
+  segment_id?: InputMaybe<Order_By>;
+  started_at?: InputMaybe<Order_By>;
+};
+
+/** aggregate min on columns */
+export type Segment_Efforts_Min_Fields = {
+  __typename?: 'segment_efforts_min_fields';
+  activity_id?: Maybe<Scalars['bigint']['output']>;
+  ascent_m?: Maybe<Scalars['Float']['output']>;
+  avg_hr?: Maybe<Scalars['Float']['output']>;
+  descent_m?: Maybe<Scalars['Float']['output']>;
+  distance_m?: Maybe<Scalars['float8']['output']>;
+  elapsed_s?: Maybe<Scalars['Int']['output']>;
+  ended_at?: Maybe<Scalars['timestamptz']['output']>;
+  id?: Maybe<Scalars['bigint']['output']>;
+  max_hr?: Maybe<Scalars['smallint']['output']>;
+  segment_id?: Maybe<Scalars['bigint']['output']>;
+  started_at?: Maybe<Scalars['timestamptz']['output']>;
+};
+
+/** order by min() on columns of table "segment_efforts" */
+export type Segment_Efforts_Min_Order_By = {
+  activity_id?: InputMaybe<Order_By>;
+  ascent_m?: InputMaybe<Order_By>;
+  avg_hr?: InputMaybe<Order_By>;
+  descent_m?: InputMaybe<Order_By>;
+  distance_m?: InputMaybe<Order_By>;
+  elapsed_s?: InputMaybe<Order_By>;
+  ended_at?: InputMaybe<Order_By>;
+  id?: InputMaybe<Order_By>;
+  max_hr?: InputMaybe<Order_By>;
+  segment_id?: InputMaybe<Order_By>;
+  started_at?: InputMaybe<Order_By>;
+};
+
+/** response of any mutation on the table "segment_efforts" */
+export type Segment_Efforts_Mutation_Response = {
+  __typename?: 'segment_efforts_mutation_response';
+  /** number of rows affected by the mutation */
+  affected_rows: Scalars['Int']['output'];
+  /** data from the rows affected by the mutation */
+  returning: Array<Segment_Efforts>;
+};
+
+/** on_conflict condition type for table "segment_efforts" */
+export type Segment_Efforts_On_Conflict = {
+  constraint: Segment_Efforts_Constraint;
+  update_columns?: Array<Segment_Efforts_Update_Column>;
+  where?: InputMaybe<Segment_Efforts_Bool_Exp>;
+};
+
+/** Ordering options when selecting data from "segment_efforts". */
+export type Segment_Efforts_Order_By = {
+  activity?: InputMaybe<Activities_Order_By>;
+  activity_id?: InputMaybe<Order_By>;
+  ascent_m?: InputMaybe<Order_By>;
+  avg_hr?: InputMaybe<Order_By>;
+  descent_m?: InputMaybe<Order_By>;
+  distance_m?: InputMaybe<Order_By>;
+  elapsed_s?: InputMaybe<Order_By>;
+  ended_at?: InputMaybe<Order_By>;
+  id?: InputMaybe<Order_By>;
+  max_hr?: InputMaybe<Order_By>;
+  segment?: InputMaybe<Segments_Order_By>;
+  segment_id?: InputMaybe<Order_By>;
+  started_at?: InputMaybe<Order_By>;
+};
+
+/** primary key columns input for table: segment_efforts */
+export type Segment_Efforts_Pk_Columns_Input = {
+  id: Scalars['bigint']['input'];
+};
+
+/** select columns of table "segment_efforts" */
+export enum Segment_Efforts_Select_Column {
+  /** column name */
+  ActivityId = 'activity_id',
+  /** column name */
+  AscentM = 'ascent_m',
+  /** column name */
+  AvgHr = 'avg_hr',
+  /** column name */
+  DescentM = 'descent_m',
+  /** column name */
+  DistanceM = 'distance_m',
+  /** column name */
+  ElapsedS = 'elapsed_s',
+  /** column name */
+  EndedAt = 'ended_at',
+  /** column name */
+  Id = 'id',
+  /** column name */
+  MaxHr = 'max_hr',
+  /** column name */
+  SegmentId = 'segment_id',
+  /** column name */
+  StartedAt = 'started_at'
+}
+
+/** select "segment_efforts_aggregate_bool_exp_avg_arguments_columns" columns of table "segment_efforts" */
+export enum Segment_Efforts_Select_Column_Segment_Efforts_Aggregate_Bool_Exp_Avg_Arguments_Columns {
+  /** column name */
+  DistanceM = 'distance_m'
+}
+
+/** select "segment_efforts_aggregate_bool_exp_corr_arguments_columns" columns of table "segment_efforts" */
+export enum Segment_Efforts_Select_Column_Segment_Efforts_Aggregate_Bool_Exp_Corr_Arguments_Columns {
+  /** column name */
+  DistanceM = 'distance_m'
+}
+
+/** select "segment_efforts_aggregate_bool_exp_covar_samp_arguments_columns" columns of table "segment_efforts" */
+export enum Segment_Efforts_Select_Column_Segment_Efforts_Aggregate_Bool_Exp_Covar_Samp_Arguments_Columns {
+  /** column name */
+  DistanceM = 'distance_m'
+}
+
+/** select "segment_efforts_aggregate_bool_exp_max_arguments_columns" columns of table "segment_efforts" */
+export enum Segment_Efforts_Select_Column_Segment_Efforts_Aggregate_Bool_Exp_Max_Arguments_Columns {
+  /** column name */
+  DistanceM = 'distance_m'
+}
+
+/** select "segment_efforts_aggregate_bool_exp_min_arguments_columns" columns of table "segment_efforts" */
+export enum Segment_Efforts_Select_Column_Segment_Efforts_Aggregate_Bool_Exp_Min_Arguments_Columns {
+  /** column name */
+  DistanceM = 'distance_m'
+}
+
+/** select "segment_efforts_aggregate_bool_exp_stddev_samp_arguments_columns" columns of table "segment_efforts" */
+export enum Segment_Efforts_Select_Column_Segment_Efforts_Aggregate_Bool_Exp_Stddev_Samp_Arguments_Columns {
+  /** column name */
+  DistanceM = 'distance_m'
+}
+
+/** select "segment_efforts_aggregate_bool_exp_sum_arguments_columns" columns of table "segment_efforts" */
+export enum Segment_Efforts_Select_Column_Segment_Efforts_Aggregate_Bool_Exp_Sum_Arguments_Columns {
+  /** column name */
+  DistanceM = 'distance_m'
+}
+
+/** select "segment_efforts_aggregate_bool_exp_var_samp_arguments_columns" columns of table "segment_efforts" */
+export enum Segment_Efforts_Select_Column_Segment_Efforts_Aggregate_Bool_Exp_Var_Samp_Arguments_Columns {
+  /** column name */
+  DistanceM = 'distance_m'
+}
+
+/** input type for updating data in table "segment_efforts" */
+export type Segment_Efforts_Set_Input = {
+  activity_id?: InputMaybe<Scalars['bigint']['input']>;
+  ascent_m?: InputMaybe<Scalars['Float']['input']>;
+  avg_hr?: InputMaybe<Scalars['Float']['input']>;
+  descent_m?: InputMaybe<Scalars['Float']['input']>;
+  distance_m?: InputMaybe<Scalars['float8']['input']>;
+  elapsed_s?: InputMaybe<Scalars['Int']['input']>;
+  ended_at?: InputMaybe<Scalars['timestamptz']['input']>;
+  max_hr?: InputMaybe<Scalars['smallint']['input']>;
+  segment_id?: InputMaybe<Scalars['bigint']['input']>;
+  started_at?: InputMaybe<Scalars['timestamptz']['input']>;
+};
+
+/** aggregate stddev on columns */
+export type Segment_Efforts_Stddev_Fields = {
+  __typename?: 'segment_efforts_stddev_fields';
+  activity_id?: Maybe<Scalars['Float']['output']>;
+  ascent_m?: Maybe<Scalars['Float']['output']>;
+  avg_hr?: Maybe<Scalars['Float']['output']>;
+  descent_m?: Maybe<Scalars['Float']['output']>;
+  distance_m?: Maybe<Scalars['Float']['output']>;
+  elapsed_s?: Maybe<Scalars['Float']['output']>;
+  id?: Maybe<Scalars['Float']['output']>;
+  max_hr?: Maybe<Scalars['Float']['output']>;
+  segment_id?: Maybe<Scalars['Float']['output']>;
+};
+
+/** order by stddev() on columns of table "segment_efforts" */
+export type Segment_Efforts_Stddev_Order_By = {
+  activity_id?: InputMaybe<Order_By>;
+  ascent_m?: InputMaybe<Order_By>;
+  avg_hr?: InputMaybe<Order_By>;
+  descent_m?: InputMaybe<Order_By>;
+  distance_m?: InputMaybe<Order_By>;
+  elapsed_s?: InputMaybe<Order_By>;
+  id?: InputMaybe<Order_By>;
+  max_hr?: InputMaybe<Order_By>;
+  segment_id?: InputMaybe<Order_By>;
+};
+
+/** aggregate stddev_pop on columns */
+export type Segment_Efforts_Stddev_Pop_Fields = {
+  __typename?: 'segment_efforts_stddev_pop_fields';
+  activity_id?: Maybe<Scalars['Float']['output']>;
+  ascent_m?: Maybe<Scalars['Float']['output']>;
+  avg_hr?: Maybe<Scalars['Float']['output']>;
+  descent_m?: Maybe<Scalars['Float']['output']>;
+  distance_m?: Maybe<Scalars['Float']['output']>;
+  elapsed_s?: Maybe<Scalars['Float']['output']>;
+  id?: Maybe<Scalars['Float']['output']>;
+  max_hr?: Maybe<Scalars['Float']['output']>;
+  segment_id?: Maybe<Scalars['Float']['output']>;
+};
+
+/** order by stddev_pop() on columns of table "segment_efforts" */
+export type Segment_Efforts_Stddev_Pop_Order_By = {
+  activity_id?: InputMaybe<Order_By>;
+  ascent_m?: InputMaybe<Order_By>;
+  avg_hr?: InputMaybe<Order_By>;
+  descent_m?: InputMaybe<Order_By>;
+  distance_m?: InputMaybe<Order_By>;
+  elapsed_s?: InputMaybe<Order_By>;
+  id?: InputMaybe<Order_By>;
+  max_hr?: InputMaybe<Order_By>;
+  segment_id?: InputMaybe<Order_By>;
+};
+
+/** aggregate stddev_samp on columns */
+export type Segment_Efforts_Stddev_Samp_Fields = {
+  __typename?: 'segment_efforts_stddev_samp_fields';
+  activity_id?: Maybe<Scalars['Float']['output']>;
+  ascent_m?: Maybe<Scalars['Float']['output']>;
+  avg_hr?: Maybe<Scalars['Float']['output']>;
+  descent_m?: Maybe<Scalars['Float']['output']>;
+  distance_m?: Maybe<Scalars['Float']['output']>;
+  elapsed_s?: Maybe<Scalars['Float']['output']>;
+  id?: Maybe<Scalars['Float']['output']>;
+  max_hr?: Maybe<Scalars['Float']['output']>;
+  segment_id?: Maybe<Scalars['Float']['output']>;
+};
+
+/** order by stddev_samp() on columns of table "segment_efforts" */
+export type Segment_Efforts_Stddev_Samp_Order_By = {
+  activity_id?: InputMaybe<Order_By>;
+  ascent_m?: InputMaybe<Order_By>;
+  avg_hr?: InputMaybe<Order_By>;
+  descent_m?: InputMaybe<Order_By>;
+  distance_m?: InputMaybe<Order_By>;
+  elapsed_s?: InputMaybe<Order_By>;
+  id?: InputMaybe<Order_By>;
+  max_hr?: InputMaybe<Order_By>;
+  segment_id?: InputMaybe<Order_By>;
+};
+
+/** Streaming cursor of the table "segment_efforts" */
+export type Segment_Efforts_Stream_Cursor_Input = {
+  /** Stream column input with initial value */
+  initial_value: Segment_Efforts_Stream_Cursor_Value_Input;
+  /** cursor ordering */
+  ordering?: InputMaybe<Cursor_Ordering>;
+};
+
+/** Initial value of the column from where the streaming should start */
+export type Segment_Efforts_Stream_Cursor_Value_Input = {
+  activity_id?: InputMaybe<Scalars['bigint']['input']>;
+  ascent_m?: InputMaybe<Scalars['Float']['input']>;
+  avg_hr?: InputMaybe<Scalars['Float']['input']>;
+  descent_m?: InputMaybe<Scalars['Float']['input']>;
+  distance_m?: InputMaybe<Scalars['float8']['input']>;
+  elapsed_s?: InputMaybe<Scalars['Int']['input']>;
+  ended_at?: InputMaybe<Scalars['timestamptz']['input']>;
+  id?: InputMaybe<Scalars['bigint']['input']>;
+  max_hr?: InputMaybe<Scalars['smallint']['input']>;
+  segment_id?: InputMaybe<Scalars['bigint']['input']>;
+  started_at?: InputMaybe<Scalars['timestamptz']['input']>;
+};
+
+/** aggregate sum on columns */
+export type Segment_Efforts_Sum_Fields = {
+  __typename?: 'segment_efforts_sum_fields';
+  activity_id?: Maybe<Scalars['bigint']['output']>;
+  ascent_m?: Maybe<Scalars['Float']['output']>;
+  avg_hr?: Maybe<Scalars['Float']['output']>;
+  descent_m?: Maybe<Scalars['Float']['output']>;
+  distance_m?: Maybe<Scalars['float8']['output']>;
+  elapsed_s?: Maybe<Scalars['Int']['output']>;
+  id?: Maybe<Scalars['bigint']['output']>;
+  max_hr?: Maybe<Scalars['smallint']['output']>;
+  segment_id?: Maybe<Scalars['bigint']['output']>;
+};
+
+/** order by sum() on columns of table "segment_efforts" */
+export type Segment_Efforts_Sum_Order_By = {
+  activity_id?: InputMaybe<Order_By>;
+  ascent_m?: InputMaybe<Order_By>;
+  avg_hr?: InputMaybe<Order_By>;
+  descent_m?: InputMaybe<Order_By>;
+  distance_m?: InputMaybe<Order_By>;
+  elapsed_s?: InputMaybe<Order_By>;
+  id?: InputMaybe<Order_By>;
+  max_hr?: InputMaybe<Order_By>;
+  segment_id?: InputMaybe<Order_By>;
+};
+
+/** update columns of table "segment_efforts" */
+export enum Segment_Efforts_Update_Column {
+  /** column name */
+  ActivityId = 'activity_id',
+  /** column name */
+  AscentM = 'ascent_m',
+  /** column name */
+  AvgHr = 'avg_hr',
+  /** column name */
+  DescentM = 'descent_m',
+  /** column name */
+  DistanceM = 'distance_m',
+  /** column name */
+  ElapsedS = 'elapsed_s',
+  /** column name */
+  EndedAt = 'ended_at',
+  /** column name */
+  MaxHr = 'max_hr',
+  /** column name */
+  SegmentId = 'segment_id',
+  /** column name */
+  StartedAt = 'started_at'
+}
+
+export type Segment_Efforts_Updates = {
+  /** increments the numeric columns with given value of the filtered values */
+  _inc?: InputMaybe<Segment_Efforts_Inc_Input>;
+  /** sets the columns of the filtered rows to the given values */
+  _set?: InputMaybe<Segment_Efforts_Set_Input>;
+  /** filter the rows which have to be updated */
+  where: Segment_Efforts_Bool_Exp;
+};
+
+/** aggregate var_pop on columns */
+export type Segment_Efforts_Var_Pop_Fields = {
+  __typename?: 'segment_efforts_var_pop_fields';
+  activity_id?: Maybe<Scalars['Float']['output']>;
+  ascent_m?: Maybe<Scalars['Float']['output']>;
+  avg_hr?: Maybe<Scalars['Float']['output']>;
+  descent_m?: Maybe<Scalars['Float']['output']>;
+  distance_m?: Maybe<Scalars['Float']['output']>;
+  elapsed_s?: Maybe<Scalars['Float']['output']>;
+  id?: Maybe<Scalars['Float']['output']>;
+  max_hr?: Maybe<Scalars['Float']['output']>;
+  segment_id?: Maybe<Scalars['Float']['output']>;
+};
+
+/** order by var_pop() on columns of table "segment_efforts" */
+export type Segment_Efforts_Var_Pop_Order_By = {
+  activity_id?: InputMaybe<Order_By>;
+  ascent_m?: InputMaybe<Order_By>;
+  avg_hr?: InputMaybe<Order_By>;
+  descent_m?: InputMaybe<Order_By>;
+  distance_m?: InputMaybe<Order_By>;
+  elapsed_s?: InputMaybe<Order_By>;
+  id?: InputMaybe<Order_By>;
+  max_hr?: InputMaybe<Order_By>;
+  segment_id?: InputMaybe<Order_By>;
+};
+
+/** aggregate var_samp on columns */
+export type Segment_Efforts_Var_Samp_Fields = {
+  __typename?: 'segment_efforts_var_samp_fields';
+  activity_id?: Maybe<Scalars['Float']['output']>;
+  ascent_m?: Maybe<Scalars['Float']['output']>;
+  avg_hr?: Maybe<Scalars['Float']['output']>;
+  descent_m?: Maybe<Scalars['Float']['output']>;
+  distance_m?: Maybe<Scalars['Float']['output']>;
+  elapsed_s?: Maybe<Scalars['Float']['output']>;
+  id?: Maybe<Scalars['Float']['output']>;
+  max_hr?: Maybe<Scalars['Float']['output']>;
+  segment_id?: Maybe<Scalars['Float']['output']>;
+};
+
+/** order by var_samp() on columns of table "segment_efforts" */
+export type Segment_Efforts_Var_Samp_Order_By = {
+  activity_id?: InputMaybe<Order_By>;
+  ascent_m?: InputMaybe<Order_By>;
+  avg_hr?: InputMaybe<Order_By>;
+  descent_m?: InputMaybe<Order_By>;
+  distance_m?: InputMaybe<Order_By>;
+  elapsed_s?: InputMaybe<Order_By>;
+  id?: InputMaybe<Order_By>;
+  max_hr?: InputMaybe<Order_By>;
+  segment_id?: InputMaybe<Order_By>;
+};
+
+/** aggregate variance on columns */
+export type Segment_Efforts_Variance_Fields = {
+  __typename?: 'segment_efforts_variance_fields';
+  activity_id?: Maybe<Scalars['Float']['output']>;
+  ascent_m?: Maybe<Scalars['Float']['output']>;
+  avg_hr?: Maybe<Scalars['Float']['output']>;
+  descent_m?: Maybe<Scalars['Float']['output']>;
+  distance_m?: Maybe<Scalars['Float']['output']>;
+  elapsed_s?: Maybe<Scalars['Float']['output']>;
+  id?: Maybe<Scalars['Float']['output']>;
+  max_hr?: Maybe<Scalars['Float']['output']>;
+  segment_id?: Maybe<Scalars['Float']['output']>;
+};
+
+/** order by variance() on columns of table "segment_efforts" */
+export type Segment_Efforts_Variance_Order_By = {
+  activity_id?: InputMaybe<Order_By>;
+  ascent_m?: InputMaybe<Order_By>;
+  avg_hr?: InputMaybe<Order_By>;
+  descent_m?: InputMaybe<Order_By>;
+  distance_m?: InputMaybe<Order_By>;
+  elapsed_s?: InputMaybe<Order_By>;
+  id?: InputMaybe<Order_By>;
+  max_hr?: InputMaybe<Order_By>;
+  segment_id?: InputMaybe<Order_By>;
+};
+
+/** columns and relationships of "segments" */
+export type Segments = {
+  __typename?: 'segments';
+  created_at: Scalars['timestamptz']['output'];
+  /** An array relationship */
+  efforts: Array<Segment_Efforts>;
+  /** An aggregate relationship */
+  efforts_aggregate: Segment_Efforts_Aggregate;
+  elevation_delta_m?: Maybe<Scalars['float8']['output']>;
+  elevation_gain_m?: Maybe<Scalars['float8']['output']>;
+  geom: Scalars['geometry']['output'];
+  id: Scalars['bigint']['output'];
+  length_m: Scalars['float8']['output'];
+  name: Scalars['String']['output'];
+  /** An object relationship */
+  source_activity?: Maybe<Activities>;
+  source_activity_id?: Maybe<Scalars['bigint']['output']>;
+  sport: Scalars['String']['output'];
+};
+
+
+/** columns and relationships of "segments" */
+export type SegmentsEffortsArgs = {
+  distinct_on?: InputMaybe<Array<Segment_Efforts_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Segment_Efforts_Order_By>>;
+  where?: InputMaybe<Segment_Efforts_Bool_Exp>;
+};
+
+
+/** columns and relationships of "segments" */
+export type SegmentsEfforts_AggregateArgs = {
+  distinct_on?: InputMaybe<Array<Segment_Efforts_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Segment_Efforts_Order_By>>;
+  where?: InputMaybe<Segment_Efforts_Bool_Exp>;
+};
+
+/** aggregated selection of "segments" */
+export type Segments_Aggregate = {
+  __typename?: 'segments_aggregate';
+  aggregate?: Maybe<Segments_Aggregate_Fields>;
+  nodes: Array<Segments>;
+};
+
+/** aggregate fields of "segments" */
+export type Segments_Aggregate_Fields = {
+  __typename?: 'segments_aggregate_fields';
+  avg?: Maybe<Segments_Avg_Fields>;
+  count: Scalars['Int']['output'];
+  max?: Maybe<Segments_Max_Fields>;
+  min?: Maybe<Segments_Min_Fields>;
+  stddev?: Maybe<Segments_Stddev_Fields>;
+  stddev_pop?: Maybe<Segments_Stddev_Pop_Fields>;
+  stddev_samp?: Maybe<Segments_Stddev_Samp_Fields>;
+  sum?: Maybe<Segments_Sum_Fields>;
+  var_pop?: Maybe<Segments_Var_Pop_Fields>;
+  var_samp?: Maybe<Segments_Var_Samp_Fields>;
+  variance?: Maybe<Segments_Variance_Fields>;
+};
+
+
+/** aggregate fields of "segments" */
+export type Segments_Aggregate_FieldsCountArgs = {
+  columns?: InputMaybe<Array<Segments_Select_Column>>;
+  distinct?: InputMaybe<Scalars['Boolean']['input']>;
+};
+
+/** aggregate avg on columns */
+export type Segments_Avg_Fields = {
+  __typename?: 'segments_avg_fields';
+  elevation_delta_m?: Maybe<Scalars['Float']['output']>;
+  elevation_gain_m?: Maybe<Scalars['Float']['output']>;
+  id?: Maybe<Scalars['Float']['output']>;
+  length_m?: Maybe<Scalars['Float']['output']>;
+  source_activity_id?: Maybe<Scalars['Float']['output']>;
+};
+
+/** Boolean expression to filter rows from the table "segments". All fields are combined with a logical 'AND'. */
+export type Segments_Bool_Exp = {
+  _and?: InputMaybe<Array<Segments_Bool_Exp>>;
+  _not?: InputMaybe<Segments_Bool_Exp>;
+  _or?: InputMaybe<Array<Segments_Bool_Exp>>;
+  created_at?: InputMaybe<Timestamptz_Comparison_Exp>;
+  efforts?: InputMaybe<Segment_Efforts_Bool_Exp>;
+  efforts_aggregate?: InputMaybe<Segment_Efforts_Aggregate_Bool_Exp>;
+  elevation_delta_m?: InputMaybe<Float8_Comparison_Exp>;
+  elevation_gain_m?: InputMaybe<Float8_Comparison_Exp>;
+  geom?: InputMaybe<Geometry_Comparison_Exp>;
+  id?: InputMaybe<Bigint_Comparison_Exp>;
+  length_m?: InputMaybe<Float8_Comparison_Exp>;
+  name?: InputMaybe<String_Comparison_Exp>;
+  source_activity?: InputMaybe<Activities_Bool_Exp>;
+  source_activity_id?: InputMaybe<Bigint_Comparison_Exp>;
+  sport?: InputMaybe<String_Comparison_Exp>;
+};
+
+/** unique or primary key constraints on table "segments" */
+export enum Segments_Constraint {
+  /** unique or primary key constraint on columns "id" */
+  SegmentsPkey = 'segments_pkey'
+}
+
+/** input type for incrementing numeric columns in table "segments" */
+export type Segments_Inc_Input = {
+  elevation_delta_m?: InputMaybe<Scalars['float8']['input']>;
+  elevation_gain_m?: InputMaybe<Scalars['float8']['input']>;
+  length_m?: InputMaybe<Scalars['float8']['input']>;
+  source_activity_id?: InputMaybe<Scalars['bigint']['input']>;
+};
+
+/** input type for inserting data into table "segments" */
+export type Segments_Insert_Input = {
+  created_at?: InputMaybe<Scalars['timestamptz']['input']>;
+  efforts?: InputMaybe<Segment_Efforts_Arr_Rel_Insert_Input>;
+  elevation_delta_m?: InputMaybe<Scalars['float8']['input']>;
+  elevation_gain_m?: InputMaybe<Scalars['float8']['input']>;
+  geom?: InputMaybe<Scalars['geometry']['input']>;
+  length_m?: InputMaybe<Scalars['float8']['input']>;
+  name?: InputMaybe<Scalars['String']['input']>;
+  source_activity?: InputMaybe<Activities_Obj_Rel_Insert_Input>;
+  source_activity_id?: InputMaybe<Scalars['bigint']['input']>;
+  sport?: InputMaybe<Scalars['String']['input']>;
+};
+
+/** aggregate max on columns */
+export type Segments_Max_Fields = {
+  __typename?: 'segments_max_fields';
+  created_at?: Maybe<Scalars['timestamptz']['output']>;
+  elevation_delta_m?: Maybe<Scalars['float8']['output']>;
+  elevation_gain_m?: Maybe<Scalars['float8']['output']>;
+  id?: Maybe<Scalars['bigint']['output']>;
+  length_m?: Maybe<Scalars['float8']['output']>;
+  name?: Maybe<Scalars['String']['output']>;
+  source_activity_id?: Maybe<Scalars['bigint']['output']>;
+  sport?: Maybe<Scalars['String']['output']>;
+};
+
+/** aggregate min on columns */
+export type Segments_Min_Fields = {
+  __typename?: 'segments_min_fields';
+  created_at?: Maybe<Scalars['timestamptz']['output']>;
+  elevation_delta_m?: Maybe<Scalars['float8']['output']>;
+  elevation_gain_m?: Maybe<Scalars['float8']['output']>;
+  id?: Maybe<Scalars['bigint']['output']>;
+  length_m?: Maybe<Scalars['float8']['output']>;
+  name?: Maybe<Scalars['String']['output']>;
+  source_activity_id?: Maybe<Scalars['bigint']['output']>;
+  sport?: Maybe<Scalars['String']['output']>;
+};
+
+/** response of any mutation on the table "segments" */
+export type Segments_Mutation_Response = {
+  __typename?: 'segments_mutation_response';
+  /** number of rows affected by the mutation */
+  affected_rows: Scalars['Int']['output'];
+  /** data from the rows affected by the mutation */
+  returning: Array<Segments>;
+};
+
+/** input type for inserting object relation for remote table "segments" */
+export type Segments_Obj_Rel_Insert_Input = {
+  data: Segments_Insert_Input;
+  /** upsert condition */
+  on_conflict?: InputMaybe<Segments_On_Conflict>;
+};
+
+/** on_conflict condition type for table "segments" */
+export type Segments_On_Conflict = {
+  constraint: Segments_Constraint;
+  update_columns?: Array<Segments_Update_Column>;
+  where?: InputMaybe<Segments_Bool_Exp>;
+};
+
+/** Ordering options when selecting data from "segments". */
+export type Segments_Order_By = {
+  created_at?: InputMaybe<Order_By>;
+  efforts_aggregate?: InputMaybe<Segment_Efforts_Aggregate_Order_By>;
+  elevation_delta_m?: InputMaybe<Order_By>;
+  elevation_gain_m?: InputMaybe<Order_By>;
+  geom?: InputMaybe<Order_By>;
+  id?: InputMaybe<Order_By>;
+  length_m?: InputMaybe<Order_By>;
+  name?: InputMaybe<Order_By>;
+  source_activity?: InputMaybe<Activities_Order_By>;
+  source_activity_id?: InputMaybe<Order_By>;
+  sport?: InputMaybe<Order_By>;
+};
+
+/** primary key columns input for table: segments */
+export type Segments_Pk_Columns_Input = {
+  id: Scalars['bigint']['input'];
+};
+
+/** select columns of table "segments" */
+export enum Segments_Select_Column {
+  /** column name */
+  CreatedAt = 'created_at',
+  /** column name */
+  ElevationDeltaM = 'elevation_delta_m',
+  /** column name */
+  ElevationGainM = 'elevation_gain_m',
+  /** column name */
+  Geom = 'geom',
+  /** column name */
+  Id = 'id',
+  /** column name */
+  LengthM = 'length_m',
+  /** column name */
+  Name = 'name',
+  /** column name */
+  SourceActivityId = 'source_activity_id',
+  /** column name */
+  Sport = 'sport'
+}
+
+/** input type for updating data in table "segments" */
+export type Segments_Set_Input = {
+  created_at?: InputMaybe<Scalars['timestamptz']['input']>;
+  elevation_delta_m?: InputMaybe<Scalars['float8']['input']>;
+  elevation_gain_m?: InputMaybe<Scalars['float8']['input']>;
+  geom?: InputMaybe<Scalars['geometry']['input']>;
+  length_m?: InputMaybe<Scalars['float8']['input']>;
+  name?: InputMaybe<Scalars['String']['input']>;
+  source_activity_id?: InputMaybe<Scalars['bigint']['input']>;
+  sport?: InputMaybe<Scalars['String']['input']>;
+};
+
+/** aggregate stddev on columns */
+export type Segments_Stddev_Fields = {
+  __typename?: 'segments_stddev_fields';
+  elevation_delta_m?: Maybe<Scalars['Float']['output']>;
+  elevation_gain_m?: Maybe<Scalars['Float']['output']>;
+  id?: Maybe<Scalars['Float']['output']>;
+  length_m?: Maybe<Scalars['Float']['output']>;
+  source_activity_id?: Maybe<Scalars['Float']['output']>;
+};
+
+/** aggregate stddev_pop on columns */
+export type Segments_Stddev_Pop_Fields = {
+  __typename?: 'segments_stddev_pop_fields';
+  elevation_delta_m?: Maybe<Scalars['Float']['output']>;
+  elevation_gain_m?: Maybe<Scalars['Float']['output']>;
+  id?: Maybe<Scalars['Float']['output']>;
+  length_m?: Maybe<Scalars['Float']['output']>;
+  source_activity_id?: Maybe<Scalars['Float']['output']>;
+};
+
+/** aggregate stddev_samp on columns */
+export type Segments_Stddev_Samp_Fields = {
+  __typename?: 'segments_stddev_samp_fields';
+  elevation_delta_m?: Maybe<Scalars['Float']['output']>;
+  elevation_gain_m?: Maybe<Scalars['Float']['output']>;
+  id?: Maybe<Scalars['Float']['output']>;
+  length_m?: Maybe<Scalars['Float']['output']>;
+  source_activity_id?: Maybe<Scalars['Float']['output']>;
+};
+
+/** Streaming cursor of the table "segments" */
+export type Segments_Stream_Cursor_Input = {
+  /** Stream column input with initial value */
+  initial_value: Segments_Stream_Cursor_Value_Input;
+  /** cursor ordering */
+  ordering?: InputMaybe<Cursor_Ordering>;
+};
+
+/** Initial value of the column from where the streaming should start */
+export type Segments_Stream_Cursor_Value_Input = {
+  created_at?: InputMaybe<Scalars['timestamptz']['input']>;
+  elevation_delta_m?: InputMaybe<Scalars['float8']['input']>;
+  elevation_gain_m?: InputMaybe<Scalars['float8']['input']>;
+  geom?: InputMaybe<Scalars['geometry']['input']>;
+  id?: InputMaybe<Scalars['bigint']['input']>;
+  length_m?: InputMaybe<Scalars['float8']['input']>;
+  name?: InputMaybe<Scalars['String']['input']>;
+  source_activity_id?: InputMaybe<Scalars['bigint']['input']>;
+  sport?: InputMaybe<Scalars['String']['input']>;
+};
+
+/** aggregate sum on columns */
+export type Segments_Sum_Fields = {
+  __typename?: 'segments_sum_fields';
+  elevation_delta_m?: Maybe<Scalars['float8']['output']>;
+  elevation_gain_m?: Maybe<Scalars['float8']['output']>;
+  id?: Maybe<Scalars['bigint']['output']>;
+  length_m?: Maybe<Scalars['float8']['output']>;
+  source_activity_id?: Maybe<Scalars['bigint']['output']>;
+};
+
+/** update columns of table "segments" */
+export enum Segments_Update_Column {
+  /** column name */
+  CreatedAt = 'created_at',
+  /** column name */
+  ElevationDeltaM = 'elevation_delta_m',
+  /** column name */
+  ElevationGainM = 'elevation_gain_m',
+  /** column name */
+  Geom = 'geom',
+  /** column name */
+  LengthM = 'length_m',
+  /** column name */
+  Name = 'name',
+  /** column name */
+  SourceActivityId = 'source_activity_id',
+  /** column name */
+  Sport = 'sport'
+}
+
+export type Segments_Updates = {
+  /** increments the numeric columns with given value of the filtered values */
+  _inc?: InputMaybe<Segments_Inc_Input>;
+  /** sets the columns of the filtered rows to the given values */
+  _set?: InputMaybe<Segments_Set_Input>;
+  /** filter the rows which have to be updated */
+  where: Segments_Bool_Exp;
+};
+
+/** aggregate var_pop on columns */
+export type Segments_Var_Pop_Fields = {
+  __typename?: 'segments_var_pop_fields';
+  elevation_delta_m?: Maybe<Scalars['Float']['output']>;
+  elevation_gain_m?: Maybe<Scalars['Float']['output']>;
+  id?: Maybe<Scalars['Float']['output']>;
+  length_m?: Maybe<Scalars['Float']['output']>;
+  source_activity_id?: Maybe<Scalars['Float']['output']>;
+};
+
+/** aggregate var_samp on columns */
+export type Segments_Var_Samp_Fields = {
+  __typename?: 'segments_var_samp_fields';
+  elevation_delta_m?: Maybe<Scalars['Float']['output']>;
+  elevation_gain_m?: Maybe<Scalars['Float']['output']>;
+  id?: Maybe<Scalars['Float']['output']>;
+  length_m?: Maybe<Scalars['Float']['output']>;
+  source_activity_id?: Maybe<Scalars['Float']['output']>;
+};
+
+/** aggregate variance on columns */
+export type Segments_Variance_Fields = {
+  __typename?: 'segments_variance_fields';
+  elevation_delta_m?: Maybe<Scalars['Float']['output']>;
+  elevation_gain_m?: Maybe<Scalars['Float']['output']>;
+  id?: Maybe<Scalars['Float']['output']>;
+  length_m?: Maybe<Scalars['Float']['output']>;
+  source_activity_id?: Maybe<Scalars['Float']['output']>;
 };
 
 /** columns and relationships of "shoes" */
@@ -13201,6 +15069,30 @@ export type Subscription_Root = {
   races_by_pk?: Maybe<Races>;
   /** fetch data from the table in a streaming manner: "races" */
   races_stream: Array<Races>;
+  /** fetch data from the table: "seasons" */
+  seasons: Array<Seasons>;
+  /** fetch aggregated fields from the table: "seasons" */
+  seasons_aggregate: Seasons_Aggregate;
+  /** fetch data from the table: "seasons" using primary key columns */
+  seasons_by_pk?: Maybe<Seasons>;
+  /** fetch data from the table in a streaming manner: "seasons" */
+  seasons_stream: Array<Seasons>;
+  /** An array relationship */
+  segment_efforts: Array<Segment_Efforts>;
+  /** An aggregate relationship */
+  segment_efforts_aggregate: Segment_Efforts_Aggregate;
+  /** fetch data from the table: "segment_efforts" using primary key columns */
+  segment_efforts_by_pk?: Maybe<Segment_Efforts>;
+  /** fetch data from the table in a streaming manner: "segment_efforts" */
+  segment_efforts_stream: Array<Segment_Efforts>;
+  /** fetch data from the table: "segments" */
+  segments: Array<Segments>;
+  /** fetch aggregated fields from the table: "segments" */
+  segments_aggregate: Segments_Aggregate;
+  /** fetch data from the table: "segments" using primary key columns */
+  segments_by_pk?: Maybe<Segments>;
+  /** fetch data from the table in a streaming manner: "segments" */
+  segments_stream: Array<Segments>;
   /** An array relationship */
   shoes: Array<Shoes>;
   /** An aggregate relationship */
@@ -13225,6 +15117,22 @@ export type Subscription_Root = {
   sports_by_pk?: Maybe<Sports>;
   /** fetch data from the table in a streaming manner: "sports" */
   sports_stream: Array<Sports>;
+  /** An array relationship */
+  training_blocks: Array<Training_Blocks>;
+  /** An aggregate relationship */
+  training_blocks_aggregate: Training_Blocks_Aggregate;
+  /** fetch data from the table: "training_blocks" using primary key columns */
+  training_blocks_by_pk?: Maybe<Training_Blocks>;
+  /** fetch data from the table in a streaming manner: "training_blocks" */
+  training_blocks_stream: Array<Training_Blocks>;
+  /** fetch data from the table: "training_periods" */
+  training_periods: Array<Training_Periods>;
+  /** fetch aggregated fields from the table: "training_periods" */
+  training_periods_aggregate: Training_Periods_Aggregate;
+  /** fetch data from the table: "training_periods" using primary key columns */
+  training_periods_by_pk?: Maybe<Training_Periods>;
+  /** fetch data from the table in a streaming manner: "training_periods" */
+  training_periods_stream: Array<Training_Periods>;
   /** fetch data from the table: "training_readiness" */
   training_readiness: Array<Training_Readiness>;
   /** fetch aggregated fields from the table: "training_readiness" */
@@ -13233,6 +15141,14 @@ export type Subscription_Root = {
   training_readiness_by_pk?: Maybe<Training_Readiness>;
   /** fetch data from the table in a streaming manner: "training_readiness" */
   training_readiness_stream: Array<Training_Readiness>;
+  /** fetch data from the table: "training_weeks" */
+  training_weeks: Array<Training_Weeks>;
+  /** fetch aggregated fields from the table: "training_weeks" */
+  training_weeks_aggregate: Training_Weeks_Aggregate;
+  /** fetch data from the table: "training_weeks" using primary key columns */
+  training_weeks_by_pk?: Maybe<Training_Weeks>;
+  /** fetch data from the table in a streaming manner: "training_weeks" */
+  training_weeks_stream: Array<Training_Weeks>;
   /** fetch data from the table: "auth.users" using primary key columns */
   user?: Maybe<Users>;
   /** fetch data from the table: "auth.users" */
@@ -14089,6 +16005,96 @@ export type Subscription_RootRaces_StreamArgs = {
 };
 
 
+export type Subscription_RootSeasonsArgs = {
+  distinct_on?: InputMaybe<Array<Seasons_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Seasons_Order_By>>;
+  where?: InputMaybe<Seasons_Bool_Exp>;
+};
+
+
+export type Subscription_RootSeasons_AggregateArgs = {
+  distinct_on?: InputMaybe<Array<Seasons_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Seasons_Order_By>>;
+  where?: InputMaybe<Seasons_Bool_Exp>;
+};
+
+
+export type Subscription_RootSeasons_By_PkArgs = {
+  id: Scalars['bigint']['input'];
+};
+
+
+export type Subscription_RootSeasons_StreamArgs = {
+  batch_size: Scalars['Int']['input'];
+  cursor: Array<InputMaybe<Seasons_Stream_Cursor_Input>>;
+  where?: InputMaybe<Seasons_Bool_Exp>;
+};
+
+
+export type Subscription_RootSegment_EffortsArgs = {
+  distinct_on?: InputMaybe<Array<Segment_Efforts_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Segment_Efforts_Order_By>>;
+  where?: InputMaybe<Segment_Efforts_Bool_Exp>;
+};
+
+
+export type Subscription_RootSegment_Efforts_AggregateArgs = {
+  distinct_on?: InputMaybe<Array<Segment_Efforts_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Segment_Efforts_Order_By>>;
+  where?: InputMaybe<Segment_Efforts_Bool_Exp>;
+};
+
+
+export type Subscription_RootSegment_Efforts_By_PkArgs = {
+  id: Scalars['bigint']['input'];
+};
+
+
+export type Subscription_RootSegment_Efforts_StreamArgs = {
+  batch_size: Scalars['Int']['input'];
+  cursor: Array<InputMaybe<Segment_Efforts_Stream_Cursor_Input>>;
+  where?: InputMaybe<Segment_Efforts_Bool_Exp>;
+};
+
+
+export type Subscription_RootSegmentsArgs = {
+  distinct_on?: InputMaybe<Array<Segments_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Segments_Order_By>>;
+  where?: InputMaybe<Segments_Bool_Exp>;
+};
+
+
+export type Subscription_RootSegments_AggregateArgs = {
+  distinct_on?: InputMaybe<Array<Segments_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Segments_Order_By>>;
+  where?: InputMaybe<Segments_Bool_Exp>;
+};
+
+
+export type Subscription_RootSegments_By_PkArgs = {
+  id: Scalars['bigint']['input'];
+};
+
+
+export type Subscription_RootSegments_StreamArgs = {
+  batch_size: Scalars['Int']['input'];
+  cursor: Array<InputMaybe<Segments_Stream_Cursor_Input>>;
+  where?: InputMaybe<Segments_Bool_Exp>;
+};
+
+
 export type Subscription_RootShoesArgs = {
   distinct_on?: InputMaybe<Array<Shoes_Select_Column>>;
   limit?: InputMaybe<Scalars['Int']['input']>;
@@ -14179,6 +16185,66 @@ export type Subscription_RootSports_StreamArgs = {
 };
 
 
+export type Subscription_RootTraining_BlocksArgs = {
+  distinct_on?: InputMaybe<Array<Training_Blocks_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Training_Blocks_Order_By>>;
+  where?: InputMaybe<Training_Blocks_Bool_Exp>;
+};
+
+
+export type Subscription_RootTraining_Blocks_AggregateArgs = {
+  distinct_on?: InputMaybe<Array<Training_Blocks_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Training_Blocks_Order_By>>;
+  where?: InputMaybe<Training_Blocks_Bool_Exp>;
+};
+
+
+export type Subscription_RootTraining_Blocks_By_PkArgs = {
+  id: Scalars['bigint']['input'];
+};
+
+
+export type Subscription_RootTraining_Blocks_StreamArgs = {
+  batch_size: Scalars['Int']['input'];
+  cursor: Array<InputMaybe<Training_Blocks_Stream_Cursor_Input>>;
+  where?: InputMaybe<Training_Blocks_Bool_Exp>;
+};
+
+
+export type Subscription_RootTraining_PeriodsArgs = {
+  distinct_on?: InputMaybe<Array<Training_Periods_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Training_Periods_Order_By>>;
+  where?: InputMaybe<Training_Periods_Bool_Exp>;
+};
+
+
+export type Subscription_RootTraining_Periods_AggregateArgs = {
+  distinct_on?: InputMaybe<Array<Training_Periods_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Training_Periods_Order_By>>;
+  where?: InputMaybe<Training_Periods_Bool_Exp>;
+};
+
+
+export type Subscription_RootTraining_Periods_By_PkArgs = {
+  id: Scalars['bigint']['input'];
+};
+
+
+export type Subscription_RootTraining_Periods_StreamArgs = {
+  batch_size: Scalars['Int']['input'];
+  cursor: Array<InputMaybe<Training_Periods_Stream_Cursor_Input>>;
+  where?: InputMaybe<Training_Periods_Bool_Exp>;
+};
+
+
 export type Subscription_RootTraining_ReadinessArgs = {
   distinct_on?: InputMaybe<Array<Training_Readiness_Select_Column>>;
   limit?: InputMaybe<Scalars['Int']['input']>;
@@ -14206,6 +16272,36 @@ export type Subscription_RootTraining_Readiness_StreamArgs = {
   batch_size: Scalars['Int']['input'];
   cursor: Array<InputMaybe<Training_Readiness_Stream_Cursor_Input>>;
   where?: InputMaybe<Training_Readiness_Bool_Exp>;
+};
+
+
+export type Subscription_RootTraining_WeeksArgs = {
+  distinct_on?: InputMaybe<Array<Training_Weeks_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Training_Weeks_Order_By>>;
+  where?: InputMaybe<Training_Weeks_Bool_Exp>;
+};
+
+
+export type Subscription_RootTraining_Weeks_AggregateArgs = {
+  distinct_on?: InputMaybe<Array<Training_Weeks_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Training_Weeks_Order_By>>;
+  where?: InputMaybe<Training_Weeks_Bool_Exp>;
+};
+
+
+export type Subscription_RootTraining_Weeks_By_PkArgs = {
+  start_week: Scalars['date']['input'];
+};
+
+
+export type Subscription_RootTraining_Weeks_StreamArgs = {
+  batch_size: Scalars['Int']['input'];
+  cursor: Array<InputMaybe<Training_Weeks_Stream_Cursor_Input>>;
+  where?: InputMaybe<Training_Weeks_Bool_Exp>;
 };
 
 
@@ -14339,6 +16435,620 @@ export type Timestamptz_Comparison_Exp = {
   _lte?: InputMaybe<Scalars['timestamptz']['input']>;
   _neq?: InputMaybe<Scalars['timestamptz']['input']>;
   _nin?: InputMaybe<Array<Scalars['timestamptz']['input']>>;
+};
+
+/** columns and relationships of "training_blocks" */
+export type Training_Blocks = {
+  __typename?: 'training_blocks';
+  end_week: Scalars['date']['output'];
+  id: Scalars['bigint']['output'];
+  intention?: Maybe<Scalars['String']['output']>;
+  name: Scalars['String']['output'];
+  /** An object relationship */
+  period: Training_Periods;
+  period_id: Scalars['bigint']['output'];
+  /** An object relationship */
+  season: Seasons;
+  season_id: Scalars['bigint']['output'];
+  start_week: Scalars['date']['output'];
+};
+
+/** aggregated selection of "training_blocks" */
+export type Training_Blocks_Aggregate = {
+  __typename?: 'training_blocks_aggregate';
+  aggregate?: Maybe<Training_Blocks_Aggregate_Fields>;
+  nodes: Array<Training_Blocks>;
+};
+
+export type Training_Blocks_Aggregate_Bool_Exp = {
+  count?: InputMaybe<Training_Blocks_Aggregate_Bool_Exp_Count>;
+};
+
+export type Training_Blocks_Aggregate_Bool_Exp_Count = {
+  arguments?: InputMaybe<Array<Training_Blocks_Select_Column>>;
+  distinct?: InputMaybe<Scalars['Boolean']['input']>;
+  filter?: InputMaybe<Training_Blocks_Bool_Exp>;
+  predicate: Int_Comparison_Exp;
+};
+
+/** aggregate fields of "training_blocks" */
+export type Training_Blocks_Aggregate_Fields = {
+  __typename?: 'training_blocks_aggregate_fields';
+  avg?: Maybe<Training_Blocks_Avg_Fields>;
+  count: Scalars['Int']['output'];
+  max?: Maybe<Training_Blocks_Max_Fields>;
+  min?: Maybe<Training_Blocks_Min_Fields>;
+  stddev?: Maybe<Training_Blocks_Stddev_Fields>;
+  stddev_pop?: Maybe<Training_Blocks_Stddev_Pop_Fields>;
+  stddev_samp?: Maybe<Training_Blocks_Stddev_Samp_Fields>;
+  sum?: Maybe<Training_Blocks_Sum_Fields>;
+  var_pop?: Maybe<Training_Blocks_Var_Pop_Fields>;
+  var_samp?: Maybe<Training_Blocks_Var_Samp_Fields>;
+  variance?: Maybe<Training_Blocks_Variance_Fields>;
+};
+
+
+/** aggregate fields of "training_blocks" */
+export type Training_Blocks_Aggregate_FieldsCountArgs = {
+  columns?: InputMaybe<Array<Training_Blocks_Select_Column>>;
+  distinct?: InputMaybe<Scalars['Boolean']['input']>;
+};
+
+/** order by aggregate values of table "training_blocks" */
+export type Training_Blocks_Aggregate_Order_By = {
+  avg?: InputMaybe<Training_Blocks_Avg_Order_By>;
+  count?: InputMaybe<Order_By>;
+  max?: InputMaybe<Training_Blocks_Max_Order_By>;
+  min?: InputMaybe<Training_Blocks_Min_Order_By>;
+  stddev?: InputMaybe<Training_Blocks_Stddev_Order_By>;
+  stddev_pop?: InputMaybe<Training_Blocks_Stddev_Pop_Order_By>;
+  stddev_samp?: InputMaybe<Training_Blocks_Stddev_Samp_Order_By>;
+  sum?: InputMaybe<Training_Blocks_Sum_Order_By>;
+  var_pop?: InputMaybe<Training_Blocks_Var_Pop_Order_By>;
+  var_samp?: InputMaybe<Training_Blocks_Var_Samp_Order_By>;
+  variance?: InputMaybe<Training_Blocks_Variance_Order_By>;
+};
+
+/** input type for inserting array relation for remote table "training_blocks" */
+export type Training_Blocks_Arr_Rel_Insert_Input = {
+  data: Array<Training_Blocks_Insert_Input>;
+  /** upsert condition */
+  on_conflict?: InputMaybe<Training_Blocks_On_Conflict>;
+};
+
+/** aggregate avg on columns */
+export type Training_Blocks_Avg_Fields = {
+  __typename?: 'training_blocks_avg_fields';
+  id?: Maybe<Scalars['Float']['output']>;
+  period_id?: Maybe<Scalars['Float']['output']>;
+  season_id?: Maybe<Scalars['Float']['output']>;
+};
+
+/** order by avg() on columns of table "training_blocks" */
+export type Training_Blocks_Avg_Order_By = {
+  id?: InputMaybe<Order_By>;
+  period_id?: InputMaybe<Order_By>;
+  season_id?: InputMaybe<Order_By>;
+};
+
+/** Boolean expression to filter rows from the table "training_blocks". All fields are combined with a logical 'AND'. */
+export type Training_Blocks_Bool_Exp = {
+  _and?: InputMaybe<Array<Training_Blocks_Bool_Exp>>;
+  _not?: InputMaybe<Training_Blocks_Bool_Exp>;
+  _or?: InputMaybe<Array<Training_Blocks_Bool_Exp>>;
+  end_week?: InputMaybe<Date_Comparison_Exp>;
+  id?: InputMaybe<Bigint_Comparison_Exp>;
+  intention?: InputMaybe<String_Comparison_Exp>;
+  name?: InputMaybe<String_Comparison_Exp>;
+  period?: InputMaybe<Training_Periods_Bool_Exp>;
+  period_id?: InputMaybe<Bigint_Comparison_Exp>;
+  season?: InputMaybe<Seasons_Bool_Exp>;
+  season_id?: InputMaybe<Bigint_Comparison_Exp>;
+  start_week?: InputMaybe<Date_Comparison_Exp>;
+};
+
+/** unique or primary key constraints on table "training_blocks" */
+export enum Training_Blocks_Constraint {
+  /** unique or primary key constraint on columns "id" */
+  TrainingBlocksPkey = 'training_blocks_pkey'
+}
+
+/** input type for incrementing numeric columns in table "training_blocks" */
+export type Training_Blocks_Inc_Input = {
+  period_id?: InputMaybe<Scalars['bigint']['input']>;
+  season_id?: InputMaybe<Scalars['bigint']['input']>;
+};
+
+/** input type for inserting data into table "training_blocks" */
+export type Training_Blocks_Insert_Input = {
+  end_week?: InputMaybe<Scalars['date']['input']>;
+  intention?: InputMaybe<Scalars['String']['input']>;
+  name?: InputMaybe<Scalars['String']['input']>;
+  period?: InputMaybe<Training_Periods_Obj_Rel_Insert_Input>;
+  period_id?: InputMaybe<Scalars['bigint']['input']>;
+  season?: InputMaybe<Seasons_Obj_Rel_Insert_Input>;
+  season_id?: InputMaybe<Scalars['bigint']['input']>;
+  start_week?: InputMaybe<Scalars['date']['input']>;
+};
+
+/** aggregate max on columns */
+export type Training_Blocks_Max_Fields = {
+  __typename?: 'training_blocks_max_fields';
+  end_week?: Maybe<Scalars['date']['output']>;
+  id?: Maybe<Scalars['bigint']['output']>;
+  intention?: Maybe<Scalars['String']['output']>;
+  name?: Maybe<Scalars['String']['output']>;
+  period_id?: Maybe<Scalars['bigint']['output']>;
+  season_id?: Maybe<Scalars['bigint']['output']>;
+  start_week?: Maybe<Scalars['date']['output']>;
+};
+
+/** order by max() on columns of table "training_blocks" */
+export type Training_Blocks_Max_Order_By = {
+  end_week?: InputMaybe<Order_By>;
+  id?: InputMaybe<Order_By>;
+  intention?: InputMaybe<Order_By>;
+  name?: InputMaybe<Order_By>;
+  period_id?: InputMaybe<Order_By>;
+  season_id?: InputMaybe<Order_By>;
+  start_week?: InputMaybe<Order_By>;
+};
+
+/** aggregate min on columns */
+export type Training_Blocks_Min_Fields = {
+  __typename?: 'training_blocks_min_fields';
+  end_week?: Maybe<Scalars['date']['output']>;
+  id?: Maybe<Scalars['bigint']['output']>;
+  intention?: Maybe<Scalars['String']['output']>;
+  name?: Maybe<Scalars['String']['output']>;
+  period_id?: Maybe<Scalars['bigint']['output']>;
+  season_id?: Maybe<Scalars['bigint']['output']>;
+  start_week?: Maybe<Scalars['date']['output']>;
+};
+
+/** order by min() on columns of table "training_blocks" */
+export type Training_Blocks_Min_Order_By = {
+  end_week?: InputMaybe<Order_By>;
+  id?: InputMaybe<Order_By>;
+  intention?: InputMaybe<Order_By>;
+  name?: InputMaybe<Order_By>;
+  period_id?: InputMaybe<Order_By>;
+  season_id?: InputMaybe<Order_By>;
+  start_week?: InputMaybe<Order_By>;
+};
+
+/** response of any mutation on the table "training_blocks" */
+export type Training_Blocks_Mutation_Response = {
+  __typename?: 'training_blocks_mutation_response';
+  /** number of rows affected by the mutation */
+  affected_rows: Scalars['Int']['output'];
+  /** data from the rows affected by the mutation */
+  returning: Array<Training_Blocks>;
+};
+
+/** on_conflict condition type for table "training_blocks" */
+export type Training_Blocks_On_Conflict = {
+  constraint: Training_Blocks_Constraint;
+  update_columns?: Array<Training_Blocks_Update_Column>;
+  where?: InputMaybe<Training_Blocks_Bool_Exp>;
+};
+
+/** Ordering options when selecting data from "training_blocks". */
+export type Training_Blocks_Order_By = {
+  end_week?: InputMaybe<Order_By>;
+  id?: InputMaybe<Order_By>;
+  intention?: InputMaybe<Order_By>;
+  name?: InputMaybe<Order_By>;
+  period?: InputMaybe<Training_Periods_Order_By>;
+  period_id?: InputMaybe<Order_By>;
+  season?: InputMaybe<Seasons_Order_By>;
+  season_id?: InputMaybe<Order_By>;
+  start_week?: InputMaybe<Order_By>;
+};
+
+/** primary key columns input for table: training_blocks */
+export type Training_Blocks_Pk_Columns_Input = {
+  id: Scalars['bigint']['input'];
+};
+
+/** select columns of table "training_blocks" */
+export enum Training_Blocks_Select_Column {
+  /** column name */
+  EndWeek = 'end_week',
+  /** column name */
+  Id = 'id',
+  /** column name */
+  Intention = 'intention',
+  /** column name */
+  Name = 'name',
+  /** column name */
+  PeriodId = 'period_id',
+  /** column name */
+  SeasonId = 'season_id',
+  /** column name */
+  StartWeek = 'start_week'
+}
+
+/** input type for updating data in table "training_blocks" */
+export type Training_Blocks_Set_Input = {
+  end_week?: InputMaybe<Scalars['date']['input']>;
+  intention?: InputMaybe<Scalars['String']['input']>;
+  name?: InputMaybe<Scalars['String']['input']>;
+  period_id?: InputMaybe<Scalars['bigint']['input']>;
+  season_id?: InputMaybe<Scalars['bigint']['input']>;
+  start_week?: InputMaybe<Scalars['date']['input']>;
+};
+
+/** aggregate stddev on columns */
+export type Training_Blocks_Stddev_Fields = {
+  __typename?: 'training_blocks_stddev_fields';
+  id?: Maybe<Scalars['Float']['output']>;
+  period_id?: Maybe<Scalars['Float']['output']>;
+  season_id?: Maybe<Scalars['Float']['output']>;
+};
+
+/** order by stddev() on columns of table "training_blocks" */
+export type Training_Blocks_Stddev_Order_By = {
+  id?: InputMaybe<Order_By>;
+  period_id?: InputMaybe<Order_By>;
+  season_id?: InputMaybe<Order_By>;
+};
+
+/** aggregate stddev_pop on columns */
+export type Training_Blocks_Stddev_Pop_Fields = {
+  __typename?: 'training_blocks_stddev_pop_fields';
+  id?: Maybe<Scalars['Float']['output']>;
+  period_id?: Maybe<Scalars['Float']['output']>;
+  season_id?: Maybe<Scalars['Float']['output']>;
+};
+
+/** order by stddev_pop() on columns of table "training_blocks" */
+export type Training_Blocks_Stddev_Pop_Order_By = {
+  id?: InputMaybe<Order_By>;
+  period_id?: InputMaybe<Order_By>;
+  season_id?: InputMaybe<Order_By>;
+};
+
+/** aggregate stddev_samp on columns */
+export type Training_Blocks_Stddev_Samp_Fields = {
+  __typename?: 'training_blocks_stddev_samp_fields';
+  id?: Maybe<Scalars['Float']['output']>;
+  period_id?: Maybe<Scalars['Float']['output']>;
+  season_id?: Maybe<Scalars['Float']['output']>;
+};
+
+/** order by stddev_samp() on columns of table "training_blocks" */
+export type Training_Blocks_Stddev_Samp_Order_By = {
+  id?: InputMaybe<Order_By>;
+  period_id?: InputMaybe<Order_By>;
+  season_id?: InputMaybe<Order_By>;
+};
+
+/** Streaming cursor of the table "training_blocks" */
+export type Training_Blocks_Stream_Cursor_Input = {
+  /** Stream column input with initial value */
+  initial_value: Training_Blocks_Stream_Cursor_Value_Input;
+  /** cursor ordering */
+  ordering?: InputMaybe<Cursor_Ordering>;
+};
+
+/** Initial value of the column from where the streaming should start */
+export type Training_Blocks_Stream_Cursor_Value_Input = {
+  end_week?: InputMaybe<Scalars['date']['input']>;
+  id?: InputMaybe<Scalars['bigint']['input']>;
+  intention?: InputMaybe<Scalars['String']['input']>;
+  name?: InputMaybe<Scalars['String']['input']>;
+  period_id?: InputMaybe<Scalars['bigint']['input']>;
+  season_id?: InputMaybe<Scalars['bigint']['input']>;
+  start_week?: InputMaybe<Scalars['date']['input']>;
+};
+
+/** aggregate sum on columns */
+export type Training_Blocks_Sum_Fields = {
+  __typename?: 'training_blocks_sum_fields';
+  id?: Maybe<Scalars['bigint']['output']>;
+  period_id?: Maybe<Scalars['bigint']['output']>;
+  season_id?: Maybe<Scalars['bigint']['output']>;
+};
+
+/** order by sum() on columns of table "training_blocks" */
+export type Training_Blocks_Sum_Order_By = {
+  id?: InputMaybe<Order_By>;
+  period_id?: InputMaybe<Order_By>;
+  season_id?: InputMaybe<Order_By>;
+};
+
+/** update columns of table "training_blocks" */
+export enum Training_Blocks_Update_Column {
+  /** column name */
+  EndWeek = 'end_week',
+  /** column name */
+  Intention = 'intention',
+  /** column name */
+  Name = 'name',
+  /** column name */
+  PeriodId = 'period_id',
+  /** column name */
+  SeasonId = 'season_id',
+  /** column name */
+  StartWeek = 'start_week'
+}
+
+export type Training_Blocks_Updates = {
+  /** increments the numeric columns with given value of the filtered values */
+  _inc?: InputMaybe<Training_Blocks_Inc_Input>;
+  /** sets the columns of the filtered rows to the given values */
+  _set?: InputMaybe<Training_Blocks_Set_Input>;
+  /** filter the rows which have to be updated */
+  where: Training_Blocks_Bool_Exp;
+};
+
+/** aggregate var_pop on columns */
+export type Training_Blocks_Var_Pop_Fields = {
+  __typename?: 'training_blocks_var_pop_fields';
+  id?: Maybe<Scalars['Float']['output']>;
+  period_id?: Maybe<Scalars['Float']['output']>;
+  season_id?: Maybe<Scalars['Float']['output']>;
+};
+
+/** order by var_pop() on columns of table "training_blocks" */
+export type Training_Blocks_Var_Pop_Order_By = {
+  id?: InputMaybe<Order_By>;
+  period_id?: InputMaybe<Order_By>;
+  season_id?: InputMaybe<Order_By>;
+};
+
+/** aggregate var_samp on columns */
+export type Training_Blocks_Var_Samp_Fields = {
+  __typename?: 'training_blocks_var_samp_fields';
+  id?: Maybe<Scalars['Float']['output']>;
+  period_id?: Maybe<Scalars['Float']['output']>;
+  season_id?: Maybe<Scalars['Float']['output']>;
+};
+
+/** order by var_samp() on columns of table "training_blocks" */
+export type Training_Blocks_Var_Samp_Order_By = {
+  id?: InputMaybe<Order_By>;
+  period_id?: InputMaybe<Order_By>;
+  season_id?: InputMaybe<Order_By>;
+};
+
+/** aggregate variance on columns */
+export type Training_Blocks_Variance_Fields = {
+  __typename?: 'training_blocks_variance_fields';
+  id?: Maybe<Scalars['Float']['output']>;
+  period_id?: Maybe<Scalars['Float']['output']>;
+  season_id?: Maybe<Scalars['Float']['output']>;
+};
+
+/** order by variance() on columns of table "training_blocks" */
+export type Training_Blocks_Variance_Order_By = {
+  id?: InputMaybe<Order_By>;
+  period_id?: InputMaybe<Order_By>;
+  season_id?: InputMaybe<Order_By>;
+};
+
+/** columns and relationships of "training_periods" */
+export type Training_Periods = {
+  __typename?: 'training_periods';
+  id: Scalars['bigint']['output'];
+  name: Scalars['String']['output'];
+  /** An array relationship */
+  training_blocks: Array<Training_Blocks>;
+  /** An aggregate relationship */
+  training_blocks_aggregate: Training_Blocks_Aggregate;
+};
+
+
+/** columns and relationships of "training_periods" */
+export type Training_PeriodsTraining_BlocksArgs = {
+  distinct_on?: InputMaybe<Array<Training_Blocks_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Training_Blocks_Order_By>>;
+  where?: InputMaybe<Training_Blocks_Bool_Exp>;
+};
+
+
+/** columns and relationships of "training_periods" */
+export type Training_PeriodsTraining_Blocks_AggregateArgs = {
+  distinct_on?: InputMaybe<Array<Training_Blocks_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Training_Blocks_Order_By>>;
+  where?: InputMaybe<Training_Blocks_Bool_Exp>;
+};
+
+/** aggregated selection of "training_periods" */
+export type Training_Periods_Aggregate = {
+  __typename?: 'training_periods_aggregate';
+  aggregate?: Maybe<Training_Periods_Aggregate_Fields>;
+  nodes: Array<Training_Periods>;
+};
+
+/** aggregate fields of "training_periods" */
+export type Training_Periods_Aggregate_Fields = {
+  __typename?: 'training_periods_aggregate_fields';
+  avg?: Maybe<Training_Periods_Avg_Fields>;
+  count: Scalars['Int']['output'];
+  max?: Maybe<Training_Periods_Max_Fields>;
+  min?: Maybe<Training_Periods_Min_Fields>;
+  stddev?: Maybe<Training_Periods_Stddev_Fields>;
+  stddev_pop?: Maybe<Training_Periods_Stddev_Pop_Fields>;
+  stddev_samp?: Maybe<Training_Periods_Stddev_Samp_Fields>;
+  sum?: Maybe<Training_Periods_Sum_Fields>;
+  var_pop?: Maybe<Training_Periods_Var_Pop_Fields>;
+  var_samp?: Maybe<Training_Periods_Var_Samp_Fields>;
+  variance?: Maybe<Training_Periods_Variance_Fields>;
+};
+
+
+/** aggregate fields of "training_periods" */
+export type Training_Periods_Aggregate_FieldsCountArgs = {
+  columns?: InputMaybe<Array<Training_Periods_Select_Column>>;
+  distinct?: InputMaybe<Scalars['Boolean']['input']>;
+};
+
+/** aggregate avg on columns */
+export type Training_Periods_Avg_Fields = {
+  __typename?: 'training_periods_avg_fields';
+  id?: Maybe<Scalars['Float']['output']>;
+};
+
+/** Boolean expression to filter rows from the table "training_periods". All fields are combined with a logical 'AND'. */
+export type Training_Periods_Bool_Exp = {
+  _and?: InputMaybe<Array<Training_Periods_Bool_Exp>>;
+  _not?: InputMaybe<Training_Periods_Bool_Exp>;
+  _or?: InputMaybe<Array<Training_Periods_Bool_Exp>>;
+  id?: InputMaybe<Bigint_Comparison_Exp>;
+  name?: InputMaybe<String_Comparison_Exp>;
+  training_blocks?: InputMaybe<Training_Blocks_Bool_Exp>;
+  training_blocks_aggregate?: InputMaybe<Training_Blocks_Aggregate_Bool_Exp>;
+};
+
+/** unique or primary key constraints on table "training_periods" */
+export enum Training_Periods_Constraint {
+  /** unique or primary key constraint on columns "name" */
+  BlockTypesNameKey = 'block_types_name_key',
+  /** unique or primary key constraint on columns "id" */
+  BlockTypesPkey = 'block_types_pkey'
+}
+
+/** input type for inserting data into table "training_periods" */
+export type Training_Periods_Insert_Input = {
+  name?: InputMaybe<Scalars['String']['input']>;
+  training_blocks?: InputMaybe<Training_Blocks_Arr_Rel_Insert_Input>;
+};
+
+/** aggregate max on columns */
+export type Training_Periods_Max_Fields = {
+  __typename?: 'training_periods_max_fields';
+  id?: Maybe<Scalars['bigint']['output']>;
+  name?: Maybe<Scalars['String']['output']>;
+};
+
+/** aggregate min on columns */
+export type Training_Periods_Min_Fields = {
+  __typename?: 'training_periods_min_fields';
+  id?: Maybe<Scalars['bigint']['output']>;
+  name?: Maybe<Scalars['String']['output']>;
+};
+
+/** response of any mutation on the table "training_periods" */
+export type Training_Periods_Mutation_Response = {
+  __typename?: 'training_periods_mutation_response';
+  /** number of rows affected by the mutation */
+  affected_rows: Scalars['Int']['output'];
+  /** data from the rows affected by the mutation */
+  returning: Array<Training_Periods>;
+};
+
+/** input type for inserting object relation for remote table "training_periods" */
+export type Training_Periods_Obj_Rel_Insert_Input = {
+  data: Training_Periods_Insert_Input;
+  /** upsert condition */
+  on_conflict?: InputMaybe<Training_Periods_On_Conflict>;
+};
+
+/** on_conflict condition type for table "training_periods" */
+export type Training_Periods_On_Conflict = {
+  constraint: Training_Periods_Constraint;
+  update_columns?: Array<Training_Periods_Update_Column>;
+  where?: InputMaybe<Training_Periods_Bool_Exp>;
+};
+
+/** Ordering options when selecting data from "training_periods". */
+export type Training_Periods_Order_By = {
+  id?: InputMaybe<Order_By>;
+  name?: InputMaybe<Order_By>;
+  training_blocks_aggregate?: InputMaybe<Training_Blocks_Aggregate_Order_By>;
+};
+
+/** primary key columns input for table: training_periods */
+export type Training_Periods_Pk_Columns_Input = {
+  id: Scalars['bigint']['input'];
+};
+
+/** select columns of table "training_periods" */
+export enum Training_Periods_Select_Column {
+  /** column name */
+  Id = 'id',
+  /** column name */
+  Name = 'name'
+}
+
+/** input type for updating data in table "training_periods" */
+export type Training_Periods_Set_Input = {
+  name?: InputMaybe<Scalars['String']['input']>;
+};
+
+/** aggregate stddev on columns */
+export type Training_Periods_Stddev_Fields = {
+  __typename?: 'training_periods_stddev_fields';
+  id?: Maybe<Scalars['Float']['output']>;
+};
+
+/** aggregate stddev_pop on columns */
+export type Training_Periods_Stddev_Pop_Fields = {
+  __typename?: 'training_periods_stddev_pop_fields';
+  id?: Maybe<Scalars['Float']['output']>;
+};
+
+/** aggregate stddev_samp on columns */
+export type Training_Periods_Stddev_Samp_Fields = {
+  __typename?: 'training_periods_stddev_samp_fields';
+  id?: Maybe<Scalars['Float']['output']>;
+};
+
+/** Streaming cursor of the table "training_periods" */
+export type Training_Periods_Stream_Cursor_Input = {
+  /** Stream column input with initial value */
+  initial_value: Training_Periods_Stream_Cursor_Value_Input;
+  /** cursor ordering */
+  ordering?: InputMaybe<Cursor_Ordering>;
+};
+
+/** Initial value of the column from where the streaming should start */
+export type Training_Periods_Stream_Cursor_Value_Input = {
+  id?: InputMaybe<Scalars['bigint']['input']>;
+  name?: InputMaybe<Scalars['String']['input']>;
+};
+
+/** aggregate sum on columns */
+export type Training_Periods_Sum_Fields = {
+  __typename?: 'training_periods_sum_fields';
+  id?: Maybe<Scalars['bigint']['output']>;
+};
+
+/** update columns of table "training_periods" */
+export enum Training_Periods_Update_Column {
+  /** column name */
+  Name = 'name'
+}
+
+export type Training_Periods_Updates = {
+  /** sets the columns of the filtered rows to the given values */
+  _set?: InputMaybe<Training_Periods_Set_Input>;
+  /** filter the rows which have to be updated */
+  where: Training_Periods_Bool_Exp;
+};
+
+/** aggregate var_pop on columns */
+export type Training_Periods_Var_Pop_Fields = {
+  __typename?: 'training_periods_var_pop_fields';
+  id?: Maybe<Scalars['Float']['output']>;
+};
+
+/** aggregate var_samp on columns */
+export type Training_Periods_Var_Samp_Fields = {
+  __typename?: 'training_periods_var_samp_fields';
+  id?: Maybe<Scalars['Float']['output']>;
+};
+
+/** aggregate variance on columns */
+export type Training_Periods_Variance_Fields = {
+  __typename?: 'training_periods_variance_fields';
+  id?: Maybe<Scalars['Float']['output']>;
 };
 
 /** columns and relationships of "training_readiness" */
@@ -14951,6 +17661,146 @@ export type Training_Readiness_Variance_Fields = {
   sleep_score?: Maybe<Scalars['Float']['output']>;
   sleep_score_factor_percent?: Maybe<Scalars['Float']['output']>;
   stress_history_factor_percent?: Maybe<Scalars['Float']['output']>;
+};
+
+/** columns and relationships of "training_weeks" */
+export type Training_Weeks = {
+  __typename?: 'training_weeks';
+  start_week: Scalars['date']['output'];
+  /** B Base, I Intensity, R Recovery, S Specificity, T Taper, G Goal */
+  week_type: Scalars['String']['output'];
+};
+
+/** aggregated selection of "training_weeks" */
+export type Training_Weeks_Aggregate = {
+  __typename?: 'training_weeks_aggregate';
+  aggregate?: Maybe<Training_Weeks_Aggregate_Fields>;
+  nodes: Array<Training_Weeks>;
+};
+
+/** aggregate fields of "training_weeks" */
+export type Training_Weeks_Aggregate_Fields = {
+  __typename?: 'training_weeks_aggregate_fields';
+  count: Scalars['Int']['output'];
+  max?: Maybe<Training_Weeks_Max_Fields>;
+  min?: Maybe<Training_Weeks_Min_Fields>;
+};
+
+
+/** aggregate fields of "training_weeks" */
+export type Training_Weeks_Aggregate_FieldsCountArgs = {
+  columns?: InputMaybe<Array<Training_Weeks_Select_Column>>;
+  distinct?: InputMaybe<Scalars['Boolean']['input']>;
+};
+
+/** Boolean expression to filter rows from the table "training_weeks". All fields are combined with a logical 'AND'. */
+export type Training_Weeks_Bool_Exp = {
+  _and?: InputMaybe<Array<Training_Weeks_Bool_Exp>>;
+  _not?: InputMaybe<Training_Weeks_Bool_Exp>;
+  _or?: InputMaybe<Array<Training_Weeks_Bool_Exp>>;
+  start_week?: InputMaybe<Date_Comparison_Exp>;
+  week_type?: InputMaybe<String_Comparison_Exp>;
+};
+
+/** unique or primary key constraints on table "training_weeks" */
+export enum Training_Weeks_Constraint {
+  /** unique or primary key constraint on columns "start_week" */
+  TrainingWeeksPkey = 'training_weeks_pkey'
+}
+
+/** input type for inserting data into table "training_weeks" */
+export type Training_Weeks_Insert_Input = {
+  start_week?: InputMaybe<Scalars['date']['input']>;
+  /** B Base, I Intensity, R Recovery, S Specificity, T Taper, G Goal */
+  week_type?: InputMaybe<Scalars['String']['input']>;
+};
+
+/** aggregate max on columns */
+export type Training_Weeks_Max_Fields = {
+  __typename?: 'training_weeks_max_fields';
+  start_week?: Maybe<Scalars['date']['output']>;
+  /** B Base, I Intensity, R Recovery, S Specificity, T Taper, G Goal */
+  week_type?: Maybe<Scalars['String']['output']>;
+};
+
+/** aggregate min on columns */
+export type Training_Weeks_Min_Fields = {
+  __typename?: 'training_weeks_min_fields';
+  start_week?: Maybe<Scalars['date']['output']>;
+  /** B Base, I Intensity, R Recovery, S Specificity, T Taper, G Goal */
+  week_type?: Maybe<Scalars['String']['output']>;
+};
+
+/** response of any mutation on the table "training_weeks" */
+export type Training_Weeks_Mutation_Response = {
+  __typename?: 'training_weeks_mutation_response';
+  /** number of rows affected by the mutation */
+  affected_rows: Scalars['Int']['output'];
+  /** data from the rows affected by the mutation */
+  returning: Array<Training_Weeks>;
+};
+
+/** on_conflict condition type for table "training_weeks" */
+export type Training_Weeks_On_Conflict = {
+  constraint: Training_Weeks_Constraint;
+  update_columns?: Array<Training_Weeks_Update_Column>;
+  where?: InputMaybe<Training_Weeks_Bool_Exp>;
+};
+
+/** Ordering options when selecting data from "training_weeks". */
+export type Training_Weeks_Order_By = {
+  start_week?: InputMaybe<Order_By>;
+  week_type?: InputMaybe<Order_By>;
+};
+
+/** primary key columns input for table: training_weeks */
+export type Training_Weeks_Pk_Columns_Input = {
+  start_week: Scalars['date']['input'];
+};
+
+/** select columns of table "training_weeks" */
+export enum Training_Weeks_Select_Column {
+  /** column name */
+  StartWeek = 'start_week',
+  /** column name */
+  WeekType = 'week_type'
+}
+
+/** input type for updating data in table "training_weeks" */
+export type Training_Weeks_Set_Input = {
+  start_week?: InputMaybe<Scalars['date']['input']>;
+  /** B Base, I Intensity, R Recovery, S Specificity, T Taper, G Goal */
+  week_type?: InputMaybe<Scalars['String']['input']>;
+};
+
+/** Streaming cursor of the table "training_weeks" */
+export type Training_Weeks_Stream_Cursor_Input = {
+  /** Stream column input with initial value */
+  initial_value: Training_Weeks_Stream_Cursor_Value_Input;
+  /** cursor ordering */
+  ordering?: InputMaybe<Cursor_Ordering>;
+};
+
+/** Initial value of the column from where the streaming should start */
+export type Training_Weeks_Stream_Cursor_Value_Input = {
+  start_week?: InputMaybe<Scalars['date']['input']>;
+  /** B Base, I Intensity, R Recovery, S Specificity, T Taper, G Goal */
+  week_type?: InputMaybe<Scalars['String']['input']>;
+};
+
+/** update columns of table "training_weeks" */
+export enum Training_Weeks_Update_Column {
+  /** column name */
+  StartWeek = 'start_week',
+  /** column name */
+  WeekType = 'week_type'
+}
+
+export type Training_Weeks_Updates = {
+  /** sets the columns of the filtered rows to the given values */
+  _set?: InputMaybe<Training_Weeks_Set_Input>;
+  /** filter the rows which have to be updated */
+  where: Training_Weeks_Bool_Exp;
 };
 
 /** User account information. Don't modify its structure as Hasura Auth relies on it to function properly. */
@@ -16801,6 +19651,8 @@ export type GeneratedActivities_Bool_Exp = {
   name?: GeneratedString_Comparison_Exp | null | undefined;
   notes?: GeneratedString_Comparison_Exp | null | undefined;
   samples_synced_at?: GeneratedTimestamptz_Comparison_Exp | null | undefined;
+  segment_efforts?: GeneratedSegment_Efforts_Bool_Exp | null | undefined;
+  segment_efforts_aggregate?: GeneratedSegment_Efforts_Aggregate_Bool_Exp | null | undefined;
   shoe?: GeneratedShoes_Bool_Exp | null | undefined;
   shoe_id?: GeneratedBigint_Comparison_Exp | null | undefined;
   start_lat?: GeneratedFloat8_Comparison_Exp | null | undefined;
@@ -16843,6 +19695,7 @@ export type GeneratedActivities_Insert_Input = {
   name?: string | null | undefined;
   notes?: string | null | undefined;
   samples_synced_at?: unknown;
+  segment_efforts?: GeneratedSegment_Efforts_Arr_Rel_Insert_Input | null | undefined;
   shoe?: GeneratedShoes_Obj_Rel_Insert_Input | null | undefined;
   shoe_id?: unknown;
   start_lat?: unknown;
@@ -17385,6 +20238,66 @@ export type GeneratedFloat8_Comparison_Exp = {
   _nin?: Array<unknown> | null | undefined;
 };
 
+export type GeneratedGeography_Cast_Exp = {
+  geometry?: GeneratedGeometry_Comparison_Exp | null | undefined;
+};
+
+/** Boolean expression to compare columns of type "geography". All fields are combined with logical 'AND'. */
+export type GeneratedGeography_Comparison_Exp = {
+  _cast?: GeneratedGeography_Cast_Exp | null | undefined;
+  _eq?: unknown;
+  _gt?: unknown;
+  _gte?: unknown;
+  _in?: Array<unknown> | null | undefined;
+  _is_null?: boolean | null | undefined;
+  _lt?: unknown;
+  _lte?: unknown;
+  _neq?: unknown;
+  _nin?: Array<unknown> | null | undefined;
+  /** is the column within a given distance from the given geography value */
+  _st_d_within?: GeneratedSt_D_Within_Geography_Input | null | undefined;
+  /** does the column spatially intersect the given geography value */
+  _st_intersects?: unknown;
+};
+
+export type GeneratedGeometry_Cast_Exp = {
+  geography?: GeneratedGeography_Comparison_Exp | null | undefined;
+};
+
+/** Boolean expression to compare columns of type "geometry". All fields are combined with logical 'AND'. */
+export type GeneratedGeometry_Comparison_Exp = {
+  _cast?: GeneratedGeometry_Cast_Exp | null | undefined;
+  _eq?: unknown;
+  _gt?: unknown;
+  _gte?: unknown;
+  _in?: Array<unknown> | null | undefined;
+  _is_null?: boolean | null | undefined;
+  _lt?: unknown;
+  _lte?: unknown;
+  _neq?: unknown;
+  _nin?: Array<unknown> | null | undefined;
+  /** is the column within a given 3D distance from the given geometry value */
+  _st_3d_d_within?: GeneratedSt_D_Within_Input | null | undefined;
+  /** does the column spatially intersect the given geometry value in 3D */
+  _st_3d_intersects?: unknown;
+  /** does the column contain the given geometry value */
+  _st_contains?: unknown;
+  /** does the column cross the given geometry value */
+  _st_crosses?: unknown;
+  /** is the column within a given distance from the given geometry value */
+  _st_d_within?: GeneratedSt_D_Within_Input | null | undefined;
+  /** is the column equal to given geometry value (directionality is ignored) */
+  _st_equals?: unknown;
+  /** does the column spatially intersect the given geometry value */
+  _st_intersects?: unknown;
+  /** does the column 'spatially overlap' (intersect but not completely contain) the given geometry value */
+  _st_overlaps?: unknown;
+  /** does the column have atleast one point in common with the given geometry value */
+  _st_touches?: unknown;
+  /** is the column contained in the given geometry value */
+  _st_within?: unknown;
+};
+
 export type GeneratedJournal_Entries_Aggregate_Bool_Exp = {
   count?: GeneratedJournal_Entries_Aggregate_Bool_Exp_Count | null | undefined;
 };
@@ -17613,6 +20526,360 @@ export type GeneratedRaces_Set_Input = {
   name?: string | null | undefined;
 };
 
+/** Boolean expression to filter rows from the table "seasons". All fields are combined with a logical 'AND'. */
+export type GeneratedSeasons_Bool_Exp = {
+  _and?: Array<GeneratedSeasons_Bool_Exp> | null | undefined;
+  _not?: GeneratedSeasons_Bool_Exp | null | undefined;
+  _or?: Array<GeneratedSeasons_Bool_Exp> | null | undefined;
+  description?: GeneratedString_Comparison_Exp | null | undefined;
+  end_week?: GeneratedDate_Comparison_Exp | null | undefined;
+  id?: GeneratedBigint_Comparison_Exp | null | undefined;
+  name?: GeneratedString_Comparison_Exp | null | undefined;
+  start_week?: GeneratedDate_Comparison_Exp | null | undefined;
+  training_blocks?: GeneratedTraining_Blocks_Bool_Exp | null | undefined;
+  training_blocks_aggregate?: GeneratedTraining_Blocks_Aggregate_Bool_Exp | null | undefined;
+};
+
+/** unique or primary key constraints on table "seasons" */
+export type GeneratedSeasons_Constraint =
+  /** unique or primary key constraint on columns "id" */
+  | 'seasons_pkey';
+
+/** input type for inserting data into table "seasons" */
+export type GeneratedSeasons_Insert_Input = {
+  description?: string | null | undefined;
+  end_week?: unknown;
+  name?: string | null | undefined;
+  start_week?: unknown;
+  training_blocks?: GeneratedTraining_Blocks_Arr_Rel_Insert_Input | null | undefined;
+};
+
+/** input type for inserting object relation for remote table "seasons" */
+export type GeneratedSeasons_Obj_Rel_Insert_Input = {
+  data: GeneratedSeasons_Insert_Input;
+  /** upsert condition */
+  on_conflict?: GeneratedSeasons_On_Conflict | null | undefined;
+};
+
+/** on_conflict condition type for table "seasons" */
+export type GeneratedSeasons_On_Conflict = {
+  constraint: GeneratedSeasons_Constraint;
+  update_columns?: Array<GeneratedSeasons_Update_Column>;
+  where?: GeneratedSeasons_Bool_Exp | null | undefined;
+};
+
+/** update columns of table "seasons" */
+export type GeneratedSeasons_Update_Column =
+  /** column name */
+  | 'description'
+  /** column name */
+  | 'end_week'
+  /** column name */
+  | 'name'
+  /** column name */
+  | 'start_week';
+
+export type GeneratedSegment_Efforts_Aggregate_Bool_Exp = {
+  avg?: GeneratedSegment_Efforts_Aggregate_Bool_Exp_Avg | null | undefined;
+  corr?: GeneratedSegment_Efforts_Aggregate_Bool_Exp_Corr | null | undefined;
+  count?: GeneratedSegment_Efforts_Aggregate_Bool_Exp_Count | null | undefined;
+  covar_samp?: GeneratedSegment_Efforts_Aggregate_Bool_Exp_Covar_Samp | null | undefined;
+  max?: GeneratedSegment_Efforts_Aggregate_Bool_Exp_Max | null | undefined;
+  min?: GeneratedSegment_Efforts_Aggregate_Bool_Exp_Min | null | undefined;
+  stddev_samp?: GeneratedSegment_Efforts_Aggregate_Bool_Exp_Stddev_Samp | null | undefined;
+  sum?: GeneratedSegment_Efforts_Aggregate_Bool_Exp_Sum | null | undefined;
+  var_samp?: GeneratedSegment_Efforts_Aggregate_Bool_Exp_Var_Samp | null | undefined;
+};
+
+export type GeneratedSegment_Efforts_Aggregate_Bool_Exp_Avg = {
+  arguments: GeneratedSegment_Efforts_Select_Column_Segment_Efforts_Aggregate_Bool_Exp_Avg_Arguments_Columns;
+  distinct?: boolean | null | undefined;
+  filter?: GeneratedSegment_Efforts_Bool_Exp | null | undefined;
+  predicate: GeneratedFloat8_Comparison_Exp;
+};
+
+export type GeneratedSegment_Efforts_Aggregate_Bool_Exp_Corr = {
+  arguments: GeneratedSegment_Efforts_Aggregate_Bool_Exp_Corr_Arguments;
+  distinct?: boolean | null | undefined;
+  filter?: GeneratedSegment_Efforts_Bool_Exp | null | undefined;
+  predicate: GeneratedFloat8_Comparison_Exp;
+};
+
+export type GeneratedSegment_Efforts_Aggregate_Bool_Exp_Corr_Arguments = {
+  X: GeneratedSegment_Efforts_Select_Column_Segment_Efforts_Aggregate_Bool_Exp_Corr_Arguments_Columns;
+  Y: GeneratedSegment_Efforts_Select_Column_Segment_Efforts_Aggregate_Bool_Exp_Corr_Arguments_Columns;
+};
+
+export type GeneratedSegment_Efforts_Aggregate_Bool_Exp_Count = {
+  arguments?: Array<GeneratedSegment_Efforts_Select_Column> | null | undefined;
+  distinct?: boolean | null | undefined;
+  filter?: GeneratedSegment_Efforts_Bool_Exp | null | undefined;
+  predicate: GeneratedInt_Comparison_Exp;
+};
+
+export type GeneratedSegment_Efforts_Aggregate_Bool_Exp_Covar_Samp = {
+  arguments: GeneratedSegment_Efforts_Aggregate_Bool_Exp_Covar_Samp_Arguments;
+  distinct?: boolean | null | undefined;
+  filter?: GeneratedSegment_Efforts_Bool_Exp | null | undefined;
+  predicate: GeneratedFloat8_Comparison_Exp;
+};
+
+export type GeneratedSegment_Efforts_Aggregate_Bool_Exp_Covar_Samp_Arguments = {
+  X: GeneratedSegment_Efforts_Select_Column_Segment_Efforts_Aggregate_Bool_Exp_Covar_Samp_Arguments_Columns;
+  Y: GeneratedSegment_Efforts_Select_Column_Segment_Efforts_Aggregate_Bool_Exp_Covar_Samp_Arguments_Columns;
+};
+
+export type GeneratedSegment_Efforts_Aggregate_Bool_Exp_Max = {
+  arguments: GeneratedSegment_Efforts_Select_Column_Segment_Efforts_Aggregate_Bool_Exp_Max_Arguments_Columns;
+  distinct?: boolean | null | undefined;
+  filter?: GeneratedSegment_Efforts_Bool_Exp | null | undefined;
+  predicate: GeneratedFloat8_Comparison_Exp;
+};
+
+export type GeneratedSegment_Efforts_Aggregate_Bool_Exp_Min = {
+  arguments: GeneratedSegment_Efforts_Select_Column_Segment_Efforts_Aggregate_Bool_Exp_Min_Arguments_Columns;
+  distinct?: boolean | null | undefined;
+  filter?: GeneratedSegment_Efforts_Bool_Exp | null | undefined;
+  predicate: GeneratedFloat8_Comparison_Exp;
+};
+
+export type GeneratedSegment_Efforts_Aggregate_Bool_Exp_Stddev_Samp = {
+  arguments: GeneratedSegment_Efforts_Select_Column_Segment_Efforts_Aggregate_Bool_Exp_Stddev_Samp_Arguments_Columns;
+  distinct?: boolean | null | undefined;
+  filter?: GeneratedSegment_Efforts_Bool_Exp | null | undefined;
+  predicate: GeneratedFloat8_Comparison_Exp;
+};
+
+export type GeneratedSegment_Efforts_Aggregate_Bool_Exp_Sum = {
+  arguments: GeneratedSegment_Efforts_Select_Column_Segment_Efforts_Aggregate_Bool_Exp_Sum_Arguments_Columns;
+  distinct?: boolean | null | undefined;
+  filter?: GeneratedSegment_Efforts_Bool_Exp | null | undefined;
+  predicate: GeneratedFloat8_Comparison_Exp;
+};
+
+export type GeneratedSegment_Efforts_Aggregate_Bool_Exp_Var_Samp = {
+  arguments: GeneratedSegment_Efforts_Select_Column_Segment_Efforts_Aggregate_Bool_Exp_Var_Samp_Arguments_Columns;
+  distinct?: boolean | null | undefined;
+  filter?: GeneratedSegment_Efforts_Bool_Exp | null | undefined;
+  predicate: GeneratedFloat8_Comparison_Exp;
+};
+
+/** input type for inserting array relation for remote table "segment_efforts" */
+export type GeneratedSegment_Efforts_Arr_Rel_Insert_Input = {
+  data: Array<GeneratedSegment_Efforts_Insert_Input>;
+  /** upsert condition */
+  on_conflict?: GeneratedSegment_Efforts_On_Conflict | null | undefined;
+};
+
+/** Boolean expression to filter rows from the table "segment_efforts". All fields are combined with a logical 'AND'. */
+export type GeneratedSegment_Efforts_Bool_Exp = {
+  _and?: Array<GeneratedSegment_Efforts_Bool_Exp> | null | undefined;
+  _not?: GeneratedSegment_Efforts_Bool_Exp | null | undefined;
+  _or?: Array<GeneratedSegment_Efforts_Bool_Exp> | null | undefined;
+  activity?: GeneratedActivities_Bool_Exp | null | undefined;
+  activity_id?: GeneratedBigint_Comparison_Exp | null | undefined;
+  ascent_m?: GeneratedFloat_Comparison_Exp | null | undefined;
+  avg_hr?: GeneratedFloat_Comparison_Exp | null | undefined;
+  descent_m?: GeneratedFloat_Comparison_Exp | null | undefined;
+  distance_m?: GeneratedFloat8_Comparison_Exp | null | undefined;
+  elapsed_s?: GeneratedInt_Comparison_Exp | null | undefined;
+  ended_at?: GeneratedTimestamptz_Comparison_Exp | null | undefined;
+  id?: GeneratedBigint_Comparison_Exp | null | undefined;
+  max_hr?: GeneratedSmallint_Comparison_Exp | null | undefined;
+  segment?: GeneratedSegments_Bool_Exp | null | undefined;
+  segment_id?: GeneratedBigint_Comparison_Exp | null | undefined;
+  started_at?: GeneratedTimestamptz_Comparison_Exp | null | undefined;
+};
+
+/** unique or primary key constraints on table "segment_efforts" */
+export type GeneratedSegment_Efforts_Constraint =
+  /** unique or primary key constraint on columns "id" */
+  | 'segment_efforts_pkey'
+  /** unique or primary key constraint on columns "started_at", "segment_id", "activity_id" */
+  | 'segment_efforts_unique';
+
+/** input type for inserting data into table "segment_efforts" */
+export type GeneratedSegment_Efforts_Insert_Input = {
+  activity?: GeneratedActivities_Obj_Rel_Insert_Input | null | undefined;
+  activity_id?: unknown;
+  ascent_m?: number | null | undefined;
+  avg_hr?: number | null | undefined;
+  descent_m?: number | null | undefined;
+  distance_m?: unknown;
+  elapsed_s?: number | null | undefined;
+  ended_at?: unknown;
+  max_hr?: unknown;
+  segment?: GeneratedSegments_Obj_Rel_Insert_Input | null | undefined;
+  segment_id?: unknown;
+  started_at?: unknown;
+};
+
+/** on_conflict condition type for table "segment_efforts" */
+export type GeneratedSegment_Efforts_On_Conflict = {
+  constraint: GeneratedSegment_Efforts_Constraint;
+  update_columns?: Array<GeneratedSegment_Efforts_Update_Column>;
+  where?: GeneratedSegment_Efforts_Bool_Exp | null | undefined;
+};
+
+/** select columns of table "segment_efforts" */
+export type GeneratedSegment_Efforts_Select_Column =
+  /** column name */
+  | 'activity_id'
+  /** column name */
+  | 'ascent_m'
+  /** column name */
+  | 'avg_hr'
+  /** column name */
+  | 'descent_m'
+  /** column name */
+  | 'distance_m'
+  /** column name */
+  | 'elapsed_s'
+  /** column name */
+  | 'ended_at'
+  /** column name */
+  | 'id'
+  /** column name */
+  | 'max_hr'
+  /** column name */
+  | 'segment_id'
+  /** column name */
+  | 'started_at';
+
+/** select "segment_efforts_aggregate_bool_exp_avg_arguments_columns" columns of table "segment_efforts" */
+export type GeneratedSegment_Efforts_Select_Column_Segment_Efforts_Aggregate_Bool_Exp_Avg_Arguments_Columns =
+  /** column name */
+  | 'distance_m';
+
+/** select "segment_efforts_aggregate_bool_exp_corr_arguments_columns" columns of table "segment_efforts" */
+export type GeneratedSegment_Efforts_Select_Column_Segment_Efforts_Aggregate_Bool_Exp_Corr_Arguments_Columns =
+  /** column name */
+  | 'distance_m';
+
+/** select "segment_efforts_aggregate_bool_exp_covar_samp_arguments_columns" columns of table "segment_efforts" */
+export type GeneratedSegment_Efforts_Select_Column_Segment_Efforts_Aggregate_Bool_Exp_Covar_Samp_Arguments_Columns =
+  /** column name */
+  | 'distance_m';
+
+/** select "segment_efforts_aggregate_bool_exp_max_arguments_columns" columns of table "segment_efforts" */
+export type GeneratedSegment_Efforts_Select_Column_Segment_Efforts_Aggregate_Bool_Exp_Max_Arguments_Columns =
+  /** column name */
+  | 'distance_m';
+
+/** select "segment_efforts_aggregate_bool_exp_min_arguments_columns" columns of table "segment_efforts" */
+export type GeneratedSegment_Efforts_Select_Column_Segment_Efforts_Aggregate_Bool_Exp_Min_Arguments_Columns =
+  /** column name */
+  | 'distance_m';
+
+/** select "segment_efforts_aggregate_bool_exp_stddev_samp_arguments_columns" columns of table "segment_efforts" */
+export type GeneratedSegment_Efforts_Select_Column_Segment_Efforts_Aggregate_Bool_Exp_Stddev_Samp_Arguments_Columns =
+  /** column name */
+  | 'distance_m';
+
+/** select "segment_efforts_aggregate_bool_exp_sum_arguments_columns" columns of table "segment_efforts" */
+export type GeneratedSegment_Efforts_Select_Column_Segment_Efforts_Aggregate_Bool_Exp_Sum_Arguments_Columns =
+  /** column name */
+  | 'distance_m';
+
+/** select "segment_efforts_aggregate_bool_exp_var_samp_arguments_columns" columns of table "segment_efforts" */
+export type GeneratedSegment_Efforts_Select_Column_Segment_Efforts_Aggregate_Bool_Exp_Var_Samp_Arguments_Columns =
+  /** column name */
+  | 'distance_m';
+
+/** update columns of table "segment_efforts" */
+export type GeneratedSegment_Efforts_Update_Column =
+  /** column name */
+  | 'activity_id'
+  /** column name */
+  | 'ascent_m'
+  /** column name */
+  | 'avg_hr'
+  /** column name */
+  | 'descent_m'
+  /** column name */
+  | 'distance_m'
+  /** column name */
+  | 'elapsed_s'
+  /** column name */
+  | 'ended_at'
+  /** column name */
+  | 'max_hr'
+  /** column name */
+  | 'segment_id'
+  /** column name */
+  | 'started_at';
+
+/** Boolean expression to filter rows from the table "segments". All fields are combined with a logical 'AND'. */
+export type GeneratedSegments_Bool_Exp = {
+  _and?: Array<GeneratedSegments_Bool_Exp> | null | undefined;
+  _not?: GeneratedSegments_Bool_Exp | null | undefined;
+  _or?: Array<GeneratedSegments_Bool_Exp> | null | undefined;
+  created_at?: GeneratedTimestamptz_Comparison_Exp | null | undefined;
+  efforts?: GeneratedSegment_Efforts_Bool_Exp | null | undefined;
+  efforts_aggregate?: GeneratedSegment_Efforts_Aggregate_Bool_Exp | null | undefined;
+  elevation_delta_m?: GeneratedFloat8_Comparison_Exp | null | undefined;
+  elevation_gain_m?: GeneratedFloat8_Comparison_Exp | null | undefined;
+  geom?: GeneratedGeometry_Comparison_Exp | null | undefined;
+  id?: GeneratedBigint_Comparison_Exp | null | undefined;
+  length_m?: GeneratedFloat8_Comparison_Exp | null | undefined;
+  name?: GeneratedString_Comparison_Exp | null | undefined;
+  source_activity?: GeneratedActivities_Bool_Exp | null | undefined;
+  source_activity_id?: GeneratedBigint_Comparison_Exp | null | undefined;
+  sport?: GeneratedString_Comparison_Exp | null | undefined;
+};
+
+/** unique or primary key constraints on table "segments" */
+export type GeneratedSegments_Constraint =
+  /** unique or primary key constraint on columns "id" */
+  | 'segments_pkey';
+
+/** input type for inserting data into table "segments" */
+export type GeneratedSegments_Insert_Input = {
+  created_at?: unknown;
+  efforts?: GeneratedSegment_Efforts_Arr_Rel_Insert_Input | null | undefined;
+  elevation_delta_m?: unknown;
+  elevation_gain_m?: unknown;
+  geom?: unknown;
+  length_m?: unknown;
+  name?: string | null | undefined;
+  source_activity?: GeneratedActivities_Obj_Rel_Insert_Input | null | undefined;
+  source_activity_id?: unknown;
+  sport?: string | null | undefined;
+};
+
+/** input type for inserting object relation for remote table "segments" */
+export type GeneratedSegments_Obj_Rel_Insert_Input = {
+  data: GeneratedSegments_Insert_Input;
+  /** upsert condition */
+  on_conflict?: GeneratedSegments_On_Conflict | null | undefined;
+};
+
+/** on_conflict condition type for table "segments" */
+export type GeneratedSegments_On_Conflict = {
+  constraint: GeneratedSegments_Constraint;
+  update_columns?: Array<GeneratedSegments_Update_Column>;
+  where?: GeneratedSegments_Bool_Exp | null | undefined;
+};
+
+/** update columns of table "segments" */
+export type GeneratedSegments_Update_Column =
+  /** column name */
+  | 'created_at'
+  /** column name */
+  | 'elevation_delta_m'
+  /** column name */
+  | 'elevation_gain_m'
+  /** column name */
+  | 'geom'
+  /** column name */
+  | 'length_m'
+  /** column name */
+  | 'name'
+  /** column name */
+  | 'source_activity_id'
+  /** column name */
+  | 'sport';
+
 export type GeneratedShoes_Aggregate_Bool_Exp = {
   bool_and?: GeneratedShoes_Aggregate_Bool_Exp_Bool_And | null | undefined;
   bool_or?: GeneratedShoes_Aggregate_Bool_Exp_Bool_Or | null | undefined;
@@ -17800,6 +21067,17 @@ export type GeneratedSports_Update_Column =
   /** column name */
   | 'value';
 
+export type GeneratedSt_D_Within_Geography_Input = {
+  distance: number;
+  from: unknown;
+  use_spheroid?: boolean | null | undefined;
+};
+
+export type GeneratedSt_D_Within_Input = {
+  distance: number;
+  from: unknown;
+};
+
 /** Boolean expression to compare columns of type "timestamptz". All fields are combined with logical 'AND'. */
 export type GeneratedTimestamptz_Comparison_Exp = {
   _eq?: unknown;
@@ -17811,6 +21089,156 @@ export type GeneratedTimestamptz_Comparison_Exp = {
   _lte?: unknown;
   _neq?: unknown;
   _nin?: Array<unknown> | null | undefined;
+};
+
+export type GeneratedTraining_Blocks_Aggregate_Bool_Exp = {
+  count?: GeneratedTraining_Blocks_Aggregate_Bool_Exp_Count | null | undefined;
+};
+
+export type GeneratedTraining_Blocks_Aggregate_Bool_Exp_Count = {
+  arguments?: Array<GeneratedTraining_Blocks_Select_Column> | null | undefined;
+  distinct?: boolean | null | undefined;
+  filter?: GeneratedTraining_Blocks_Bool_Exp | null | undefined;
+  predicate: GeneratedInt_Comparison_Exp;
+};
+
+/** input type for inserting array relation for remote table "training_blocks" */
+export type GeneratedTraining_Blocks_Arr_Rel_Insert_Input = {
+  data: Array<GeneratedTraining_Blocks_Insert_Input>;
+  /** upsert condition */
+  on_conflict?: GeneratedTraining_Blocks_On_Conflict | null | undefined;
+};
+
+/** Boolean expression to filter rows from the table "training_blocks". All fields are combined with a logical 'AND'. */
+export type GeneratedTraining_Blocks_Bool_Exp = {
+  _and?: Array<GeneratedTraining_Blocks_Bool_Exp> | null | undefined;
+  _not?: GeneratedTraining_Blocks_Bool_Exp | null | undefined;
+  _or?: Array<GeneratedTraining_Blocks_Bool_Exp> | null | undefined;
+  end_week?: GeneratedDate_Comparison_Exp | null | undefined;
+  id?: GeneratedBigint_Comparison_Exp | null | undefined;
+  intention?: GeneratedString_Comparison_Exp | null | undefined;
+  name?: GeneratedString_Comparison_Exp | null | undefined;
+  period?: GeneratedTraining_Periods_Bool_Exp | null | undefined;
+  period_id?: GeneratedBigint_Comparison_Exp | null | undefined;
+  season?: GeneratedSeasons_Bool_Exp | null | undefined;
+  season_id?: GeneratedBigint_Comparison_Exp | null | undefined;
+  start_week?: GeneratedDate_Comparison_Exp | null | undefined;
+};
+
+/** unique or primary key constraints on table "training_blocks" */
+export type GeneratedTraining_Blocks_Constraint =
+  /** unique or primary key constraint on columns "id" */
+  | 'training_blocks_pkey';
+
+/** input type for inserting data into table "training_blocks" */
+export type GeneratedTraining_Blocks_Insert_Input = {
+  end_week?: unknown;
+  intention?: string | null | undefined;
+  name?: string | null | undefined;
+  period?: GeneratedTraining_Periods_Obj_Rel_Insert_Input | null | undefined;
+  period_id?: unknown;
+  season?: GeneratedSeasons_Obj_Rel_Insert_Input | null | undefined;
+  season_id?: unknown;
+  start_week?: unknown;
+};
+
+/** on_conflict condition type for table "training_blocks" */
+export type GeneratedTraining_Blocks_On_Conflict = {
+  constraint: GeneratedTraining_Blocks_Constraint;
+  update_columns?: Array<GeneratedTraining_Blocks_Update_Column>;
+  where?: GeneratedTraining_Blocks_Bool_Exp | null | undefined;
+};
+
+/** select columns of table "training_blocks" */
+export type GeneratedTraining_Blocks_Select_Column =
+  /** column name */
+  | 'end_week'
+  /** column name */
+  | 'id'
+  /** column name */
+  | 'intention'
+  /** column name */
+  | 'name'
+  /** column name */
+  | 'period_id'
+  /** column name */
+  | 'season_id'
+  /** column name */
+  | 'start_week';
+
+/** input type for updating data in table "training_blocks" */
+export type GeneratedTraining_Blocks_Set_Input = {
+  end_week?: unknown;
+  intention?: string | null | undefined;
+  name?: string | null | undefined;
+  period_id?: unknown;
+  season_id?: unknown;
+  start_week?: unknown;
+};
+
+/** update columns of table "training_blocks" */
+export type GeneratedTraining_Blocks_Update_Column =
+  /** column name */
+  | 'end_week'
+  /** column name */
+  | 'intention'
+  /** column name */
+  | 'name'
+  /** column name */
+  | 'period_id'
+  /** column name */
+  | 'season_id'
+  /** column name */
+  | 'start_week';
+
+/** Boolean expression to filter rows from the table "training_periods". All fields are combined with a logical 'AND'. */
+export type GeneratedTraining_Periods_Bool_Exp = {
+  _and?: Array<GeneratedTraining_Periods_Bool_Exp> | null | undefined;
+  _not?: GeneratedTraining_Periods_Bool_Exp | null | undefined;
+  _or?: Array<GeneratedTraining_Periods_Bool_Exp> | null | undefined;
+  id?: GeneratedBigint_Comparison_Exp | null | undefined;
+  name?: GeneratedString_Comparison_Exp | null | undefined;
+  training_blocks?: GeneratedTraining_Blocks_Bool_Exp | null | undefined;
+  training_blocks_aggregate?: GeneratedTraining_Blocks_Aggregate_Bool_Exp | null | undefined;
+};
+
+/** unique or primary key constraints on table "training_periods" */
+export type GeneratedTraining_Periods_Constraint =
+  /** unique or primary key constraint on columns "name" */
+  | 'block_types_name_key'
+  /** unique or primary key constraint on columns "id" */
+  | 'block_types_pkey';
+
+/** input type for inserting data into table "training_periods" */
+export type GeneratedTraining_Periods_Insert_Input = {
+  name?: string | null | undefined;
+  training_blocks?: GeneratedTraining_Blocks_Arr_Rel_Insert_Input | null | undefined;
+};
+
+/** input type for inserting object relation for remote table "training_periods" */
+export type GeneratedTraining_Periods_Obj_Rel_Insert_Input = {
+  data: GeneratedTraining_Periods_Insert_Input;
+  /** upsert condition */
+  on_conflict?: GeneratedTraining_Periods_On_Conflict | null | undefined;
+};
+
+/** on_conflict condition type for table "training_periods" */
+export type GeneratedTraining_Periods_On_Conflict = {
+  constraint: GeneratedTraining_Periods_Constraint;
+  update_columns?: Array<GeneratedTraining_Periods_Update_Column>;
+  where?: GeneratedTraining_Periods_Bool_Exp | null | undefined;
+};
+
+/** update columns of table "training_periods" */
+export type GeneratedTraining_Periods_Update_Column =
+  /** column name */
+  | 'name';
+
+/** input type for inserting data into table "training_weeks" */
+export type GeneratedTraining_Weeks_Insert_Input = {
+  start_week?: unknown;
+  /** B Base, I Intensity, R Recovery, S Specificity, T Taper, G Goal */
+  week_type?: string | null | undefined;
 };
 
 /** input type for inserting data into table "week_notes" */
@@ -18105,6 +21533,37 @@ export type GeneratedDeleteWeekObjectiveMutationVariables = Exact<{
 
 export type GeneratedDeleteWeekObjectiveMutation = { delete_week_objectives_by_pk: { id: unknown } | null };
 
+export type GeneratedPlannerQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type GeneratedPlannerQuery = { seasons: Array<{ id: unknown, name: string, start_week: unknown, end_week: unknown, training_blocks: Array<{ id: unknown, name: string, intention: string | null, start_week: unknown, end_week: unknown, period_id: unknown }> }>, training_periods: Array<{ id: unknown, name: string }>, training_weeks: Array<{ start_week: unknown, week_type: string }> };
+
+export type GeneratedCreateSeasonMutationVariables = Exact<{
+  season: GeneratedSeasons_Insert_Input;
+}>;
+
+
+export type GeneratedCreateSeasonMutation = { insert_seasons_one: { id: unknown } | null };
+
+export type GeneratedSaveTrainingBlockMutationVariables = Exact<{
+  create: boolean;
+  block: GeneratedTraining_Blocks_Insert_Input;
+  changes: GeneratedTraining_Blocks_Set_Input;
+  id: unknown;
+  weeks: Array<GeneratedTraining_Weeks_Insert_Input> | GeneratedTraining_Weeks_Insert_Input;
+  clear: Array<unknown> | unknown;
+}>;
+
+
+export type GeneratedSaveTrainingBlockMutation = { insert_training_blocks_one?: { id: unknown } | null, update_training_blocks_by_pk?: { id: unknown } | null, delete_training_weeks: { affected_rows: number } | null, insert_training_weeks: { affected_rows: number } | null };
+
+export type GeneratedRemoveTrainingBlockMutationVariables = Exact<{
+  id: unknown;
+}>;
+
+
+export type GeneratedRemoveTrainingBlockMutation = { delete_training_blocks_by_pk: { id: unknown } | null };
+
 
 export const ActivitiesSmokeDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"ActivitiesSmoke"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"activities"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"order_by"},"value":{"kind":"ObjectValue","fields":[{"kind":"ObjectField","name":{"kind":"Name","value":"start_time"},"value":{"kind":"EnumValue","value":"desc_nulls_last"}}]}},{"kind":"Argument","name":{"kind":"Name","value":"limit"},"value":{"kind":"IntValue","value":"25"}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"garmin_activity_id"}},{"kind":"Field","name":{"kind":"Name","value":"name"}},{"kind":"Field","name":{"kind":"Name","value":"activity_type"}},{"kind":"Field","name":{"kind":"Name","value":"subtype"}},{"kind":"Field","name":{"kind":"Name","value":"start_time"}},{"kind":"Field","name":{"kind":"Name","value":"duration_s"}},{"kind":"Field","name":{"kind":"Name","value":"distance_m"}}]}}]}}]} as unknown as DocumentNode<GeneratedActivitiesSmokeQuery, GeneratedActivitiesSmokeQueryVariables>;
 export const CalendarActivitiesDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"CalendarActivities"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"activities"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"order_by"},"value":{"kind":"ObjectValue","fields":[{"kind":"ObjectField","name":{"kind":"Name","value":"start_time"},"value":{"kind":"EnumValue","value":"desc_nulls_last"}}]}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"name"}},{"kind":"Field","name":{"kind":"Name","value":"activity_type"}},{"kind":"Field","name":{"kind":"Name","value":"subtype"}},{"kind":"Field","name":{"kind":"Name","value":"start_time"}},{"kind":"Field","name":{"kind":"Name","value":"duration_s"}},{"kind":"Field","name":{"kind":"Name","value":"distance_m"}},{"kind":"Field","name":{"kind":"Name","value":"elevation_gain_m"}},{"kind":"Field","name":{"kind":"Name","value":"start_lat"}},{"kind":"Field","name":{"kind":"Name","value":"start_lng"}},{"kind":"Field","name":{"kind":"Name","value":"feeling"}},{"kind":"Field","name":{"kind":"Name","value":"effort"}},{"kind":"Field","name":{"kind":"Name","value":"caffeine"}},{"kind":"Field","name":{"kind":"Name","value":"focus"}},{"kind":"Field","name":{"kind":"Name","value":"shoe_id"}}]}}]}}]} as unknown as DocumentNode<GeneratedCalendarActivitiesQuery, GeneratedCalendarActivitiesQueryVariables>;
@@ -18136,3 +21595,7 @@ export const WeekObjectivesDocument = {"kind":"Document","definitions":[{"kind":
 export const InsertWeekObjectiveDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"InsertWeekObjective"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"object"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"week_objectives_insert_input"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"insert_week_objectives_one"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"object"},"value":{"kind":"Variable","name":{"kind":"Name","value":"object"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}}]}}]}}]} as unknown as DocumentNode<GeneratedInsertWeekObjectiveMutation, GeneratedInsertWeekObjectiveMutationVariables>;
 export const UpdateWeekObjectiveDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"UpdateWeekObjective"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"id"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"bigint"}}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"set"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"week_objectives_set_input"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"update_week_objectives_by_pk"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"pk_columns"},"value":{"kind":"ObjectValue","fields":[{"kind":"ObjectField","name":{"kind":"Name","value":"id"},"value":{"kind":"Variable","name":{"kind":"Name","value":"id"}}}]}},{"kind":"Argument","name":{"kind":"Name","value":"_set"},"value":{"kind":"Variable","name":{"kind":"Name","value":"set"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}}]}}]}}]} as unknown as DocumentNode<GeneratedUpdateWeekObjectiveMutation, GeneratedUpdateWeekObjectiveMutationVariables>;
 export const DeleteWeekObjectiveDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"DeleteWeekObjective"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"id"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"bigint"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"delete_week_objectives_by_pk"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"id"},"value":{"kind":"Variable","name":{"kind":"Name","value":"id"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}}]}}]}}]} as unknown as DocumentNode<GeneratedDeleteWeekObjectiveMutation, GeneratedDeleteWeekObjectiveMutationVariables>;
+export const PlannerDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"Planner"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"seasons"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"order_by"},"value":{"kind":"ListValue","values":[{"kind":"ObjectValue","fields":[{"kind":"ObjectField","name":{"kind":"Name","value":"start_week"},"value":{"kind":"EnumValue","value":"asc"}}]},{"kind":"ObjectValue","fields":[{"kind":"ObjectField","name":{"kind":"Name","value":"id"},"value":{"kind":"EnumValue","value":"asc"}}]}]}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"name"}},{"kind":"Field","name":{"kind":"Name","value":"start_week"}},{"kind":"Field","name":{"kind":"Name","value":"end_week"}},{"kind":"Field","name":{"kind":"Name","value":"training_blocks"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"order_by"},"value":{"kind":"ObjectValue","fields":[{"kind":"ObjectField","name":{"kind":"Name","value":"start_week"},"value":{"kind":"EnumValue","value":"asc"}}]}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"name"}},{"kind":"Field","name":{"kind":"Name","value":"intention"}},{"kind":"Field","name":{"kind":"Name","value":"start_week"}},{"kind":"Field","name":{"kind":"Name","value":"end_week"}},{"kind":"Field","name":{"kind":"Name","value":"period_id"}}]}}]}},{"kind":"Field","name":{"kind":"Name","value":"training_periods"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"order_by"},"value":{"kind":"ObjectValue","fields":[{"kind":"ObjectField","name":{"kind":"Name","value":"id"},"value":{"kind":"EnumValue","value":"asc"}}]}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"name"}}]}},{"kind":"Field","name":{"kind":"Name","value":"training_weeks"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"start_week"}},{"kind":"Field","name":{"kind":"Name","value":"week_type"}}]}}]}}]} as unknown as DocumentNode<GeneratedPlannerQuery, GeneratedPlannerQueryVariables>;
+export const CreateSeasonDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"CreateSeason"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"season"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"seasons_insert_input"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"insert_seasons_one"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"object"},"value":{"kind":"Variable","name":{"kind":"Name","value":"season"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}}]}}]}}]} as unknown as DocumentNode<GeneratedCreateSeasonMutation, GeneratedCreateSeasonMutationVariables>;
+export const SaveTrainingBlockDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"SaveTrainingBlock"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"create"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"Boolean"}}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"block"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"training_blocks_insert_input"}}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"changes"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"training_blocks_set_input"}}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"id"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"bigint"}}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"weeks"}},"type":{"kind":"NonNullType","type":{"kind":"ListType","type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"training_weeks_insert_input"}}}}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"clear"}},"type":{"kind":"NonNullType","type":{"kind":"ListType","type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"date"}}}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"insert_training_blocks_one"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"object"},"value":{"kind":"Variable","name":{"kind":"Name","value":"block"}}}],"directives":[{"kind":"Directive","name":{"kind":"Name","value":"include"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"if"},"value":{"kind":"Variable","name":{"kind":"Name","value":"create"}}}]}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}}]}},{"kind":"Field","name":{"kind":"Name","value":"update_training_blocks_by_pk"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"pk_columns"},"value":{"kind":"ObjectValue","fields":[{"kind":"ObjectField","name":{"kind":"Name","value":"id"},"value":{"kind":"Variable","name":{"kind":"Name","value":"id"}}}]}},{"kind":"Argument","name":{"kind":"Name","value":"_set"},"value":{"kind":"Variable","name":{"kind":"Name","value":"changes"}}}],"directives":[{"kind":"Directive","name":{"kind":"Name","value":"skip"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"if"},"value":{"kind":"Variable","name":{"kind":"Name","value":"create"}}}]}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}}]}},{"kind":"Field","name":{"kind":"Name","value":"delete_training_weeks"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"where"},"value":{"kind":"ObjectValue","fields":[{"kind":"ObjectField","name":{"kind":"Name","value":"start_week"},"value":{"kind":"ObjectValue","fields":[{"kind":"ObjectField","name":{"kind":"Name","value":"_in"},"value":{"kind":"Variable","name":{"kind":"Name","value":"clear"}}}]}}]}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"affected_rows"}}]}},{"kind":"Field","name":{"kind":"Name","value":"insert_training_weeks"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"objects"},"value":{"kind":"Variable","name":{"kind":"Name","value":"weeks"}}},{"kind":"Argument","name":{"kind":"Name","value":"on_conflict"},"value":{"kind":"ObjectValue","fields":[{"kind":"ObjectField","name":{"kind":"Name","value":"constraint"},"value":{"kind":"EnumValue","value":"training_weeks_pkey"}},{"kind":"ObjectField","name":{"kind":"Name","value":"update_columns"},"value":{"kind":"ListValue","values":[{"kind":"EnumValue","value":"week_type"}]}}]}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"affected_rows"}}]}}]}}]} as unknown as DocumentNode<GeneratedSaveTrainingBlockMutation, GeneratedSaveTrainingBlockMutationVariables>;
+export const RemoveTrainingBlockDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"RemoveTrainingBlock"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"id"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"bigint"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"delete_training_blocks_by_pk"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"id"},"value":{"kind":"Variable","name":{"kind":"Name","value":"id"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}}]}}]}}]} as unknown as DocumentNode<GeneratedRemoveTrainingBlockMutation, GeneratedRemoveTrainingBlockMutationVariables>;
