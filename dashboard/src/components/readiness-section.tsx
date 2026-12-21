@@ -1,3 +1,4 @@
+import { series } from "@/theme/colors";
 import { useMemo } from "react";
 import {
 	Area,
@@ -32,9 +33,9 @@ import {
 } from "@/lib/readiness";
 
 const HISTORY = 180;
-const POS = "#76946A";
-const CAUTION = "#DCA561";
-const NEG = "#C34043";
+const POS = series.status.positive;
+const CAUTION = series.status.caution;
+const NEG = series.status.negative;
 
 // Rendered at the bottom of the Analysis page: the four readiness panels laid
 // out as two rows — Today + Load balance on top, the two bar plots below.
@@ -409,7 +410,7 @@ function Centered({ children }: { children: React.ReactNode }) {
 	);
 }
 
-const LOAD_COLORS = { acute: "#C34043", chronic: "#7E9CD8" };
+const LOAD_COLORS = series.load;
 const LOAD_CONFIG = {
 	acute: { label: "Acute load", color: LOAD_COLORS.acute },
 	chronic: { label: "Chronic (28d)", color: LOAD_COLORS.chronic },

@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { useEffect, useState } from "react";
-import { Check, ChevronDown, Footprints } from "lucide-react";
+import { Check, ChevronDown, Footprints } from "@/theme/icons";
 
 import type { AnnotationInput } from "@/lib/annotations";
 import {

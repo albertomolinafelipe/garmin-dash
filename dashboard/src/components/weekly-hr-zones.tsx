@@ -1,6 +1,7 @@
+import { series } from "@/theme/colors";
 import { type ReactNode, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "@/theme/icons";
 import { Bar, BarChart, CartesianGrid, LabelList, XAxis, YAxis } from "recharts";
 
 import { Button } from "@/components/ui/button";
@@ -25,7 +26,7 @@ import { cn } from "@/lib/utils";
 
 // One red (the theme's autumnRed), fading in intensity toward Z5 so the hardest
 // zone reads strongest and the easy zones recede.
-const RED = "#C34043";
+const RED = series.activity.heartRateZones;
 const ZONES = [
 	{ zone: 1, label: "Z1", min: 0, max: 119, opacity: 0.2 },
 	{ zone: 2, label: "Z2", min: 120, max: 139, opacity: 0.4 },

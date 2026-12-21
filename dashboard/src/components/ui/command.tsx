@@ -1,6 +1,6 @@
 import type * as React from "react";
 import { Command as CommandPrimitive } from "cmdk";
-import { Search } from "lucide-react";
+import { Search } from "@/theme/icons";
 
 import { cn } from "@/lib/utils";
 

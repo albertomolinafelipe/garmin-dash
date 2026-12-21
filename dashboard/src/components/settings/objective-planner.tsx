@@ -1,3 +1,4 @@
+import { series } from "@/theme/colors";
 import { useMemo, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { addWeeks, format } from "date-fns";
@@ -51,7 +52,7 @@ const LANES = [
 	{
 		metric: "elevation" as Metric,
 		step: 500, // 500 m
-		color: "#D27E99",
+		color: series.activity.vertical,
 		label: (base: number) => `${Math.round(base)}`,
 	},
 ];

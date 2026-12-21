@@ -1,3 +1,4 @@
+import { glyphs } from "@/theme/icons";
 import { format } from "date-fns";
 import { useState } from "react";
 
@@ -8,11 +9,10 @@ import {
 	PopoverContent,
 	PopoverTrigger,
 } from "@/components/ui/popover";
-import { iconifyIcon } from "@/lib/activity-types";
 import { dayKey } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
-const CalendarIcon = iconifyIcon("mdi:calendar");
+const CalendarIcon = glyphs.calendar;
 
 interface DatePickerProps {
 	value: string;

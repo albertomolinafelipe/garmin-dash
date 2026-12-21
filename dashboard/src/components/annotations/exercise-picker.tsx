@@ -1,5 +1,5 @@
 import { type ReactNode, useMemo, useRef, useState } from "react";
-import { Check, Plus } from "lucide-react";
+import { Check, Plus } from "@/theme/icons";
 import {
 	Command,
 	CommandEmpty,

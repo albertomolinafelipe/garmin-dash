@@ -1,30 +1,18 @@
-import { createElement, type ComponentType, type CSSProperties } from "react";
-import { Icon } from "@iconify/react";
-import { Snowflake, Sun, CloudLightning } from "lucide-react";
+import { palette } from "@/theme/colors";
+import {
+	type IconComponent,
+	glyphs,
+	Snowflake,
+	Sun,
+	CloudLightning,
+} from "@/theme/icons";
 
 // Presentation-layer taxonomy that abstracts Garmin's many raw activity types
 // into a handful of categories, plus optional subtypes. Ported from garmin-dash.
 
-export type IconComponent = ComponentType<{
-	className?: string;
-	size?: number;
-	style?: CSSProperties;
-}>;
+export type { IconComponent } from "@/theme/icons";
 
-// Adapts an Iconify icon to our lucide-compatible IconComponent shape so the
-// categoryIcon map can mix lucide and Iconify glyphs transparently.
-export function iconifyIcon(name: string): IconComponent {
-	return ({ className, size = 24, style }) =>
-		createElement(Icon, {
-			icon: name,
-			width: size,
-			height: size,
-			className,
-			style,
-		});
-}
-
-export const MountainActivityIcon = iconifyIcon("tabler:mountain");
+export const MountainActivityIcon = glyphs.mountain;
 
 export type Category =
 	| "running"
@@ -224,27 +212,27 @@ export function typeLabel(
 }
 
 export const categoryIcon: Record<Category, IconComponent> = {
-	running: iconifyIcon("mdi:run"),
-	climbing: iconifyIcon("mdi:rock-climbing"),
-	skiing: iconifyIcon("mdi:ski"),
-	strength: iconifyIcon("mdi:weights"),
-	hiking: iconifyIcon("mdi:pine-tree"),
-	swimming: iconifyIcon("mdi:swim"),
-	cycling: iconifyIcon("mdi:bike"),
-	other: iconifyIcon("mdi:heart-pulse"),
+	running: glyphs.running,
+	climbing: glyphs.climbing,
+	skiing: glyphs.skiing,
+	strength: glyphs.strength,
+	hiking: glyphs.hiking,
+	swimming: glyphs.swimming,
+	cycling: glyphs.cycling,
+	other: glyphs.other,
 };
 
 // Category accent colors (Kanagawa "autumn" tones). One place to tweak per-category
 // colors used by the calendar chips + week totals + charts.
 export const categoryColor: Record<Category, string> = {
-	running: "#658594", // dragonBlue
-	climbing: "#DCA561", // autumnYellow
-	skiing: "#A3D4D5", // waveAqua1
-	strength: "#C34043", // autumnRed
-	hiking: "#76946A", // autumnGreen
-	swimming: "#7AA89F", // waveAqua2
-	cycling: "#957FB8", // oniViolet
-	other: "#727169", // fujiGray
+	running: palette.dragonBlue,
+	climbing: palette.autumnYellow,
+	skiing: palette.lightBlue,
+	strength: palette.autumnRed,
+	hiking: palette.autumnGreen,
+	swimming: palette.waveAqua2,
+	cycling: palette.oniViolet,
+	other: palette.fujiGray,
 };
 
 // A more saturated, slightly brighter take on a category color, used where plan

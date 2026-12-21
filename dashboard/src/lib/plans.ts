@@ -6,20 +6,19 @@ import {
 	setISOWeekYear,
 	startOfISOWeek,
 } from "date-fns";
-import { Route } from "lucide-react";
+import { glyphs, Route } from "@/theme/icons";
 
 import {
 	CATEGORY_ORDER,
 	categoryIcon,
-	iconifyIcon,
 	type Category,
 	type IconComponent,
 } from "./activity-types";
 
-const allSportsIcon = iconifyIcon("mdi:layers");
+const allSportsIcon = glyphs.allSports;
 
 // Shared race glyph. Colour comes from the `--race` token (text-race/bg-race).
-export const raceIcon = iconifyIcon("tabler:laurel-wreath");
+export const raceIcon = glyphs.race;
 
 // Mirrors the DB CHECK vocab for plans. These enums are the mutation-boundary
 // source of truth; the Postgres CHECK constraints are the backstop.
@@ -93,7 +92,7 @@ export const METRIC_META: Record<
 	},
 	elevation: {
 		label: "Elevation",
-		icon: iconifyIcon("material-symbols:elevation"),
+		icon: glyphs.elevation,
 		activityColumn: "elevation_gain_m",
 		inputUnit: "m",
 		toBase: (m) => m,
@@ -102,7 +101,7 @@ export const METRIC_META: Record<
 	},
 	duration: {
 		label: "Duration",
-		icon: iconifyIcon("mdi:clock-outline"),
+		icon: glyphs.duration,
 		activityColumn: "duration_s",
 		inputUnit: "min",
 		toBase: (min) => min * 60,
@@ -115,7 +114,7 @@ export const METRIC_META: Record<
 	},
 	sessions: {
 		label: "Sessions",
-		icon: iconifyIcon("mdi:repeat"),
+		icon: glyphs.sessions,
 		activityColumn: null,
 		inputUnit: "",
 		toBase: (n) => n,

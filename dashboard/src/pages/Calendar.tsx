@@ -1,3 +1,4 @@
+import { palette } from "@/theme/colors";
 import {
 	type ComponentProps,
 	useCallback,
@@ -7,7 +8,7 @@ import {
 	useState,
 } from "react";
 import { useSearchParams } from "react-router-dom";
-import { CalendarDays, ChevronDown, ChevronUp } from "lucide-react";
+import { glyphs, CalendarDays, ChevronDown, ChevronUp } from "@/theme/icons";
 
 import { SelectableCell } from "@/components/calendar/cell";
 import {
@@ -58,7 +59,6 @@ import {
 	categoryColor,
 	categoryIcon,
 	categoryOf,
-	iconifyIcon,
 } from "@/lib/activity-types";
 import { dayKey, LOCALE } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -76,7 +76,7 @@ export function Calendar() {
 function monthToken(date: Date): string {
 	return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
 }
-const JournalIcon = iconifyIcon("mdi:notebook-outline");
+const JournalIcon = glyphs.journal;
 
 function parseMonthToken(token: string | null): Date | null {
 	if (!token) return null;
@@ -289,7 +289,7 @@ function CalendarInner() {
 									onClick={() => setFilter(active ? null : c)}
 									style={
 										active
-											? { backgroundColor: categoryColor[c], color: "#fff" }
+											? { backgroundColor: categoryColor[c], color: palette.markerWhite }
 											: { color: categoryColor[c] }
 									}
 								>

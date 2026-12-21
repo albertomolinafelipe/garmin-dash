@@ -1,5 +1,5 @@
 import { useEffect, useReducer, useRef, useState } from "react";
-import { ChevronsUpDown, Plus, Trash2 } from "lucide-react";
+import { ChevronsUpDown, Plus, Trash2 } from "@/theme/icons";
 import { useExercisesQuery } from "@/graphql/hooks";
 import { SCALE_OPTIONS } from "@/lib/activity-types";
 import { parseStrengthExercises, type AnnotationInput } from "@/lib/annotations";

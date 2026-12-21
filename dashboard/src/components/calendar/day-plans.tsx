@@ -1,7 +1,7 @@
+import { glyphs } from "@/theme/icons";
 import {
 	type Category,
 	CATEGORY_ORDER,
-	iconifyIcon,
 } from "@/lib/activity-types";
 import { dayKey } from "@/lib/format";
 import { sportIcon } from "@/lib/plans";
@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
 import { dayPlanDragProps, useDayPlanDnd } from "./dnd";
 import type { DayPlan } from "./model";
 
-const DragIcon = iconifyIcon("akar-icons:drag-vertical-fill");
+const DragIcon = glyphs.dragVerticalFill;
 
 // Ordering keeps a day's chips stable as plans are added; sportless plans first.
 const sportRank = (sport: string | null) =>

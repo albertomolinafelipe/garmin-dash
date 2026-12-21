@@ -1,6 +1,6 @@
 import type { JournalEntry, JournalKind } from "@/components/calendar/model";
 import { LOCALE } from "@/lib/format";
-import { iconifyIcon, type IconComponent } from "./activity-types";
+import { iconifyIcon, type IconComponent } from "@/theme/icons";
 
 // Kinds are DB rows, so their icons are names resolved at runtime rather than a
 // static map. iconifyIcon() mints a new component type per call, and a fresh

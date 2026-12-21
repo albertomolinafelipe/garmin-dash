@@ -1,4 +1,4 @@
-import { Loader2, Trash2 } from "lucide-react";
+import { Loader2, Trash2 } from "@/theme/icons";
 import { useEffect, useRef, useState } from "react";
 
 import { cn } from "@/lib/utils";

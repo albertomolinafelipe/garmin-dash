@@ -7,6 +7,9 @@ import App from "@/App";
 import { Toaster } from "@/components/ui/sonner";
 import { queryClient } from "@/queryClient";
 import "@/index.css";
+import { applyTheme } from "@/theme/colors";
+
+applyTheme(document.documentElement);
 
 const root = document.getElementById("root");
 if (!root) throw new Error("Missing root element");

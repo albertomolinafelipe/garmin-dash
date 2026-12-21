@@ -1,4 +1,4 @@
-import { Bookmark, Check, Loader2, X } from "lucide-react";
+import { Bookmark, Check, Loader2, X } from "@/theme/icons";
 import { type ReactNode, useState } from "react";
 import { toast } from "sonner";
 

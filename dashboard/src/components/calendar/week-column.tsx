@@ -1,3 +1,4 @@
+import { glyphs } from "@/theme/icons";
 import type { ReactNode } from "react";
 
 import {
@@ -10,7 +11,6 @@ import {
 	CATEGORY_ORDER,
 	categoryColor,
 	categoryIcon,
-	iconifyIcon,
 } from "@/lib/activity-types";
 import {
 	currentIsoWeek,
@@ -23,8 +23,8 @@ import { cn } from "@/lib/utils";
 import { weekLabel } from "@/lib/week-notes";
 import { objectiveActual, type WeekObjective, type WeekTotals } from "./model";
 
-const PlusIcon = iconifyIcon("mdi:plus");
-const NoteIcon = iconifyIcon("mdi:information-outline");
+const PlusIcon = glyphs.plus;
+const NoteIcon = glyphs.weekNote;
 
 export function TotalRow({
 	category,

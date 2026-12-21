@@ -1,5 +1,5 @@
 import { useMemo, useState, type KeyboardEvent } from "react";
-import { X } from "lucide-react";
+import { X } from "@/theme/icons";
 
 import { Badge } from "@/components/ui/badge";
 import {

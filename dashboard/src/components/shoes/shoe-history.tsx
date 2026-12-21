@@ -1,3 +1,4 @@
+import { palette, series } from "@/theme/colors";
 import { useState } from "react";
 import {
 	addMonths,
@@ -8,7 +9,7 @@ import {
 	getISODay,
 	startOfMonth,
 } from "date-fns";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "@/theme/icons";
 import { Area, CartesianGrid, ComposedChart, Line, XAxis, YAxis } from "recharts";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -19,7 +20,7 @@ import type { CalendarActivity } from "@/lib/queries";
 import { type Shoe, wearsByDistance } from "@/lib/shoes";
 import { cn } from "@/lib/utils";
 
-const vertical = "#D27E99";
+const vertical = series.activity.vertical;
 const number = new Intl.NumberFormat(undefined, { maximumFractionDigits: 1 });
 const panel = "min-h-0 min-w-0 gap-2 px-4 py-3";
 
@@ -352,13 +353,7 @@ function Calendar({
 	);
 }
 
-const terrainColors: Record<string, string> = {
-	road: categoryColor.running,
-	treadmill: "#957FB8",
-	trail: "#76946A",
-	mountain: "#DCA561",
-	hiking: "#A3D4D5",
-};
+const terrainColors: Record<string, string> = { ...series.terrain, road: categoryColor.running };
 
 function Breakdown({ shoe, history }: Props) {
 	const distance = wearsByDistance(shoe.sport);
@@ -376,7 +371,7 @@ function Breakdown({ shoe, history }: Props) {
 			label: label.replaceAll("_", " "),
 			value,
 			percent: total ? (100 * value) / total : 0,
-			color: terrainColors[label] ?? ["#7AA89F", "#DCA561", "#957FB8", "#658594", "#D27E99"][i % 5],
+			color: terrainColors[label] ?? [palette.waveAqua2, palette.autumnYellow, palette.oniViolet, palette.dragonBlue, palette.sakuraPink][i % 5],
 		}));
 	return (
 		<Card className={cn(panel, "justify-center lg:flex-1")}>

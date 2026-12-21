@@ -1,3 +1,4 @@
+import { series } from "@/theme/colors";
 import { useMemo } from "react";
 import {
 	CartesianGrid,
@@ -18,7 +19,7 @@ import {
 import { stravaFactor, useGapCurve } from "@/lib/gap";
 import { num } from "@/lib/queries";
 
-const COLORS = { you: "#7E9CD8", strava: "#FFA066" } as const;
+const COLORS = series.gap;
 
 const config = {
 	you: { label: "You", color: COLORS.you },

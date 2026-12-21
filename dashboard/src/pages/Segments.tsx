@@ -1,3 +1,4 @@
+import { series } from "@/theme/colors";
 import {
 	type ReactNode,
 	useEffect,
@@ -8,7 +9,7 @@ import {
 import { Link, useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
 
-import { ArrowDown, ArrowUp, ArrowUpDown } from "lucide-react";
+import { ArrowDown, ArrowUp, ArrowUpDown } from "@/theme/icons";
 import { RoutePreviewMap } from "@/components/calendar/route-preview-map";
 import { ConfirmDeleteButton } from "@/components/confirm-delete-button";
 import { type MapMode, RouteMap } from "@/components/route-map";
@@ -306,7 +307,7 @@ function EffortsTable({ efforts }: { efforts: SegmentEffort[] }) {
 					{pr ? (
 						<Badge
 							className="px-1.5 py-0 text-[10px]"
-							style={{ backgroundColor: SELECTION_COLOR, color: "#1f1f28" }}
+							style={{ backgroundColor: SELECTION_COLOR, color: series.map.selectionText }}
 						>
 							PR
 						</Badge>

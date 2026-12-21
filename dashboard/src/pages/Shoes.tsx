@@ -12,7 +12,7 @@ import {
 	Footprints,
 	Pencil,
 	Plus,
-} from "lucide-react";
+} from "@/theme/icons";
 import { toast } from "sonner";
 
 import { SummaryStat } from "@/components/activity-summary";

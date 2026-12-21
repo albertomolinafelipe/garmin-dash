@@ -1,3 +1,4 @@
+import { glyphs } from "@/theme/icons";
 import { format } from "date-fns";
 import { useState } from "react";
 import type { DateRange } from "react-day-picker";
@@ -9,11 +10,10 @@ import {
 	PopoverContent,
 	PopoverTrigger,
 } from "@/components/ui/popover";
-import { iconifyIcon } from "@/lib/activity-types";
 import { dayKey } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
-const CalendarIcon = iconifyIcon("mdi:calendar");
+const CalendarIcon = glyphs.calendar;
 
 const toDate = (value: string) =>
 	value ? new Date(`${value}T00:00:00`) : undefined;

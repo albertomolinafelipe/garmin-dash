@@ -1,3 +1,4 @@
+import { palette } from "@/theme/colors";
 import { useId } from "react";
 
 export function NhostLogo({ className }: { className?: string }) {
@@ -29,7 +30,7 @@ export function NhostLogo({ className }: { className?: string }) {
 					<use href={`#${ribbons}`} fill="black" />
 				</mask>
 			</defs>
-			<use href={`#${triangle}`} fill="#007cc2" mask={`url(#${cut})`} />
+			<use href={`#${triangle}`} fill={palette.nhostBlue} mask={`url(#${cut})`} />
 		</svg>
 	);
 }

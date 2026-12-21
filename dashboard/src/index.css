@@ -4,7 +4,7 @@
 @custom-variant dark (&:is(.dark *));
 
 /* =========================================================================
-   THEME — single source of truth for all colors.
+   THEME — fallback colours and Tailwind mappings.
    Change the app's look here. Every shadcn component + the sidebar read
    these CSS variables (via the @theme mapping further down), so editing a
    value below re-themes the whole app. Values are oklch(Lightness Chroma Hue).
@@ -57,40 +57,7 @@
 	--sidebar-ring: oklch(0.708 0 0);
 }
 
-.dark {
-	--background: oklch(0.145 0 0);
-	--foreground: oklch(0.985 0 0);
-	--card: oklch(0.205 0 0);
-	--card-foreground: oklch(0.985 0 0);
-	--popover: oklch(0.205 0 0);
-	--popover-foreground: oklch(0.985 0 0);
-
-	--primary: oklch(0.922 0 0);
-	--primary-foreground: oklch(0.205 0 0);
-	--secondary: oklch(0.269 0 0);
-	--secondary-foreground: oklch(0.985 0 0);
-	--accent: oklch(0.269 0 0);
-	--accent-foreground: oklch(0.985 0 0);
-	--muted: oklch(0.269 0 0);
-	--muted-foreground: oklch(0.708 0 0);
-	--destructive: oklch(0.704 0.191 22.216);
-	--plan: oklch(0.72 0.19 328);
-	--race: oklch(0.8 0.13 85);
-	--route: #7497dc;
-
-	--border: oklch(1 0 0 / 10%);
-	--input: oklch(1 0 0 / 15%);
-	--ring: oklch(0.556 0 0);
-
-	--sidebar: oklch(0.205 0 0);
-	--sidebar-foreground: oklch(0.985 0 0);
-	--sidebar-primary: oklch(0.922 0 0);
-	--sidebar-primary-foreground: oklch(0.205 0 0);
-	--sidebar-accent: oklch(0.269 0 0);
-	--sidebar-accent-foreground: oklch(0.985 0 0);
-	--sidebar-border: oklch(1 0 0 / 10%);
-	--sidebar-ring: oklch(0.556 0 0);
-}
+/* The active palette and dark roles are installed from theme/colors.ts. */
 
 /* -------------------------------------------------------------------------
    Mapping: exposes the variables above as Tailwind color utilities
@@ -143,7 +110,7 @@
 }
 
 .route-map {
-	background: #09090b;
+	background: var(--dragonBlack0);
 }
 
 .route-map .leaflet-bar a {
@@ -165,13 +132,13 @@
 /* @musclemap/react hardcodes a slate-blue body with no prop to change it, so
    retint it neutral grey. CSS beats the SVG presentation attributes it sets. */
 .muscle-map stop[stop-color="#33405a"] {
-	stop-color: #52525b;
+	stop-color: var(--muscleMiddle);
 }
 
 .muscle-map stop[stop-color="#212c40"] {
-	stop-color: #3f3f46;
+	stop-color: var(--muscleDark);
 }
 
 .muscle-map path[fill="#3a465e"] {
-	fill: #71717a;
+	fill: var(--muscleLight);
 }

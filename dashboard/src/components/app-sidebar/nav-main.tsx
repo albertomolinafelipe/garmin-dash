@@ -1,4 +1,4 @@
-import { LayoutDashboard } from "lucide-react";
+import { glyphs, Palette, LayoutDashboard, PanelsTopLeft } from "@/theme/icons";
 import { Link, useMatch } from "react-router-dom";
 
 import {
@@ -7,7 +7,7 @@ import {
 	SidebarMenuButton,
 	SidebarMenuItem,
 } from "@/components/ui/sidebar";
-import { type IconComponent, iconifyIcon } from "@/lib/activity-types";
+import { type IconComponent } from "@/lib/activity-types";
 
 interface NavItem {
 	to: string;
@@ -15,25 +15,27 @@ interface NavItem {
 	icon: IconComponent;
 }
 
-const SportShoe = iconifyIcon("lucide:sport-shoe");
+const SportShoe = glyphs.shoes;
 
 // The app's top-level pages, in sidebar order. Adding a page is one entry here
 // plus its route in App.tsx.
 const NAV: NavItem[] = [
 	{ to: "/analysis", label: "Analysis", icon: LayoutDashboard },
-	{ to: "/calendar", label: "Calendar", icon: iconifyIcon("mdi:calendar-month") },
-	{ to: "/activities", label: "Activities", icon: iconifyIcon("mdi:magnify") },
+	{ to: "/calendar", label: "Calendar", icon: glyphs.calendarPage },
+	{ to: "/planner", label: "Planner", icon: PanelsTopLeft },
+	{ to: "/activities", label: "Activities", icon: glyphs.activitiesPage },
 	{
 		to: "/segments",
 		label: "Segments",
-		icon: iconifyIcon("mdi:vector-polyline"),
+		icon: glyphs.segments,
 	},
 	{
 		to: "/shoes",
 		label: "Shoes",
 		icon: (props) => <SportShoe {...props} className="-scale-x-100" />,
 	},
-	{ to: "/settings", label: "Settings", icon: iconifyIcon("mdi:cog") },
+	{ to: "/theme", label: "Theme", icon: Palette },
+	{ to: "/settings", label: "Settings", icon: glyphs.settings },
 ];
 
 function NavMainItem({ to, label, icon: Icon }: NavItem) {

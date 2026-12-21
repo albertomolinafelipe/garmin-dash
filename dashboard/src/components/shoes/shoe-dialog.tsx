@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { Footprints } from "lucide-react";
+import { Footprints } from "@/theme/icons";
 import { toast } from "sonner";
 
 import { SegmentedField, cap } from "@/components/annotations/fields";

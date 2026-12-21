@@ -1,3 +1,4 @@
+import { series } from "@/theme/colors";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import {
 	Check,
@@ -7,7 +8,7 @@ import {
 	Heart,
 	Mountain,
 	Route,
-} from "lucide-react";
+} from "@/theme/icons";
 import { Link, useParams } from "react-router-dom";
 import {
 	Area,
@@ -84,8 +85,8 @@ import {
 import { raceIcon as RaceIcon } from "@/lib/plans";
 import { canHaveSegments } from "@/lib/segments";
 
-const HR = "#E46876";
-const ELEVATION = "#7AA89F";
+const HR = series.activity.heartRate;
+const ELEVATION = series.activity.elevation;
 const SELECTION = SELECTION_COLOR;
 // The HR line is drawn over the elevation area; a touch see-through so the
 // profile's edge still reads where the two cross.

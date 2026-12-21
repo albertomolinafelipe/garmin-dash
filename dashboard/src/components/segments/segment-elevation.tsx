@@ -1,3 +1,4 @@
+import { series } from "@/theme/colors";
 import { useMemo } from "react";
 import { Area, AreaChart, CartesianGrid, XAxis, YAxis } from "recharts";
 
@@ -11,7 +12,7 @@ import { cn } from "@/lib/utils";
 // marker on the map.
 
 // The activity page's elevation colour.
-const ELEVATION = "#7AA89F";
+const ELEVATION = series.activity.elevation;
 
 const config = {
 	elevation: { label: "Elevation", color: ELEVATION },

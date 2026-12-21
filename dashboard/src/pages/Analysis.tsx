@@ -1,3 +1,4 @@
+import { series } from "@/theme/colors";
 import {
 	createContext,
 	type ReactNode,
@@ -7,7 +8,7 @@ import {
 	useState,
 	type CSSProperties,
 } from "react";
-import { ClipboardList } from "lucide-react";
+import { glyphs, ClipboardList } from "@/theme/icons";
 import {
 	Area,
 	Bar,
@@ -55,7 +56,7 @@ import { MonthMini } from "@/components/month-mini";
 import { PanelNav } from "@/components/panel-nav";
 import { ReadinessSection } from "@/components/readiness-section";
 import { WeeklyHrZones } from "@/components/weekly-hr-zones";
-import { categoryColor, categoryOf, iconifyIcon } from "@/lib/activity-types";
+import { categoryColor, categoryOf } from "@/lib/activity-types";
 import { SLEEP_STAGE_COLORS } from "@/lib/sleep";
 import { dayKey, fmtDuration } from "@/lib/format";
 import {
@@ -70,8 +71,8 @@ import { useWeekObjectivesQuery } from "@/graphql/hooks";
 import { type Metric, METRIC_META, type Sport, toIsoWeek } from "@/lib/plans";
 import { cn } from "@/lib/utils";
 
-const ExpandIcon = iconifyIcon("mdi:arrow-expand");
-const CollapseIcon = iconifyIcon("mdi:arrow-collapse");
+const ExpandIcon = glyphs.arrowExpand;
+const CollapseIcon = glyphs.arrowCollapse;
 
 const WINDOW_DAYS = 7; // trailing window each daily point aggregates
 const SPAN_DAYS = 30; // how many days a collapsed panel plots
@@ -224,23 +225,9 @@ function useInitialAnimation(ready: boolean): boolean {
 	return ready && !done;
 }
 
-const READINESS_COLORS = {
-	score: "#76946A",
-	acuteLoad: "#C34043",
-	recovery: "#7AA89F",
-	stress: "#D27E99",
-};
-
-const HRV_COLORS = {
-	lastNight: "#7E9CD8",
-	weekly: "#DCA561",
-	baseline: "#957FB8",
-};
-
-const SLEEP_COLORS = {
-	...SLEEP_STAGE_COLORS,
-	score: "#DCA561",
-};
+const READINESS_COLORS = series.readiness;
+const HRV_COLORS = series.hrv;
+const SLEEP_COLORS = { ...SLEEP_STAGE_COLORS, ...series.sleep };
 
 // Rolling `windowDays` sum of `contribution` for each of the last `spanDays`
 // days. windowDays === 1 gives a plain day-for-day series.
@@ -687,7 +674,7 @@ const RUNNING_SERIES: LoadSeries[] = [
 		key: "vert",
 		label: "Vertical",
 		unit: "m",
-		color: "#D27E99",
+		color: series.activity.vertical,
 		axis: "right",
 		axisMax: 4000,
 		contribution: (a) =>

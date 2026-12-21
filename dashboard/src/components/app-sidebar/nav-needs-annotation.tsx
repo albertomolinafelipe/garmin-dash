@@ -1,3 +1,4 @@
+import { glyphs } from "@/theme/icons";
 import { useEffect, useMemo, useState } from "react";
 import { Link, useMatch } from "react-router-dom";
 
@@ -18,7 +19,7 @@ import {
 } from "@/components/ui/sidebar";
 import { indexWeekNotes, type WeekNote } from "@/components/calendar/model";
 import { useWeekNotesQuery } from "@/graphql/hooks";
-import { iconifyIcon, needsAnnotation, typeLabel } from "@/lib/activity-types";
+import { needsAnnotation, typeLabel } from "@/lib/activity-types";
 import { fmtDay } from "@/lib/format";
 import { useActivities } from "@/lib/queries";
 import {
@@ -27,8 +28,8 @@ import {
 	weeksMissingNote,
 } from "@/lib/week-notes";
 
-const Megaphone = iconifyIcon("mdi:bullhorn");
-const ChevronDown = iconifyIcon("mdi:chevron-down");
+const Megaphone = glyphs.bullhorn;
+const ChevronDown = glyphs.chevronDown;
 
 function AnnotateLink({
 	to,

@@ -1,7 +1,7 @@
 // The activity page's summary card: identity (subtype glyph, name, date,
 // badges) on the left, every headline number in an even grid on the right.
 import type { ReactNode } from "react";
-import { Clock3, Flame, Gauge, Heart, Mountain, Route } from "lucide-react";
+import { glyphs, Clock3, Flame, Gauge, Heart, Mountain, Route } from "@/theme/icons";
 
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
@@ -10,7 +10,7 @@ import {
 	categoryIcon,
 	categoryOf,
 	effectiveSubtype,
-	iconifyIcon,
+	type IconComponent,
 	MountainActivityIcon,
 	needsAnnotation,
 } from "@/lib/activity-types";
@@ -22,13 +22,13 @@ import { cn } from "@/lib/utils";
 
 // A glyph per subtype, so a trail run and a treadmill run read differently at
 // a glance. Climbing's are placeholders until that category gets its own pass.
-const SUBTYPE_ICON: Record<string, ReturnType<typeof iconifyIcon>> = {
-	road: iconifyIcon("tabler:road"),
-	treadmill: iconifyIcon("tabler:treadmill"),
-	trail: iconifyIcon("tabler:trees"),
+const SUBTYPE_ICON: Record<string, IconComponent> = {
+	road: glyphs.road,
+	treadmill: glyphs.treadmill,
+	trail: glyphs.trail,
 	mountain: MountainActivityIcon,
-	boulder: iconifyIcon("game-icons:stone-pile"),
-	route: iconifyIcon("game-icons:mountain-climbing"),
+	boulder: glyphs.boulder,
+	route: glyphs.climbingRoute,
 };
 
 function clock(seconds: number): string {

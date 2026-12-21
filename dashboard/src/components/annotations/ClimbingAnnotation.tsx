@@ -1,4 +1,4 @@
-import { Minus, Plus } from "lucide-react";
+import { Minus, Plus } from "@/theme/icons";
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import {
 	CLIMBING_FOCUS,

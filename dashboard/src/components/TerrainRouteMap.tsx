@@ -1,3 +1,4 @@
+import { palette } from "@/theme/colors";
 import { useEffect, useRef } from "react";
 import * as maptilersdk from "@maptiler/sdk";
 import "@maptiler/sdk/dist/maptiler-sdk.css";
@@ -188,7 +189,7 @@ export function TerrainRouteMap({
 		}
 		if (!markerRef.current) {
 			const element = document.createElement("div");
-			element.style.cssText = `width:12px;height:12px;border-radius:9999px;background:${routeColor()};border:2px solid #fff;`;
+			element.style.cssText = `width:12px;height:12px;border-radius:9999px;background:${routeColor()};border:2px solid ${palette.markerWhite};`;
 			markerRef.current = new maptilersdk.Marker({ element });
 		}
 		markerRef.current.setLngLat([marker.lng, marker.lat]).addTo(map);
