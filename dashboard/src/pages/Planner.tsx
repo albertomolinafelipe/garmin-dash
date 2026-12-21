@@ -1,6 +1,5 @@
-import { inactiveBlockFilter } from "@/theme/colors";
 import { useLayoutEffect, useRef, useState } from "react";
-import { Plus } from "@/theme/icons";
+import { WeekCard } from "@/components/planner/week-card";
 import { raceIcon as RaceIcon } from "@/lib/plans";
 import { format, parseISO, startOfISOWeek } from "date-fns";
 import { useRacesQuery } from "@/graphql/hooks";
@@ -9,8 +8,6 @@ import { BlockEditor } from "@/components/planner/block-editor";
 import { SeasonPanel } from "@/components/planner/season-panel";
 import {
 	type Block,
-	blockStyle,
-	colors,
 	contains,
 	months,
 	sample,
@@ -21,7 +18,6 @@ import {
 import { PanelNav } from "@/components/panel-nav";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { cn } from "@/lib/utils";
 
 export function Planner() {
 	const [blocks, setBlocks] = useState(sample);
@@ -119,58 +115,16 @@ export function Planner() {
 									<span className="block pt-0.5">{name.slice(3)}</span>
 								</h2>
 								<div className="grid grid-cols-5 gap-3">
-									{items.map((w) => {
-										const b = at(w.index);
-										const race = raceNames.get(w.key)?.join(" · ");
-										return (
-											<button
-												type="button"
-												data-week={w.index}
-												style={{
-													...(b && blockStyle(colors[b.type])),
-													filter: contains(w.season, today)
-														? undefined
-														: inactiveBlockFilter,
-												}}
-												key={w.index}
-												aria-current={w.index === today ? "date" : undefined}
-												aria-pressed={w.index === focus}
-												title={`${w.range} · ${b?.name ?? "Unassigned"}${race ? ` · ${race}` : ""}`}
-												onClick={() => setFocus(w.index)}
-												className={cn(
-													"@container/week flex min-h-22 min-w-0 cursor-pointer flex-col justify-between gap-2 rounded-lg border p-1.5 text-left text-xs hover:ring-1 @4xl:p-2.5",
-													!b &&
-														"border-dashed bg-muted/25 text-muted-foreground",
-													w.index === focus &&
-														"ring-2 ring-foreground ring-offset-1 ring-offset-background",
-												)}
-											>
-												<span className="flex flex-wrap items-baseline justify-between gap-x-1 tabular-nums">
-													<strong className="inline-flex items-center gap-1 text-base font-semibold">
-														{w.number}
-														{w.index === today && (
-															<span className="size-1.5 rounded-full bg-current" />
-														)}
-													</strong>
-													<span className="whitespace-nowrap">
-														{format(parseISO(w.key), "dd/MM")}
-													</span>
-												</span>
-												<span className="flex items-center justify-between gap-1">
-													{b ? (
-														<span className="line-clamp-2 min-w-0 font-medium @[7rem]/week:text-sm [overflow-wrap:anywhere]">
-															{b.name}
-														</span>
-													) : (
-														<Plus className="size-4" />
-													)}
-													{race && (
-														<RaceIcon className="size-3.5 shrink-0 text-race" />
-													)}
-												</span>
-											</button>
-										);
-									})}
+									{items.map((w) => (
+										<WeekCard
+											key={w.index}
+											week={w}
+											block={at(w.index)}
+											race={raceNames.get(w.key)?.join(" · ")}
+											selected={focus === w.index}
+											onSelect={() => setFocus(w.index)}
+										/>
+									))}
 								</div>
 							</section>
 						))}
@@ -244,28 +198,6 @@ export function Planner() {
 						)}
 					</Card>
 					<RacesCard />
-					{/* Temporary palette review panel. */}
-					<Card className="gap-3 p-4">
-						<h3 className="font-semibold">Block colours</h3>
-						<dl className="grid gap-2">
-							{Object.entries(colors).map(([type, token]) => (
-								<div
-									key={type}
-									className="flex items-center justify-between gap-2 rounded-md border px-3 py-2 text-sm"
-									style={blockStyle(token)}
-								>
-									<dt className="flex items-center gap-2 font-medium">
-										<span
-											className="size-3 rounded-sm"
-											style={{ backgroundColor: `var(--${token})` }}
-										/>
-										{type}
-									</dt>
-									<dd className="font-mono text-xs">{token}</dd>
-								</div>
-							))}
-						</dl>
-					</Card>
 				</aside>
 			</div>
 			{draft && (

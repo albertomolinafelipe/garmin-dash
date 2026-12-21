@@ -23,7 +23,7 @@ export const blockColors = {
 } as const satisfies Record<string, keyof typeof kanagawa>;
 // Aliases (e.g. card -> sidebar) stay linked when their target changes.
 export const roles = {
-	background: "dragonBlack3",
+	background: "dragonBlack1",
 	foreground: "dragonWhite",
 	card: "sidebar",
 	"card-foreground": "foreground",
@@ -34,6 +34,7 @@ export const roles = {
 	secondary: "dragonBlack5",
 	"secondary-foreground": "foreground",
 	muted: "dragonBlack5",
+	"calendar-day": "dragonBlack4",
 	"muted-foreground": "dragonGray",
 	accent: "dragonBlack5",
 	"accent-foreground": "foreground",
@@ -46,12 +47,12 @@ export const roles = {
 	"readiness-marker": "markerWhite",
 	"filter-active": "markerWhite",
 	plan: "dragonPink",
-	race: "dragonYellow",
+	race: "roninYellow",
 	route: "dragonBlue2",
 	border: "dragonBlack5",
 	input: "dragonBlack6",
 	ring: "dragonBlue2",
-	sidebar: "dragonBlack1",
+	sidebar: "dragonBlack3",
 	"sidebar-foreground": "foreground",
 	"sidebar-primary": "primary",
 	"sidebar-primary-foreground": "primary-foreground",
@@ -139,14 +140,21 @@ export const sleepStages = {
 	rem: palette.oniViolet,
 	awake: palette.sakuraPink,
 } as const;
-export function blockStyle(
-	token: (typeof blockColors)[keyof typeof blockColors],
-) {
+type BlockToken = (typeof blockColors)[keyof typeof blockColors];
+export function blockRail(token: BlockToken) {
+	return {
+		backgroundColor: "var(--background)",
+		borderColor: `var(--${token})`,
+		borderLeftWidth: 5,
+	};
+}
+export function timelineMark(token: BlockToken, current: boolean) {
 	const accent = `var(--${token})`;
 	return {
-		color: `color-mix(in srgb, ${accent} 70%, var(--foreground))`,
-		backgroundColor: `color-mix(in srgb, ${accent} 16%, var(--background))`,
-		borderColor: `color-mix(in srgb, ${accent} 55%, var(--background))`,
+		borderColor: accent,
+		backgroundColor: current ? accent : "var(--background)",
+		color: current ? "var(--dragonBlack0)" : accent,
+		filter: current ? undefined : "saturate(0.3)",
 	};
 }
 
@@ -165,7 +173,7 @@ export const terrainFallbacks = [
 	palette.dragonBlue,
 	palette.sakuraPink,
 ];
-export const inactiveBlockFilter = "saturate(0.3)";
+
 export const heartRateGradient = { top: 0.5, bottom: 0.05 };
 
 // Follow the same alias chain that CSS uses, including linked roles like card → sidebar.

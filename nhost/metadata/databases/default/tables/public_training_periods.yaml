@@ -1,11 +1,11 @@
 table:
-  name: block_types
+  name: training_periods
   schema: public
 array_relationships:
   - name: training_blocks
     using:
       foreign_key_constraint_on:
-        column: block_type_id
+        column: period_id
         table:
           name: training_blocks
           schema: public

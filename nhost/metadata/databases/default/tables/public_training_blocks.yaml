@@ -5,9 +5,9 @@ object_relationships:
   - name: season
     using:
       foreign_key_constraint_on: season_id
-  - name: block_type
+  - name: period
     using:
-      foreign_key_constraint_on: block_type_id
+      foreign_key_constraint_on: period_id
 select_permissions:
   - role: user
     permission:

@@ -9,7 +9,6 @@ import {
 import { blockColors as colors } from "@/theme/colors";
 export { colors };
 
-export { blockStyle } from "@/theme/colors";
 export type Block = {
 	name: string;
 	type: keyof typeof colors;

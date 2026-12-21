@@ -49,7 +49,8 @@ it("starts at the oldest plan and follows the visible season", async () => {
 	const rows = feed.querySelectorAll("section");
 	expect(rows).toHaveLength(new Set(months.map((m) => m.name)).size);
 	const future = feed.querySelector(`[data-week="${seasons[1].start}"]`)!;
-	expect(future).toHaveStyle({filter:"saturate(0.3)"});
+	expect(future).toHaveClass("border-dashed");
+	expect(future.querySelector(".rounded-full")).toBeNull();
 	Object.defineProperty(rows[rows.length - 1], "offsetHeight", { value: 120 });
 	fireEvent.scroll(feed);
 	expect(panel.getByText("City marathon")).toBeInTheDocument();
@@ -91,4 +92,16 @@ it("marks calendar races and opens the race form under the block without a tab s
 	expect(screen.getByRole("dialog")).toHaveTextContent(
 		"This saves the race to your calendar.",
 	);
+});
+
+it("uses a coloured rail for the active plan only", () => {
+	const { feed, panel } = setup();
+	const current = feed.querySelector<HTMLElement>("[aria-current=date]")!;
+	expect(current.style.borderLeftWidth).toBe("5px");
+	expect(current.style.borderColor).toBe("var(--dragonGreen)");
+	expect(
+		feed.querySelector<HTMLElement>(`[data-week="${seasons[1].start}"]`)?.style
+			.borderLeftWidth,
+	).toBe("");
+	expect(panel.queryByLabelText("Week colours")).not.toBeInTheDocument();
 });

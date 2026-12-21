@@ -108,7 +108,7 @@ export function WeekStrip({
 								<div
 									className={cn(
 										"flex items-baseline justify-between gap-1 border-b px-1.5 py-1",
-										isToday && "bg-accent/50",
+										isToday && "bg-calendar-day/75",
 									)}
 								>
 									<span className="text-muted-foreground text-[10px] font-medium tracking-wide uppercase">

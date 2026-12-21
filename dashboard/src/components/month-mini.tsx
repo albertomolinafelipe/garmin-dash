@@ -171,11 +171,11 @@ export function MonthMini({ className }: { className?: string }) {
 									</span>
 								) : null;
 								const cellClass = cn(
-									"bg-muted/60 relative min-h-0 rounded-sm border border-transparent",
+									"bg-calendar-day/75 relative min-h-0 rounded-sm border border-transparent",
 									// Neighbouring months keep their square so the grid stays a
 									// full block rather than dots floating on blank panel.
-									offMonth && "bg-muted/25",
-									key === todayKey && "border-foreground/40",
+									offMonth && "bg-calendar-day/35",
+									key === todayKey && "border-foreground/25",
 								);
 
 								if (slices.length === 0) {
@@ -207,7 +207,7 @@ export function MonthMini({ className }: { className?: string }) {
 											className={cn(
 												cellClass,
 												"focus-visible:ring-ring cursor-pointer transition-colors focus-visible:ring-2 focus-visible:outline-none",
-												key === openDay && "bg-accent",
+												key === openDay && "bg-calendar-day",
 											)}
 										>
 											<DayMarker

@@ -48,8 +48,8 @@ it("shows the upstream palette, filters by hex and lists both icon registries an
 	const dashboard = within(screen.getByRole("region", { name: "Dashboard" }));
 	expect(Object.keys(kanagawa)).toHaveLength(103);
 	expect(reference.getAllByText(/^#[0-9a-f]{6}$/i)).toHaveLength(103);
-	await user.type(screen.getByRole("searchbox"), "#c4b28a");
-	expect(reference.getByText("dragonYellow")).toBeInTheDocument();
+	await user.type(screen.getByRole("searchbox"), palette[roleToken("race")].toLowerCase());
+	expect(reference.getByText(roleToken("race"))).toBeInTheDocument();
 	expect(dashboard.getByText("--race")).toBeInTheDocument();
 	expect(reference.queryByText("dragonRed")).not.toBeInTheDocument();
 	await user.click(screen.getByText("Icons"));

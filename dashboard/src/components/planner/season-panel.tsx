@@ -1,11 +1,12 @@
+import { timelineMark } from "@/theme/colors";
 import { raceIcon as RaceIcon } from "@/lib/plans";
 import { cn } from "@/lib/utils";
 import {
 	type Block,
-	blockStyle,
 	colors,
 	contains,
 	type Week,
+	today,
 	weeks,
 } from "./preview";
 
@@ -20,6 +21,8 @@ export function SeasonPanel({
 	week: Week;
 	jump: (index: number) => void;
 }) {
+	const current = contains(week.season, today);
+	const markStyle = (block: Block) => timelineMark(colors[block.type], current);
 	const { start, end } = week.season;
 	const span = weeks.slice(start, end + 1);
 	const races = span.filter((w) => raceNames.has(w.key));
@@ -41,7 +44,7 @@ export function SeasonPanel({
 							onClick={() => jump(w.index)}
 							title={`${w.number} · ${block?.name ?? "Unassigned"}`}
 							aria-label={`Jump to ${w.number}`}
-							style={block && blockStyle(colors[block.type])}
+							style={block && markStyle(block)}
 							className={cn(
 								"flex h-7 cursor-pointer items-center justify-center rounded-sm border hover:ring-1",
 								!block && "border-dashed bg-muted",
@@ -49,7 +52,7 @@ export function SeasonPanel({
 							)}
 						>
 							{raceNames.has(w.key) && (
-								<RaceIcon className="size-3 text-race" />
+								<RaceIcon className="size-3 rounded-sm bg-background text-race" />
 							)}
 						</button>
 					);
@@ -88,7 +91,7 @@ export function SeasonPanel({
 										!b && "border-dashed border-muted-foreground",
 									)}
 									style={{
-										...(b && blockStyle(colors[b.type])),
+										...(b && markStyle(b)),
 										gridColumn: `${w.index - start + 1} / ${last - start + 2}`,
 										gridRow: 1,
 									}}
@@ -104,7 +107,7 @@ export function SeasonPanel({
 									.map((r) => (
 										<RaceIcon
 											key={r.index}
-											className="size-3 text-race"
+											className="size-3 rounded-sm bg-background text-race"
 											style={{ gridColumn: r.index - start + 1, gridRow: 1 }}
 										/>
 									))}

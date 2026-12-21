@@ -11,8 +11,7 @@ import { TIER_COLOR } from "@/lib/readiness";
 import { SLEEP_STAGE_COLORS } from "@/lib/sleep";
 import {
 	blockColors,
-	blockStyle,
-	inactiveBlockFilter,
+	timelineMark,
 	custom,
 	palette,
 	roles,
@@ -95,15 +94,12 @@ const dashboard: Group[] = [
 	),
 	{
 		section: "Dashboard",
-		title: "Block tints",
+		title: "Block timeline",
 		items: Object.entries(blockColors).flatMap(([name, token]) =>
 			[false, true].map((inactive) => ({
 				name: name + (inactive ? " · inactive" : " · current"),
 				value: token,
-				swatch: {
-					...blockStyle(token),
-					filter: inactive ? inactiveBlockFilter : undefined,
-				},
+				swatch: timelineMark(token, !inactive),
 			})),
 		),
 	},
