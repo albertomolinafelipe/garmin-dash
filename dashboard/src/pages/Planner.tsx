@@ -4,7 +4,6 @@ import { useWeeklyLoad } from "@/components/planner/use-weekly-load";
 import { toIsoWeek } from "@/lib/plans";
 import { parseISO } from "date-fns";
 import { useSearchParams } from "react-router-dom";
-import { PreviewContext, usePreviewPlan } from "@/components/planner/preview";
 import { useMemo, useLayoutEffect, useRef, useState } from "react";
 import { WeekMix } from "@/components/planner/week-mix";
 import { WeekCard } from "@/components/planner/week-card";
@@ -29,19 +28,6 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 
 export function Planner() {
-	const [params] = useSearchParams();
-	return params.get("mode") === "saved" ? <SavedPlanner /> : <PreviewPlanner />;
-}
-function PreviewPlanner() {
-	const preview = usePreviewPlan();
-	const model = useMemo(() => buildPlanner(preview.data), [preview.data]);
-	return (
-		<PreviewContext.Provider value={preview}>
-			<Calendar model={model} />
-		</PreviewContext.Provider>
-	);
-}
-function SavedPlanner() {
 	const query = usePlannerQuery();
 	const model = useMemo(
 		() => query.data && buildPlanner(query.data),

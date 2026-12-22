@@ -1,8 +1,8 @@
 # Training Planner — product design
 
-**Preview and saved plans**
+**Saved plans**
 
-`/planner` uses temporary sample seasons and targets alongside real activities and races. `/planner?mode=saved` reads and writes saved plans. Apply Nhost migrations 21 (Mobility) and 22 (Planner objectives) before deploying the dashboard. The latter uses PostgreSQL's `btree_gist` extension. On rollback, Planner targets become ordinary Calendar objectives; remove references to Mobility before rolling back its sport entry.
+`/planner` reads and writes saved plans. Apply Nhost migrations 21 (Mobility) and 22 (Planner objectives) before deploying the dashboard. The latter uses PostgreSQL's `btree_gist` extension. On rollback, Planner targets become ordinary Calendar objectives; remove references to Mobility before rolling back its sport entry.
 
 Plan a season around what each block is meant to achieve. Sketch the whole season without deciding every number, then fill in one block at a time. The Planner is where you set weekly objectives; the Calendar shows those objectives alongside what you actually did.
 

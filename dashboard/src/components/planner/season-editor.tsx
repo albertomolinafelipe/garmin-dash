@@ -1,6 +1,5 @@
 import { WeekPicker } from "./week-picker";
 import { Plus } from "@/theme/icons";
-import { usePreview } from "./preview";
 import { useState } from "react";
 import { addWeeks, parseISO } from "date-fns";
 import { Button } from "@/components/ui/button";
@@ -31,7 +30,6 @@ export function SeasonEditor({
 		setOpen(false);
 		onClose?.();
 	}
-	const preview = usePreview();
 	const create = useCreateSeasonMutation();
 	const compact = weeks.length > 0;
 	const first = weeks.at(-1)?.key;
@@ -95,11 +93,6 @@ export function SeasonEditor({
 								close();
 								onCreated(from);
 							};
-							if (preview) {
-								preview.createSeason(season);
-								onSuccess();
-								return;
-							}
 							create.mutate({ season }, { onSuccess });
 						}}
 					>

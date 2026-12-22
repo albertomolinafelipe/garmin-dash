@@ -2,7 +2,6 @@ import { objectiveVariables } from "./objectives";
 import { ObjectiveGrid, useObjectiveDraft } from "./objective-editor";
 import type { LoadRow } from "./use-weekly-load";
 import { WeekMix } from "./week-mix";
-import { usePreview } from "./preview";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
@@ -36,7 +35,6 @@ export function BlockEditor({
 	onSaved: (block: Block) => void;
 	close: () => void;
 }) {
-	const preview = usePreview();
 	const [draft, set] = useState(original);
 	const { weeks, blocks, periods } = model;
 	const save = useSaveBlockMutation(),
@@ -95,13 +93,6 @@ export function BlockEditor({
 						if (error || objectives.invalid || !draft.name.trim() || pending)
 							return;
 						const vars = blockVariables(draft, weeks, edits);
-						if (preview) {
-							preview.saveBlock(vars);
-							if (objectives.changes.length)
-								preview.saveObjectives(objectives.changes);
-							onSaved(draft);
-							return;
-						}
 						const { clear: clearTargets, targets } = objectiveVariables(
 							objectives.changes,
 						);
@@ -235,11 +226,6 @@ export function BlockEditor({
 								variant="ghost"
 								disabled={pending}
 								onClick={() => {
-									if (preview) {
-										preview.removeBlock(original.id!);
-										close();
-										return;
-									}
 									remove.mutate({ id: original.id }, { onSuccess: close });
 								}}
 							>

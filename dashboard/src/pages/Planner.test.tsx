@@ -119,7 +119,7 @@ afterEach(() => {
 	cleanup();
 	objectiveQuery.mockReset();
 });
-function mount(path = "/planner?mode=saved") {
+function mount(path = "/planner") {
 	render(
 		<QueryClientProvider client={new QueryClient()}>
 			<MemoryRouter initialEntries={[path]}>
@@ -282,40 +282,6 @@ it("creates the first season without sample content", async () => {
 	});
 });
 
-it("previews mixed weeks by default and isolates edits from saved plans", async () => {
-	vi.clearAllMocks();
-	mount("/planner");
-	expect(screen.getAllByRole("button", { name: /^Jump to W/ })).toHaveLength(
-		16,
-	);
-	const user = userEvent.setup();
-	const feed = screen.getByRole("region", { name: "Season calendar" });
-	expect(feed.querySelector("[aria-current=date]")).toHaveTextContent("Base");
-	expect(within(feed).getAllByText("Goal").length).toBeGreaterThan(1);
-	expect(
-		feed.querySelector("[aria-current=date]")?.getAttribute("title"),
-	).toContain("Local trail");
-	expect(screen.queryByRole("button", { name: "Map" })).not.toBeInTheDocument();
-	await user.click(screen.getByRole("button", { name: "Edit block" }));
-	await user.selectOptions(screen.getByLabelText("Week type " + key(0)), "S");
-	await user.click(screen.getByText("Save block"));
-	expect(feed.querySelector("[aria-current=date]")).toHaveTextContent(
-		"Specificity",
-	);
-	await user.click(screen.getByRole("button", { name: "Edit block" }));
-	await user.click(screen.getByText("Remove block"));
-	expect(screen.getByText("New block")).toBeInTheDocument();
-	expect(feed.querySelector("[aria-current=date]")).toHaveTextContent(
-		"Specificity",
-	);
-	expect(query).not.toHaveBeenCalled();
-	expect(save).not.toHaveBeenCalled();
-	expect(remove).not.toHaveBeenCalled();
-	expect(
-		screen.queryByText(/preview plan|view saved plans/i),
-	).not.toBeInTheDocument();
-});
-
 it("keeps this week shaded independently of selection and mutes past laurels", async () => {
 	const { feed, user } = setup();
 	const current = feed.querySelector("[aria-current=date]");
@@ -366,23 +332,40 @@ it("centres the timeline marker on each selected week within a block", async () 
 	expect(line).toHaveStyle({ gridColumn: "2" });
 });
 
+function mockTargets() {
+	const targets = [32, 36, 40, 44, 48, 52, 56].flatMap((km, i) =>
+		[
+			{ sport: "running", metric: "distance", target: km * 1000 },
+			{ sport: "running", metric: "elevation", target: 600 + i * 150 },
+			{ sport: "strength", metric: "duration", target: 90 * 60 },
+			{ sport: "mobility", metric: "duration", target: 45 * 60 },
+		].map((cell) => ({
+			...cell,
+			week: toIsoWeek(parseISO(key(i - 1))),
+			planner_managed: true,
+		})),
+	);
+	objectiveQuery.mockReturnValue({ data: targets });
+}
+
 it("plots recorded running km through this week and only objectives thereafter", async () => {
-	mount("/planner");
+	mockTargets();
+	mount();
 	const chart = within(screen.getByRole("region", { name: "Running load" }));
 	const bars = chart.getAllByRole("button");
-	expect(bars).toHaveLength(16);
-	expect(bars[3]).toHaveAccessibleName(/Actual 5 km · Objective 32 km/);
-	expect(bars[4]).toHaveAccessibleName(
+	expect(bars).toHaveLength(7);
+	expect(bars[0]).toHaveAccessibleName(/Actual 5 km · Objective 32 km/);
+	expect(bars[1]).toHaveAccessibleName(
 		/Actual 8.5 km · Objective 36 km · Actual 850 m · Objective 750 m/,
 	);
-	expect(bars[5]).toHaveAccessibleName(
+	expect(bars[2]).toHaveAccessibleName(
 		/^W\d+ · Objective 40 km · Objective 900 m$/,
 	);
-	for (const index of [0, 4, 5]) {
+	for (const index of [1, 2, 5]) {
 		const actuals = bars[index].querySelectorAll(
 			".inset-ring-current.bg-linear-to-b",
 		);
-		expect(actuals).toHaveLength(index === 4 ? 2 : 0);
+		expect(actuals).toHaveLength(index === 1 ? 2 : 0);
 		for (const metric of ["distance", "elevation"])
 			expect(
 				bars[index].querySelector('[data-objective="' + metric + '"]'),
@@ -392,8 +375,8 @@ it("plots recorded running km through this week and only objectives thereafter",
 		.getByRole("region", { name: "Running load" })
 		.querySelectorAll("svg line");
 	expect(lines).toHaveLength(bars.length - 1);
-	await userEvent.click(bars[5]);
-	expect(bars[5]).toHaveAttribute("aria-pressed", "true");
+	await userEvent.click(bars[2]);
+	expect(bars[2]).toHaveAttribute("aria-pressed", "true");
 	await userEvent.click(screen.getByLabelText("Go forward one season"));
 	expect(
 		chart.queryByRole("button", { name: /Actual/ }),
@@ -417,9 +400,10 @@ it("fills gaps through twelve months ahead without extending the season", async 
 	expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
 });
 
-it("edits sample targets with keyboard, row fill and week copy without saving live data", async () => {
+it("saves targets edited with keyboard, row fill and week copy", async () => {
 	vi.clearAllMocks();
-	mount("/planner");
+	mockTargets();
+	mount();
 	const user = userEvent.setup();
 	await user.click(screen.getByRole("button", { name: "Edit block" }));
 	const grid = within(screen.getByRole("dialog"));
@@ -437,15 +421,26 @@ it("edits sample targets with keyboard, row fill and week copy without saving li
 	expect(strength[1]).toHaveValue(65);
 	await user.clear(grid.getAllByLabelText(/^Mobility W/)[1]);
 	await user.click(grid.getByText("Save block"));
-	const summary = screen.getByLabelText("Weekly progress");
-	expect(summary).toHaveTextContent("8.5 / 42.5 km");
-	expect(summary).toHaveTextContent("40 / 65 min");
-	expect(summary).toHaveTextContent("0 / — min");
-	expect(save).not.toHaveBeenCalled();
+	expect(save.mock.calls.at(-1)?.[0]).toMatchObject({
+		targets: expect.arrayContaining([
+			expect.objectContaining({
+				week: toIsoWeek(new Date()),
+				sport: "running",
+				target: 42500,
+			}),
+			expect.objectContaining({
+				week: toIsoWeek(new Date()),
+				sport: "strength",
+				target: 3900,
+			}),
+		]),
+		clearTargets: [{ sport: { _eq: "mobility" } }],
+	});
 });
 
 it("shows strength and historical yoga in weekly progress without a second chart", async () => {
-	mount("/planner");
+	mockTargets();
+	mount();
 	expect(
 		screen.queryByRole("region", { name: "Strength and mobility load" }),
 	).not.toBeInTheDocument();
@@ -453,7 +448,7 @@ it("shows strength and historical yoga in weekly progress without a second chart
 		"40 / 90 min",
 	);
 	const chart = within(screen.getByRole("region", { name: "Running load" }));
-	await userEvent.click(chart.getAllByRole("button")[3]);
+	await userEvent.click(chart.getAllByRole("button")[0]);
 	expect(screen.getByLabelText("Weekly progress")).toHaveTextContent(
 		"30 / 45 min",
 	);

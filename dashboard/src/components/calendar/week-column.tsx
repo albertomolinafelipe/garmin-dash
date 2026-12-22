@@ -181,7 +181,7 @@ export function WeekObjectives({
 						title={o.planner_managed ? "Edit in Planner" : undefined}
 						onClick={() =>
 							o.planner_managed
-								? navigate("/planner?mode=saved&week=" + o.week)
+								? navigate("/planner?week=" + o.week)
 								: onEdit(o)
 						}
 						className="hover:bg-accent/60 flex items-center gap-1.5 rounded px-0.5 py-0.5 transition-colors"

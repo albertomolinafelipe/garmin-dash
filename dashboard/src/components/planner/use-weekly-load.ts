@@ -4,7 +4,6 @@ import { useWeekObjectivesQuery } from "@/graphql/hooks";
 import { useActivities } from "@/lib/queries";
 import { toIsoWeek } from "@/lib/plans";
 import { computeWeekTotals } from "@/components/calendar/model";
-import { usePreview } from "./preview";
 import { indexGoals, type Metric, type WeekGoals } from "./objectives";
 import { monday, type Week } from "./model";
 
@@ -13,8 +12,7 @@ export type LoadRow = WeekGoals & {
 	actual: Record<Metric, number> | null;
 };
 export function useWeeklyLoad(weeks: Week[]) {
-	const preview = usePreview();
-	const saved = useWeekObjectivesQuery(!preview);
+	const saved = useWeekObjectivesQuery();
 	const activities = useActivities();
 	const totals = useMemo(
 		() => activities.data && computeWeekTotals(activities.data.activities),
@@ -26,12 +24,10 @@ export function useWeeklyLoad(weeks: Week[]) {
 		() =>
 			weeks.map((week): LoadRow => {
 				const t = totals?.get(week.key);
-				const goal = preview
-					? undefined
-					: goals.get(toIsoWeek(parseISO(week.key)));
+				const goal = goals.get(toIsoWeek(parseISO(week.key)));
 				return {
 					week,
-					target: preview?.targets.get(week.key) ?? goal?.target ?? {},
+					target: goal?.target ?? {},
 					locked: goal?.locked ?? new Set(),
 					actual:
 						week.key > today || !totals
@@ -44,14 +40,14 @@ export function useWeeklyLoad(weeks: Week[]) {
 								},
 				};
 			}),
-		[weeks, goals, totals, today, preview],
+		[weeks, goals, totals, today],
 	);
 	return {
 		rows,
-		ready: !!preview || !!saved.data,
+		ready: !!saved.data,
 		error: activities.isError
 			? "Could not load activities."
-			: !preview && saved.isError
+			: saved.isError
 				? "Could not load objectives."
 				: null,
 	};
