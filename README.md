@@ -129,7 +129,11 @@ lexicographically in chronological order, which the calendar relies on.
 Run `coach history`, `coach season` or `coach recovery` for JSON training
 summaries. `coach apply plan.json` previews changes without writing. See
 [Coach CLI](docs/coach.md) for credentials, the plan format, validation rules
-and confirmation. Apply migrations 21, 22 and 24 and the Hasura metadata.
+and confirmation. Apply migrations 21, 22, 24 and 25 and the Hasura metadata.
+
+The **Profile** page (`/profile`) stores About me and dated Markdown updates
+for the signed-in Nhost account. `coach profile` and `coach updates` read them.
+DiceBear Identicon generates the pixel avatar locally from the account ID.
 
 ## Sync
 

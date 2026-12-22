@@ -1,0 +1,20 @@
+table:
+  name: athlete_profiles
+  schema: public
+select_permissions:
+  - role: user
+    permission:
+      columns: [user_id, about]
+      filter: {user_id: {_eq: X-Hasura-User-Id}}
+insert_permissions:
+  - role: user
+    permission:
+      columns: [about]
+      set: {user_id: X-Hasura-User-Id}
+      check: {user_id: {_eq: X-Hasura-User-Id}}
+update_permissions:
+  - role: user
+    permission:
+      columns: [about]
+      filter: {user_id: {_eq: X-Hasura-User-Id}}
+      check: {user_id: {_eq: X-Hasura-User-Id}}

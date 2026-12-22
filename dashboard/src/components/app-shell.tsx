@@ -33,15 +33,15 @@ function usePersistedSidebarOpen(): [boolean, (open: boolean) => void] {
 
 export function AppShell({
 	children,
-	authenticated,
+	userId,
 }: {
 	children: ReactNode;
-	authenticated: boolean;
+	userId?: string;
 }) {
 	const [open, setOpen] = usePersistedSidebarOpen();
 	return (
 		<SidebarProvider open={open} onOpenChange={setOpen}>
-			<AppSidebar authenticated={authenticated} />
+			<AppSidebar userId={userId} />
 			<SidebarInset>
 				{/* Mobile only: the sidebar is a sheet there, opened from here. */}
 				<header className="bg-sidebar text-sidebar-foreground border-sidebar-border flex h-14 shrink-0 items-center gap-2 border-b px-4 md:hidden">
@@ -49,10 +49,10 @@ export function AppShell({
 					<NhostLogo className="size-7" />
 				</header>
 				<div className="min-w-0 flex-1 overflow-auto">
-					{authenticated ? children : null}
+					{userId ? children : null}
 				</div>
 			</SidebarInset>
-			<LoginDialog open={!authenticated} onAuthenticated={() => undefined} />
+			<LoginDialog open={!userId} onAuthenticated={() => undefined} />
 		</SidebarProvider>
 	);
 }

@@ -14,7 +14,7 @@ import {
 
 // Collapses to icons on desktop (the chevron in the footer, or Ctrl/⌘+B); on
 // mobile it is a sheet opened from the header in AppShell.
-export function AppSidebar({ authenticated }: { authenticated: boolean }) {
+export function AppSidebar({ userId }: { userId?: string }) {
 	const { pathname } = useLocation();
 	const { setOpenMobile } = useSidebar();
 
@@ -34,8 +34,8 @@ export function AppSidebar({ authenticated }: { authenticated: boolean }) {
 				</Link>
 			</SidebarHeader>
 			<SidebarContent>
-				<NavMain />
-				{authenticated && <NavNeedsAnnotation />}
+				<NavMain userId={userId} />
+				{userId && <NavNeedsAnnotation />}
 				<NavFooter />
 			</SidebarContent>
 		</Sidebar>

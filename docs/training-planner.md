@@ -66,7 +66,7 @@ Create races and change their priority in Planner using the same records as Cale
 ### Later · Revisit history and AI separately
 
 - **Plan history:** retain the original idea of comparing the initial plan, changes and actual training. Defer decisions about snapshots, revisions and restoration. The first release does not promise retrospective version history.
-- **AI assistance:** after the core planner works, allow an agent to read training context and create planning content. The Markdown book defines the training method. Daily suggestions should reflect an editable profile field describing current location and available terrain, routes or facilities. For example, “Madrid; flat routes nearby, mountain access Saturday only.” Defer agent workflows, permissions and book integration until then.
+- **AI assistance:** the coach reads the Markdown profile and dated updates for context (e.g. “Madrid; flat routes nearby, mountain access Saturday only”). Newer updates take precedence over conflicting older context. Only the dashboard edits these records. See [Coach CLI](coach.md).
 
 ## Proposed defaults for review
 

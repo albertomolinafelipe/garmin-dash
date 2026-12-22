@@ -414,3 +414,29 @@ def test_session_does_not_cross_projects(api, monkeypatch):
     )
     assert coach.main(["catalog"]) == 1
     assert api.call_count == 2
+
+
+def test_read_profile(api, capsys):
+    assert run(api, capsys, "profile", {"athlete_profiles": []}) == {"about": ""}
+    assert run(
+        api, capsys, "profile", {"athlete_profiles": [{"about": "## Goals"}]}
+    ) == {"about": "## Goals"}
+
+
+def test_updates(api, capsys):
+    data = {"updates": [{"id": 3, "date": "2026-01-02", "body": "**Mountains**"}]}
+    assert run(api, capsys, "updates", data) == data
+    request = api.call_args.kwargs["json"]
+    assert request["variables"] == {"where": {}, "limit": 5, "offset": 0}
+    assert "order_by: [{date: desc}, {id: desc}]" in request["query"]
+    run(
+        api,
+        capsys,
+        "updates --limit 10 --offset 5 --since 2026-01-02 --search 20%_grade",
+        data,
+    )
+    assert api.call_args.kwargs["json"]["variables"] == {
+        "where": {"date": {"_gte": "2026-01-02"}, "body": {"_ilike": r"%20\%\_grade%"}},
+        "limit": 10,
+        "offset": 5,
+    }

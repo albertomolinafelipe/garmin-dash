@@ -1,3 +1,4 @@
+import { ProfileAvatar } from "@/components/profile-avatar";
 import {
 	CalendarDays,
 	Search,
@@ -60,13 +61,25 @@ function NavMainItem({ to, label, icon: Icon }: NavItem) {
 	);
 }
 
-export function NavMain() {
+export function NavMain({ userId }: { userId?: string }) {
 	return (
 		<SidebarGroup>
 			<SidebarMenu>
 				{NAV.map((item) => (
 					<NavMainItem key={item.to} {...item} />
 				))}
+				{userId && (
+					<NavMainItem
+						to="/profile"
+						label="Profile"
+						icon={() => (
+							<ProfileAvatar
+								userId={userId}
+								className="size-5 shrink-0 rounded-sm bg-background p-0.5"
+							/>
+						)}
+					/>
+				)}
 			</SidebarMenu>
 		</SidebarGroup>
 	);

@@ -12,6 +12,14 @@ from coach_auth import credentials, login, logout
 from coach_plan import CATALOG, METRICS, STATE, CoachError, apply_plan, week
 from garmin_sync.config import load_dotenv
 
+PROFILE = """query Profile { athlete_profiles(limit: 1) { about } }"""
+UPDATES = """
+query Updates($where: athlete_updates_bool_exp!, $limit: Int!, $offset: Int!) {
+  updates: athlete_updates(where: $where, order_by: [{date: desc}, {id: desc}], limit: $limit, offset: $offset) {
+    id date body
+  }
+}
+"""
 HISTORY = """
 query History($start: timestamptz!, $end: timestamptz!, $weeks: [String!]!) {
   activities(where: {start_time: {_gte: $start, _lt: $end}}) {
@@ -256,6 +264,17 @@ def objectives(day, count):
     return report
 
 
+def updates(args):
+    where = {}
+    if args.since:
+        where["date"] = {"_gte": args.since.isoformat()}
+    if args.search:
+        # Treat the search as plain text, not a SQL wildcard pattern.
+        text = args.search.replace("\\", "\\\\").replace("%", r"\%").replace("_", r"\_")
+        where["body"] = {"_ilike": f"%{text}%"}
+    return query(UPDATES, {"where": where, "limit": args.limit, "offset": args.offset})
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(prog="coach", description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
@@ -264,6 +283,30 @@ def main(argv=None):
     commands.add_parser(
         "catalog", help="List season IDs, training periods and sport codes"
     )
+    commands.add_parser(
+        "profile", help="Read the signed-in athlete's About me Markdown"
+    )
+    notes = commands.add_parser(
+        "updates", help="Read dated profile notes, newest first"
+    )
+    notes.add_argument(
+        "--limit",
+        type=int,
+        default=5,
+        choices=range(1, 101),
+        metavar="1..100",
+        help="Number of entries (default: 5)",
+    )
+    notes.add_argument(
+        "--offset", type=int, default=0, help="Skip this many matching entries"
+    )
+    notes.add_argument(
+        "--since",
+        type=date.fromisoformat,
+        metavar="YYYY-MM-DD",
+        help="Include this date and later",
+    )
+    notes.add_argument("--search", help="Case-insensitive text in update Markdown")
     apply = commands.add_parser(
         "apply", help="Preview a JSON patch or apply a reviewed preview"
     )
@@ -310,6 +353,13 @@ def main(argv=None):
             result = login()
         elif args.command == "logout":
             result = logout()
+        elif args.command == "profile":
+            profiles = query(PROFILE, {})["athlete_profiles"]
+            result = {"about": profiles[0]["about"] if profiles else ""}
+        elif args.command == "updates":
+            if args.offset < 0:
+                parser.error("--offset cannot be negative")
+            result = updates(args)
         elif args.command == "catalog":
             result = query(CATALOG, {})
         elif args.command == "apply":

@@ -54,6 +54,28 @@ back to an admin secret, even if `COACH_ALLOW_ADMIN` was previously enabled.
 Keep privileged credentials outside any workspace accessible to a shell agent.
 Confirmation prevents accidental edits; it is not access control.
 
+## Athlete context
+
+Apply migration 25 and the accompanying Hasura metadata first. In the dashboard,
+open **Profile** to edit **About me** and add dated Markdown updates. Use the
+profile for long-term context and the updates for changing circumstances, terrain
+access or reflections. Calendar journal entries remain separate. Updates never
+expire; multiple entries on a date are ordered newest first. Correct or remove
+entries in the dashboard. The CLI only reads this context.
+
+```sh
+coach profile                          # {"about":"…"}; empty string if unset
+coach updates                          # latest five, newest first
+coach updates --limit 5 --offset 5     # next five
+coach updates --since 2026-01-01 --search mountains
+```
+
+`--since` includes the given date. `--search` matches literal text in Markdown,
+ignoring case. Both filters apply before pagination (`--limit` 1–100).
+Use recent statements for current circumstances and older ones for background.
+Only the signed-in user's rows are visible through the `user` role. The coaching
+agent receives the Markdown in its context, so omit secrets from your notes.
+
 ## Inspect training
 
 ```sh
@@ -70,7 +92,7 @@ coach races                                # races on or after today
 or `null` (undecided). Set or clear it in Planner → Races. Apply migration 24
 before deploying this version of the dashboard or querying races with the CLI.
 
-All reads except `catalog` accept `--date YYYY-MM-DD`, defaulting to local today.
+The training reads above except `catalog` accept `--date YYYY-MM-DD`, defaulting to local today.
 History and objectives look back 1–104 ISO weeks **including** the reference
 week, counting activities through the reference date in the machine's time zone.
 Recovery looks back and schedule looks ahead 1–90 days, including the reference

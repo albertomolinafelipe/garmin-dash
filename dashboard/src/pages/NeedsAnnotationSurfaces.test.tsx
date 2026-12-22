@@ -97,7 +97,7 @@ describe("needs-annotation surfaces", () => {
 		render(
 			<QueryClientProvider client={new QueryClient()}>
 				<MemoryRouter>
-					<AppShell authenticated>
+					<AppShell userId="test-user">
 						<div />
 					</AppShell>
 				</MemoryRouter>

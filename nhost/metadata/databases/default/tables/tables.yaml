@@ -2,6 +2,8 @@
 - "!include public_activity_gap.yaml"
 - "!include public_activity_samples.yaml"
 - "!include public_activity_streams.yaml"
+- "!include public_athlete_profiles.yaml"
+- "!include public_athlete_updates.yaml"
 - "!include public_daily_hrv.yaml"
 - "!include public_day_plans.yaml"
 - "!include public_exercises.yaml"
