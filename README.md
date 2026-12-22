@@ -125,11 +125,11 @@ lexicographically in chronological order, which the calendar relies on.
 
 ## Local coach
 
-Sign in once with `./coach login` using your dashboard account.
-Run `./coach history`, `./coach season` or `./coach recovery` for JSON training
-summaries. `./coach apply plan.json` previews changes without writing. See
+`nix develop` installs `coach` automatically. Sign in once with `coach login` using your dashboard account.
+Run `coach history`, `coach season` or `coach recovery` for JSON training
+summaries. `coach apply plan.json` previews changes without writing. See
 [Coach CLI](docs/coach.md) for credentials, the plan format, validation rules
-and confirmation. Apply migrations 21–22 and the Hasura metadata.
+and confirmation. Apply migrations 21, 22 and 24 and the Hasura metadata.
 
 ## Sync
 

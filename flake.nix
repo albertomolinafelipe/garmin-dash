@@ -24,12 +24,12 @@
             ];
 
             venvDir = ".venv";
-            postVenvCreation = ''
-              unset SOURCE_DATE_EPOCH
-              pip install -r sync/requirements.txt
-            '';
             postShellHook = ''
               unset SOURCE_DATE_EPOCH
+              # Also upgrade existing virtualenvs; editable installs pick up Python edits.
+              if [[ ! -x .venv/bin/coach || sync/pyproject.toml -nt .venv/bin/coach || sync/requirements.txt -nt .venv/bin/coach ]]; then
+                python -m pip install -e ./sync
+              fi
               echo "garmin-nhost shell: nhost $(nhost --version | tail -n1), node $(node --version), python $(python --version)"
             '';
           };

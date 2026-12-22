@@ -2,7 +2,7 @@
 
 **Saved plans**
 
-`/planner` reads and writes saved plans. Apply Nhost migrations 21 (Mobility) and 22 (Planner objectives) before deploying the dashboard. The latter uses PostgreSQL's `btree_gist` extension. On rollback, Planner targets become ordinary Calendar objectives; remove references to Mobility before rolling back its sport entry.
+`/planner` reads and writes saved plans. Apply Nhost migrations 21 (Mobility), 22 (Planner objectives) and 24 (race priority) before deploying the dashboard. Migration 22 uses PostgreSQL's `btree_gist` extension. On rollback, Planner targets become ordinary Calendar objectives; remove references to Mobility before rolling back its sport entry.
 
 Plan a season around what each block is meant to achieve. Sketch the whole season without deciding every number, then fill in one block at a time. The Planner is where you set weekly objectives; the Calendar shows those objectives alongside what you actually did.
 
@@ -59,7 +59,7 @@ Add single-session targets (one run of at least two hours), intensity goals (80%
 
 ### 4 · Plan around races and daily sessions
 
-Add race creation and editing from Planner using the same race records as Calendar. Connect weekly objectives to daily workout outlines using the existing daily plans. Keep the distinction between a suggested session, a scheduled workout and a recorded activity.
+Create races and change their priority in Planner using the same records as Calendar. A = goal race, B = tune-up, C = training race; an unassigned race has no implied priority. Connect weekly objectives to daily workout outlines using the existing daily plans. Keep the distinction between a suggested session, a scheduled workout and a recorded activity.
 
 **Review:** Edit a race once and see the same date in both views. Schedule a workout without increasing actual progress until an activity is recorded.
 
@@ -75,4 +75,4 @@ These are starting points, not settled requirements:
 - Use a continuous grid of ISO weeks with month labels. Each week appears once.
 - Save objectives to update Calendar; no separate publishing step initially. Clearing a previously saved target removes only its planner-managed objective.
 - Keep daily workout editing on Calendar initially. Link planner-managed weekly objectives back to their block. Leave standalone objectives editable until a migration path is agreed.
-- Treat months as navigation, not another objective period. Revisit monthly intentions and race priorities only if needed after trying the season view.
+- Treat months as navigation, not another objective period. Revisit monthly intentions only if needed after trying the season view.

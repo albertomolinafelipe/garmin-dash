@@ -1,3 +1,23 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "garmin-nhost"
+version = "0.1.0"
+requires-python = ">=3.12"
+dynamic = ["dependencies"]
+
+[project.scripts]
+coach = "coach:main"
+
+[tool.setuptools]
+packages = ["garmin_sync"]
+py-modules = ["coach", "coach_auth", "coach_plan"]
+
+[tool.setuptools.dynamic]
+dependencies = {file = ["requirements.txt"]}
+
 [tool.pytest.ini_options]
 pythonpath = ["."]
 testpaths = ["tests"]

@@ -1,3 +1,10 @@
+import {
+	Select,
+	SelectContent,
+	SelectItem,
+	SelectTrigger,
+	SelectValue,
+} from "@/components/ui/select";
 import { raceTone } from "./model";
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
@@ -44,9 +51,49 @@ import { cn } from "@/lib/utils";
 import {
 	useDeleteRaceMutation,
 	useInsertRaceMutation,
+	useUpdateRaceMutation,
 	useRacesQuery,
 } from "@/graphql/hooks";
 import { raceIcon as RaceIcon } from "@/lib/plans";
+
+const priorities = { A: "Goal race", B: "Tune-up", C: "Training race" };
+function PrioritySelect({
+	value,
+	onChange,
+	disabled,
+	raceName,
+}: {
+	value?: string | null;
+	onChange: (value: string | null) => void;
+	disabled: boolean;
+	raceName?: string;
+}) {
+	return (
+		<Select
+			value={value ?? "unassigned"}
+			disabled={disabled}
+			onValueChange={(v) => onChange(v === "unassigned" ? null : v)}
+		>
+			<SelectTrigger
+				id={raceName ? undefined : "race-priority"}
+				aria-label={raceName ? `Priority for ${raceName}` : undefined}
+				className={
+					raceName ? "h-8 shrink-0 gap-1 px-2 text-xs font-medium" : "w-full"
+				}
+			>
+				<SelectValue>{raceName ? (value ?? "—") : undefined}</SelectValue>
+			</SelectTrigger>
+			<SelectContent>
+				<SelectItem value="unassigned">Unassigned</SelectItem>
+				{Object.entries(priorities).map(([code, label]) => (
+					<SelectItem key={code} value={code}>
+						{code} · {label}
+					</SelectItem>
+				))}
+			</SelectContent>
+		</Select>
+	);
+}
 
 function RaceDialog({
 	open,
@@ -57,6 +104,7 @@ function RaceDialog({
 }) {
 	const queryClient = useQueryClient();
 	const insert = useInsertRaceMutation();
+	const [priority, setPriority] = useState<string | null>(null);
 	const [date, setDate] = useState("");
 	const [name, setName] = useState("");
 	const [distanceKm, setDistanceKm] = useState<number | null>(null);
@@ -71,6 +119,7 @@ function RaceDialog({
 				object: {
 					date,
 					name: name.trim(),
+					priority,
 					distance_m: distanceKm == null ? null : distanceKm * 1000,
 					elevation_gain_m: elevationM,
 				},
@@ -78,6 +127,7 @@ function RaceDialog({
 			await queryClient.invalidateQueries({ queryKey: ["races"] });
 			setDate("");
 			setName("");
+			setPriority(null);
 			setDistanceKm(null);
 			setElevationM(null);
 			onOpenChange(false);
@@ -113,6 +163,14 @@ function RaceDialog({
 							placeholder="e.g. Zegama Marathon"
 							disabled={insert.isPending}
 							onChange={(event) => setName(event.target.value)}
+						/>
+					</div>
+					<div className="grid gap-2">
+						<Label htmlFor="race-priority">Priority</Label>
+						<PrioritySelect
+							value={priority}
+							onChange={setPriority}
+							disabled={insert.isPending}
 						/>
 					</div>
 					<div className="grid grid-cols-2 gap-3">
@@ -157,6 +215,15 @@ export function RacesCard() {
 	const races = useRacesQuery();
 	const activities = useActivities();
 	const remove = useDeleteRaceMutation();
+	const update = useUpdateRaceMutation();
+	const setPriority = (id: unknown, priority: string | null) =>
+		update.mutate(
+			{ id, set: { priority } },
+			{
+				onSuccess: () => queryClient.invalidateQueries({ queryKey: ["races"] }),
+				onError: () => toast.error("Could not update race priority"),
+			},
+		);
 	const [createOpen, setCreateOpen] = useState(false);
 	const today = dayKey(new Date());
 
@@ -249,6 +316,12 @@ export function RacesCard() {
 										{meta ? ` · ${meta}` : ""}
 									</span>
 								</button>
+								<PrioritySelect
+									raceName={race.name}
+									value={race.priority}
+									disabled={update.isPending}
+									onChange={(value) => setPriority(race.id, value)}
+								/>
 								<AlertDialog>
 									<AlertDialogTrigger asChild>
 										<Button

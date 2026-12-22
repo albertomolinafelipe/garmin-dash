@@ -139,7 +139,14 @@ def test_recovery(api, capsys):
 
 
 def test_races(api, capsys):
-    assert run(api, capsys, "races --date 2026-01-01", {"races": []}) == {"races": []}
+    races = {
+        "races": [
+            {"name": "Peak", "priority": "A"},
+            {"name": "Trail", "priority": None},
+        ]
+    }
+    assert run(api, capsys, "races --date 2026-01-01", races) == races
+    assert "priority" in api.call_args.kwargs["json"]["query"]
     assert api.call_args.kwargs["json"]["variables"] == {"date": "2026-01-01"}
 
 
@@ -345,8 +352,8 @@ def interactive(monkeypatch):
         "HASURA_GRAPHQL_URL", "https://fixture.hasura.eu-central-1.nhost.run/v1/graphql"
     )
     monkeypatch.setattr(coach_auth.sys.stdin, "isatty", lambda: True)
-    monkeypatch.setattr("builtins.input", lambda: "coach@example.invalid")
-    monkeypatch.setattr(coach_auth.getpass, "getpass", lambda prompt: "123456")
+    answers = iter(["coach@example.invalid", "123456"])
+    monkeypatch.setattr("builtins.input", lambda: next(answers))
 
 
 def test_persistent_session(api, monkeypatch, capsys, tmp_path):

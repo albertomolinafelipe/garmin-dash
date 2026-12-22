@@ -5,7 +5,7 @@ import { HoverPreview } from "@/components/hover-preview";
 
 import { categoryColor, categoryIcon, categoryOf } from "@/lib/activity-types";
 import { dayKey, fmtDistance, fmtDuration } from "@/lib/format";
-import { raceIcon } from "@/lib/plans";
+import { raceIcon, raceLabel } from "@/lib/plans";
 import { type CalendarActivity, num } from "@/lib/queries";
 import { cn } from "@/lib/utils";
 import { ActivityPreview } from "./activity-preview";
@@ -42,12 +42,12 @@ export function DayRaces({
 					<div
 						key={String(r.id)}
 						className="text-race border-race bg-race/10 flex flex-col rounded-md border-l-2 px-2 py-1.5 leading-tight"
-						title={r.name}
+						title={raceLabel(r)}
 					>
 						<div className="flex items-center justify-center gap-1.5 md:justify-start">
 							<RaceIcon size={16} className="shrink-0" />
 							<span className="hidden truncate text-sm font-medium md:inline">
-								{r.name}
+								{raceLabel(r)}
 							</span>
 						</div>
 						{info ? (

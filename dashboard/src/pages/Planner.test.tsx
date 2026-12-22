@@ -72,6 +72,7 @@ const objectiveQuery = vi.fn(() => ({
 		planner_managed: boolean | null;
 	}[],
 }));
+const updateRace = vi.fn();
 const save = vi.fn(),
 	remove = vi.fn(),
 	create = vi.fn();
@@ -87,7 +88,7 @@ vi.mock("@/graphql/hooks", () => ({
 	useCreateSeasonMutation: () => ({ mutate: create, reset: vi.fn() }),
 	useRacesQuery: () => ({
 		data: [
-			{ id: 1, date: weeks[today].key, name: "Local trail" },
+			{ id: 1, date: weeks[today].key, name: "Local trail", priority: "A" },
 			{ id: 2, date: key(-1), name: "Past race" },
 			{ id: 3, date: key(1), name: "Next race" },
 		],
@@ -113,6 +114,7 @@ vi.mock("@/graphql/hooks", () => ({
 		},
 	}),
 	useInsertRaceMutation: () => ({ isPending: false }),
+	useUpdateRaceMutation: () => ({ isPending: false, mutate: updateRace }),
 	useDeleteRaceMutation: () => ({ isPending: false }),
 }));
 afterEach(() => {
@@ -196,12 +198,39 @@ it("marks calendar races and opens the race form under the block without a tab s
 	const { user, panel, feed } = setup();
 	expect(
 		feed.querySelector("[aria-current=date]")?.getAttribute("title"),
-	).toContain("Local trail");
+	).toContain("A · Local trail");
 	expect(panel.queryByLabelText("Season details")).not.toBeInTheDocument();
 	await user.click(panel.getByText("New race"));
 	expect(screen.getByRole("dialog")).toHaveTextContent(
 		"This saves the race to your calendar.",
 	);
+	const priority = screen.getByRole("combobox", { name: "Priority" });
+	expect(priority).toHaveTextContent("Unassigned");
+	await user.click(priority);
+	await user.click(screen.getByRole("option", { name: /C · Training race/ }));
+	expect(priority).toHaveTextContent("C · Training race");
+});
+
+it("changes and clears the priority of existing races without editing other fields", async () => {
+	const { user, panel } = setup();
+	const current = panel.getByRole("combobox", {
+		name: "Priority for Local trail",
+	});
+	expect(current).toHaveTextContent("A");
+	await user.click(current);
+	await user.click(screen.getByRole("option", { name: "Unassigned" }));
+	expect(updateRace.mock.calls.at(-1)?.[0]).toEqual({
+		id: 1,
+		set: { priority: null },
+	});
+	await user.click(
+		panel.getByRole("combobox", { name: "Priority for Next race" }),
+	);
+	await user.click(screen.getByRole("option", { name: /B · Tune-up/ }));
+	expect(updateRace.mock.calls.at(-1)?.[0]).toEqual({
+		id: 3,
+		set: { priority: "B" },
+	});
 });
 
 it("uses a coloured rail for the active plan only", () => {

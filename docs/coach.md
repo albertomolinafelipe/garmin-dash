@@ -1,17 +1,25 @@
 # Coach CLI
 
-Run `./coach` from the repository root. It communicates with Hasura directly;
+Run `coach` from the repository root. It communicates with Hasura directly;
 it doesn't start Garmin sync, need Postgres credentials, or require the dashboard.
 The CLI prints a JSON document on success. Errors go to stderr with nonzero exit.
 
 ## Setup
 
-Use the existing sync virtualenv or create it once:
+Enter the Nix dev shell from the repository root. It installs the Python
+entry point in `.venv/bin` automatically, including for existing environments.
+
+```sh
+nix develop
+coach --help
+```
+
+Without Nix, use Python 3.12 or newer:
 
 ```sh
 python3 -m venv .venv
-.venv/bin/python -m pip install -r sync/requirements-dev.txt
-./coach --help
+source .venv/bin/activate
+python -m pip install -e ./sync -r sync/requirements-dev.txt
 ```
 
 ### Sign in once
@@ -26,10 +34,10 @@ Nhost Cloud URLs the CLI infers the Auth URL. For custom hosts set
 for loopback development. Check the printed Auth host before entering your email.
 
 ```sh
-./coach login       # enter your dashboard email and emailed code in your terminal
-./coach catalog     # verify access to the project
-./coach history     # subsequent commands refresh the session automatically
-./coach logout      # revoke the saved refresh token and remove the local session
+coach login       # enter your dashboard email and emailed code in your terminal
+coach catalog     # verify access to the project
+coach history     # subsequent commands refresh the session automatically
+coach logout      # revoke the saved refresh token and remove the local session
 ```
 
 Run login yourself, not through an agent. Never paste the code or tokens in
@@ -49,14 +57,18 @@ Confirmation prevents accidental edits; it is not access control.
 ## Inspect training
 
 ```sh
-./coach catalog                              # season IDs, period names, sport codes
-./coach season --date 2027-01-05             # containing season or {"season":null}
-./coach history --weeks 12                   # sessions, totals, objectives
-./coach objectives --weeks 1                 # also target minus actual (negative = over)
-./coach recovery --days 14                   # sleep, HRV, latest readiness per day
-./coach schedule --date 2027-01-04 --days 7  # daily plan IDs, sports and notes
-./coach races                                # races on or after today
+coach catalog                              # season IDs, period names, sport codes
+coach season --date 2027-01-05             # containing season or {"season":null}
+coach history --weeks 12                   # sessions, totals, objectives
+coach objectives --weeks 1                 # also target minus actual (negative = over)
+coach recovery --days 14                   # sleep, HRV, latest readiness per day
+coach schedule --date 2027-01-04 --days 7  # daily plan IDs, sports and notes
+coach races                                # races on or after today
 ```
+
+`coach races` returns `priority`: `A` (goal), `B` (tune-up), `C` (training race),
+or `null` (undecided). Set or clear it in Planner → Races. Apply migration 24
+before deploying this version of the dashboard or querying races with the CLI.
 
 All reads except `catalog` accept `--date YYYY-MM-DD`, defaulting to local today.
 History and objectives look back 1–104 ISO weeks **including** the reference
@@ -92,11 +104,11 @@ Save this example as `plan.json`, adjusting dates to an unused range from `catal
 ```
 
 ```sh
-./coach apply plan.json                          # preview only
+coach apply plan.json                          # preview only
 # Inspect every change. Only after explicit user approval:
-./coach apply plan.json --confirm TOKEN_FROM_PREVIEW
-./coach season --date 2027-01-05
-./coach schedule --date 2027-01-04
+coach apply plan.json --confirm TOKEN_FROM_PREVIEW
+coach season --date 2027-01-05
+coach schedule --date 2027-01-04
 ```
 
 A preview returns `changes` and `confirm` (null if unchanged). Before writing,

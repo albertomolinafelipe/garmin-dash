@@ -1,3 +1,4 @@
+import { raceLabel } from "@/lib/plans";
 import {
 	addDays,
 	addMonths,
@@ -181,7 +182,11 @@ export function blockVariables(
 export type WeekRace = { name: string; past: boolean };
 // Keep the marker bright until the last race of the week has passed.
 export function groupRaces(
-	races: ReadonlyArray<{ date: unknown; name: string }>,
+	races: ReadonlyArray<{
+		date: unknown;
+		name: string;
+		priority?: string | null;
+	}>,
 	now = new Date(),
 ) {
 	const today = format(now, "yyyy-MM-dd");
@@ -191,7 +196,9 @@ export function groupRaces(
 		const key = monday(parseISO(date));
 		const previous = groups.get(key);
 		groups.set(key, {
-			name: previous ? previous.name + " · " + race.name : race.name,
+			name: previous
+				? previous.name + " · " + raceLabel(race)
+				: raceLabel(race),
 			past: date < today && (previous?.past ?? true),
 		});
 	}

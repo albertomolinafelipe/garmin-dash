@@ -1,7 +1,6 @@
 """Interactive Nhost OTP login and project-bound coach sessions (Unix)."""
 
 import fcntl
-import getpass
 import hashlib
 import json
 import os
@@ -67,7 +66,7 @@ def auth_post(base, path, payload, token=None):
         )
         if not 200 <= response.status_code < 300:
             raise CoachError(
-                f"Nhost Auth {path} failed (HTTP {response.status_code}). Check your account and run ./coach login."
+                f"Nhost Auth {path} failed (HTTP {response.status_code}). Check your account and run coach login."
             )
         if path in ("/signout", "/signin/otp/email"):
             return {}
@@ -99,13 +98,13 @@ def session_file(graphql, auth):
 
 def save(path, session):
     if not isinstance(session, dict):
-        raise CoachError("No Nhost session received. Run ./coach login.")
+        raise CoachError("No Nhost session received. Run coach login.")
     if (
         not session.get("accessToken")
         or not session.get("refreshToken")
         or not session.get("accessTokenExpiresIn")
     ):
-        raise CoachError("Incomplete Nhost session. Run ./coach login.")
+        raise CoachError("Incomplete Nhost session. Run coach login.")
     data = {
         "access": session["accessToken"],
         "refresh": session["refreshToken"],
@@ -122,13 +121,14 @@ def login():
         raise CoachError("Unset COACH_ACCESS_TOKEN before using persistent login.")
     graphql, auth = project()
     if not sys.stdin.isatty():
-        raise CoachError("Run ./coach login in your own interactive terminal.")
+        raise CoachError("Run coach login in your own interactive terminal.")
     print(f"Nhost Auth: {auth}\nDashboard email: ", file=sys.stderr, end="", flush=True)
     email = input().strip()
     if not email:
         raise CoachError("An email address is required.")
     auth_post(auth, "/signin/otp/email", {"email": email})
-    code = getpass.getpass("Email code: ").strip()
+    print("Email code: ", file=sys.stderr, end="", flush=True)
+    code = input().strip()
     data = auth_post(auth, "/signin/otp/email/verify", {"email": email, "otp": code})
     with session_file(graphql, auth) as path:
         save(path, data.get("session"))
@@ -138,19 +138,19 @@ def login():
 def cached_session(path, auth):
     if not path.exists():
         raise CoachError(
-            "Run ./coach login in your terminal or set COACH_ACCESS_TOKEN."
+            "Run coach login in your terminal or set COACH_ACCESS_TOKEN."
         )
     try:
         data = json.loads(path.read_text())
         if not data["access"] or not data["refresh"]:
-            raise CoachError("Invalid saved session. Run ./coach login.")
+            raise CoachError("Invalid saved session. Run coach login.")
         if time.time() + 60 >= data["expires"]:
             data = save(
                 path, auth_post(auth, "/token", {"refreshToken": data["refresh"]})
             )
         return data
     except (ValueError, TypeError, KeyError):
-        raise CoachError("Invalid saved session. Run ./coach login.") from None
+        raise CoachError("Invalid saved session. Run coach login.") from None
 
 
 def logout():

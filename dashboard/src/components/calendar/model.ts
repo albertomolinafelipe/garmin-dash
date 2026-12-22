@@ -53,6 +53,7 @@ export interface WeekNote {
 }
 
 export interface Race {
+	priority?: string | null;
 	id: unknown;
 	date: string;
 	name: string;

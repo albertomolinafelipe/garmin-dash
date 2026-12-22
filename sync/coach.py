@@ -52,7 +52,7 @@ query Schedule($start: date!, $end: date!) {
 RACES = """
 query Races($date: date!) {
   races(where: {date: {_gte: $date}}, order_by: {date: asc}) {
-    id date name distance_m elevation_gain_m
+    id date name priority distance_m elevation_gain_m
   }
 }
 """
