@@ -5,11 +5,14 @@ from unittest.mock import Mock
 import pytest
 
 import coach
+import coach_auth
 
 
 @pytest.fixture
-def api(monkeypatch):
-    monkeypatch.setattr(coach, "load_dotenv", lambda: None)
+def api(monkeypatch, tmp_path):
+    monkeypatch.setenv("HOME", str(tmp_path))
+    monkeypatch.setenv("COACH_AUTH_URL", "https://test.invalid/auth/v1")
+    monkeypatch.setattr(coach, "load_dotenv", lambda **kwargs: None)
     monkeypatch.setenv("HASURA_GRAPHQL_URL", "https://test.invalid/graphql")
     monkeypatch.setenv("HASURA_GRAPHQL_ADMIN_SECRET", "secret")
     monkeypatch.delenv("COACH_ALLOW_ADMIN", raising=False)
@@ -25,7 +28,9 @@ def run(api, capsys, command, *responses):
     assert coach.main(command.split()) == 0
     for call in api.call_args_list:
         assert call.kwargs["json"]["query"].strip().startswith("query ")
-        assert call.kwargs["headers"] == {"Authorization": "Bearer token"}
+        assert call.kwargs["headers"] == {
+            "Authorization": "Bearer token",
+        }
         assert not call.kwargs["allow_redirects"]
     return json.loads(capsys.readouterr().out)
 
@@ -143,12 +148,17 @@ def test_no_implicit_admin_or_partial_results(api, capsys, monkeypatch):
     assert coach.main(["races"]) == 1
     api.assert_not_called()
     monkeypatch.setenv("COACH_ALLOW_ADMIN", "1")
+    assert coach.main(["races"]) == 1
+    api.assert_not_called()
+    monkeypatch.setenv("COACH_ACCESS_TOKEN", "token")
     api.return_value.json.return_value = {
         "data": {"races": []},
         "errors": [{"message": "secret"}],
     }
     assert coach.main(["races"]) == 1
-    assert api.call_args.kwargs["headers"] == {"x-hasura-admin-secret": "secret"}
+    assert api.call_args.kwargs["headers"] == {
+        "Authorization": "Bearer token",
+    }
     output = capsys.readouterr()
     assert not output.out and "secret" not in output.err
 
@@ -317,3 +327,83 @@ def test_duplicate_fields_rejected_before_request(api, tmp_path):
     path.write_text('{"season":{"id":1,"id":2}}')
     assert coach.main(["apply", str(path)]) == 1
     api.assert_not_called()
+
+
+def session(label="first"):
+    return {
+        "user": {"roles": ["user", "me"], "defaultRole": "user"},
+        "accessToken": label + "-jwt",
+        "refreshToken": label + "-refresh",
+        "accessTokenExpiresIn": 900,
+    }
+
+
+def interactive(monkeypatch):
+    monkeypatch.delenv("COACH_ACCESS_TOKEN")
+    monkeypatch.delenv("COACH_AUTH_URL")
+    monkeypatch.setenv(
+        "HASURA_GRAPHQL_URL", "https://fixture.hasura.eu-central-1.nhost.run/v1/graphql"
+    )
+    monkeypatch.setattr(coach_auth.sys.stdin, "isatty", lambda: True)
+    monkeypatch.setattr("builtins.input", lambda: "coach@example.invalid")
+    monkeypatch.setattr(coach_auth.getpass, "getpass", lambda prompt: "123456")
+
+
+def test_persistent_session(api, monkeypatch, capsys, tmp_path):
+    interactive(monkeypatch)
+    auth = "https://fixture.auth.eu-central-1.nhost.run/v1"
+    api.return_value.json.side_effect = [
+        {"session": session()},
+        {"data": {"races": []}},
+        session("next"),
+        {"data": {"races": []}},
+    ]
+    assert coach.main(["login"]) == 0
+    send, verify = api.call_args_list
+    assert send.args[0] == auth + "/signin/otp/email"
+    assert verify.args[0] == auth + "/signin/otp/email/verify"
+    assert verify.kwargs["json"] == {"email": "coach@example.invalid", "otp": "123456"}
+    (path,) = tmp_path.glob(".config/garmin-coach/*.json")
+    assert path.stat().st_mode & 0o777 == 0o600
+    assert path.parent.stat().st_mode & 0o777 == 0o700
+    assert coach.main(["races"]) == 0
+    assert api.call_args.kwargs["headers"] == {
+        "Authorization": "Bearer first-jwt",
+    }
+    data = json.loads(path.read_text())
+    data["expires"] = 0
+    path.write_text(json.dumps(data))
+    assert coach.main(["races"]) == 0
+    refresh = api.call_args_list[-2]
+    assert refresh.args[0] == auth + "/token"
+    assert refresh.kwargs["json"] == {"refreshToken": "first-refresh"}
+    assert api.call_args.kwargs["headers"] == {
+        "Authorization": "Bearer next-jwt",
+    }
+    assert coach.main(["logout"]) == 0
+    assert api.call_args.args[0] == auth + "/signout"
+    assert api.call_args.kwargs["json"] == {"refreshToken": "next-refresh"}
+    assert not path.exists()
+    assert all(not c.kwargs["allow_redirects"] for c in api.call_args_list)
+    out, err = capsys.readouterr()
+    for private in ["-jwt", "-refresh", "123456", "coach@example.invalid"]:
+        assert private not in out + err
+
+
+def test_refuses_incomplete_session(api, monkeypatch, tmp_path):
+    interactive(monkeypatch)
+    api.return_value.json.return_value = {"session": {"accessToken": "incomplete"}}
+    assert coach.main(["login"]) == 1
+    assert not list(tmp_path.glob(".config/garmin-coach/*.json"))
+
+
+def test_session_does_not_cross_projects(api, monkeypatch):
+    interactive(monkeypatch)
+    api.return_value.json.return_value = {"session": session()}
+    assert coach.main(["login"]) == 0
+    monkeypatch.setenv(
+        "HASURA_GRAPHQL_URL",
+        "https://different.hasura.eu-central-1.nhost.run/v1/graphql",
+    )
+    assert coach.main(["catalog"]) == 1
+    assert api.call_count == 2

@@ -5,10 +5,10 @@ import json
 import os
 import sys
 from datetime import date, datetime, time, timedelta
-from urllib.parse import urlsplit
 
 import requests
 
+from coach_auth import credentials, login, logout
 from coach_plan import CATALOG, METRICS, STATE, CoachError, apply_plan, week
 from garmin_sync.config import load_dotenv
 
@@ -72,30 +72,6 @@ query Recovery($start: date!, $end: date!) {
 """
 
 
-def credentials():
-    url = os.getenv("HASURA_GRAPHQL_URL", "")
-    endpoint = urlsplit(url)
-    if not endpoint.hostname or not (
-        endpoint.scheme == "https"
-        or (
-            endpoint.scheme == "http"
-            and endpoint.hostname in ("localhost", "127.0.0.1", "::1")
-        )
-    ):
-        raise CoachError("Set HASURA_GRAPHQL_URL to an HTTPS or loopback endpoint.")
-    if token := os.getenv("COACH_ACCESS_TOKEN"):
-        headers = {"Authorization": f"Bearer {token}"}
-    elif os.getenv("COACH_ALLOW_ADMIN") == "1" and (
-        secret := os.getenv("HASURA_GRAPHQL_ADMIN_SECRET")
-    ):
-        headers = {"x-hasura-admin-secret": secret}
-    else:
-        raise CoachError(
-            "Set COACH_ACCESS_TOKEN or explicitly enable COACH_ALLOW_ADMIN=1 with the sync credentials."
-        )
-    return url, headers
-
-
 def query(document, variables):
     url, headers = credentials()
     try:
@@ -127,6 +103,14 @@ def query(document, variables):
             raise CoachError(
                 "Planner writes require migration 22 and access to planner_managed."
             )
+    if isinstance(body, dict) and any(
+        error.get("extensions", {}).get("code")
+        in ("invalid-jwt", "invalid-headers", "access-denied")
+        for error in body.get("errors") or []
+    ):
+        raise CoachError(
+            "Hasura rejected access. Check your account permissions and sign in again or replace COACH_ACCESS_TOKEN."
+        )
     if (
         not isinstance(body, dict)
         or body.get("errors")
@@ -275,6 +259,8 @@ def objectives(day, count):
 def main(argv=None):
     parser = argparse.ArgumentParser(prog="coach", description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
+    commands.add_parser("login", help="Sign in with your dashboard account")
+    commands.add_parser("logout", help="Revoke and remove the saved coach session")
     commands.add_parser(
         "catalog", help="List season IDs, training periods and sport codes"
     )
@@ -318,9 +304,13 @@ def main(argv=None):
                 "--days", default=14, type=int, choices=range(1, 91), metavar="1..90"
             )
     args = parser.parse_args(argv)
-    load_dotenv()
+    load_dotenv(only={"HASURA_GRAPHQL_URL", "COACH_AUTH_URL", "COACH_ACCESS_TOKEN"})
     try:
-        if args.command == "catalog":
+        if args.command == "login":
+            result = login()
+        elif args.command == "logout":
+            result = logout()
+        elif args.command == "catalog":
             result = query(CATALOG, {})
         elif args.command == "apply":
             result = apply_plan(
@@ -344,6 +334,9 @@ def main(argv=None):
             result = recovery(args.date, args.days)
         else:
             result = query(RACES, {"date": args.date.isoformat()})
+    except (EOFError, KeyboardInterrupt):
+        print("coach: cancelled", file=sys.stderr)
+        return 1
     except CoachError as exc:
         print(f"coach: {exc}", file=sys.stderr)
         return 1

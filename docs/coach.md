@@ -14,22 +14,37 @@ python3 -m venv .venv
 ./coach --help
 ```
 
-Set `HASURA_GRAPHQL_URL` to the intended GraphQL endpoint (HTTPS, or HTTP on
-loopback). Set `COACH_ACCESS_TOKEN` to a short-lived Nhost access token, without
-`Bearer`. The root `.env` fills unset values. Never include credentials in a
-plan, command arguments, or chat. `COACH_ALLOW_ADMIN=1` explicitly opts into
-using the sync `HASURA_GRAPHQL_ADMIN_SECRET` if there is no token. Reserve this
-for trusted manual use, not autonomous agents.
+### Sign in once
 
-Use a role with select permissions for exploration. Writes require access to
-all planning rows for the calendar, plus permissions for the particular edits.
-The CLI is not a security boundary: a shell agent can access secrets available
-to its process and files. Isolate privileged credentials from that environment.
-Confirmation helps prevent accidents; it is not authentication.
+Use the same email account as the dashboard. No separate role or account is
+required. The CLI uses your account's default permissions, so edits are made
+as you. Planner writes require migrations 21–22 and the Hasura metadata.
 
-Apply Nhost migrations 21 (Mobility) and 22 (Planner objectives) and refresh
-Hasura metadata before using `apply`. On older schemas reads treat unmarked
-objectives as Calendar-managed. The CLI never migrates the database itself.
+Set `HASURA_GRAPHQL_URL` in the root `.env` or environment. For standard
+Nhost Cloud URLs the CLI infers the Auth URL. For custom hosts set
+`COACH_AUTH_URL` to the matching Auth base ending in `/v1`. Use HTTPS except
+for loopback development. Check the printed Auth host before entering your email.
+
+```sh
+./coach login       # enter your dashboard email and emailed code in your terminal
+./coach catalog     # verify access to the project
+./coach history     # subsequent commands refresh the session automatically
+./coach logout      # revoke the saved refresh token and remove the local session
+```
+
+Run login yourself, not through an agent. Never paste the code or tokens in
+chat. On Unix the CLI saves only the session tokens and expiry under
+`~/.config/garmin-coach/` (directory 0700, files 0600), separately for each
+GraphQL/Auth endpoint pair. Log in again if the refresh token expires. Logout
+cannot invalidate an already-issued access token before it expires.
+
+For automation, an externally supplied short-lived `COACH_ACCESS_TOKEN` takes
+precedence over saved sessions; omit `Bearer`. It is not
+refreshed by the CLI and is not removed by logout. Unset it for interactive
+login. The CLI does not override your role and never falls
+back to an admin secret, even if `COACH_ALLOW_ADMIN` was previously enabled.
+Keep privileged credentials outside any workspace accessible to a shell agent.
+Confirmation prevents accidental edits; it is not access control.
 
 ## Inspect training
 

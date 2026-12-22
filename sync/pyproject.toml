@@ -3,4 +3,4 @@ pythonpath = ["."]
 testpaths = ["tests"]
 
 [tool.ruff.lint.isort]
-known-first-party = ["garmin_sync", "coach", "coach_plan"]
+known-first-party = ["garmin_sync", "coach", "coach_auth", "coach_plan"]

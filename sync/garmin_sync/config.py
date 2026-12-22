@@ -11,7 +11,9 @@ class ConfigError(RuntimeError):
     """A required setting is missing or unusable."""
 
 
-def load_dotenv(start: Path | None = None) -> Path | None:
+def load_dotenv(
+    start: Path | None = None, *, only: set[str] | None = None
+) -> Path | None:
     """Populate os.environ from the nearest .env, searching upward from `start`.
 
     Values are read literally: no `$` expansion and no treating an inline `#` as
@@ -29,6 +31,8 @@ def load_dotenv(start: Path | None = None) -> Path | None:
                 if not line or line.startswith("#") or "=" not in line:
                     continue
                 key, value = line.split("=", 1)
+                if only is not None and key.strip() not in only:
+                    continue
                 value = value.strip()
                 if len(value) >= 2 and value[0] == value[-1] and value[0] in "\"'":
                     value = value[1:-1]
