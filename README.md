@@ -123,6 +123,13 @@ Written by the sync, read-only in the dashboard.
 ISO weeks are stored as `'2026-W03'` text, CHECK-constrained. They sort
 lexicographically in chronological order, which the calendar relies on.
 
+## Local coach
+
+Run `./coach history`, `./coach season` or `./coach recovery` for JSON training
+summaries. `./coach apply plan.json` previews changes without writing. See
+[Coach CLI](docs/coach.md) for credentials, the plan format, validation rules
+and confirmation. Writes require Planner migrations 21–22.
+
 ## Sync
 
 `sync/` is a small CLI. Activities and the daily summaries (sleep, HRV,

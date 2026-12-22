@@ -1,5 +1,5 @@
 {
   "venvPath": "..",
   "venv": ".venv",
-  "include": ["garmin_sync", "tests"]
+  "include": ["garmin_sync", "coach.py", "coach_plan.py", "tests"]
 }
