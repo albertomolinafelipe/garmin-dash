@@ -4,12 +4,14 @@ import argparse
 import json
 import os
 import sys
-from datetime import date, datetime, time, timedelta
+from datetime import date, datetime, timedelta
 
 import requests
 
 from coach_auth import credentials, login, logout
 from coach_plan import CATALOG, METRICS, STATE, CoachError, apply_plan, week
+from garmin_sync import coach_reads
+from garmin_sync.coach_metrics import record_session
 from garmin_sync.config import load_dotenv
 
 PROFILE = """query Profile { athlete_profiles(limit: 1) { about } }"""
@@ -33,7 +35,7 @@ query History($start: timestamptz!, $end: timestamptz!, $weeks: [String!]!) {
 SEASON = """
 query Season($monday: date!) {
   seasons(where: {start_week: {_lte: $monday}, end_week: {_gte: $monday}}) {
-    id name start_week end_week
+    id name description start_week end_week
     training_blocks(order_by: {start_week: asc}) {
       id name intention start_week end_week period { name }
     }
@@ -67,14 +69,18 @@ query Races($date: date!) {
 RECOVERY = """
 query Recovery($start: date!, $end: date!) {
   sleep(where: {calendar_date: {_gte: $start, _lte: $end}}) {
-    calendar_date total_sleep_s sleep_score resting_hr
+    calendar_date total_sleep_s sleep_score resting_hr avg_hrv start_time end_time
+    deep_sleep_s light_sleep_s rem_sleep_s awake_s
   }
   daily_hrv(where: {calendar_date: {_gte: $start, _lte: $end}}) {
-    calendar_date last_night_avg weekly_avg status
+    calendar_date last_night_avg weekly_avg status last_night_5min_high
+    baseline_balanced_low baseline_balanced_upper feedback_phrase
   }
   training_readiness(where: {calendar_date: {_gte: $start, _lte: $end}},
     distinct_on: [calendar_date], order_by: [{calendar_date: asc}, {timestamp: desc}]) {
-    calendar_date timestamp score level acute_load
+    calendar_date timestamp score level acute_load recovery_time feedback_short
+    sleep_score_factor_percent hrv_factor_percent acwr_factor_percent
+    recovery_time_factor_percent stress_history_factor_percent sleep_history_factor_percent
   }
 }
 """
@@ -184,14 +190,11 @@ def history(day, count):
     start = monday(day) - timedelta(weeks=count - 1)
     weeks = [week(start + timedelta(weeks=i)) for i in range(count)]
 
-    def midnight(d):
-        return datetime.combine(d, time.min).astimezone().isoformat()
-
     data = query(
         HISTORY,
         {
-            "start": midnight(start),
-            "end": midnight(day + timedelta(days=1)),
+            "start": coach_reads.midnight(start),
+            "end": coach_reads.midnight(day + timedelta(days=1)),
             "weeks": weeks,
         },
     )
@@ -200,6 +203,7 @@ def history(day, count):
         w: {
             "week": w,
             "sessions": 0,
+            "by_sport": {},
             "actual": {
                 "distance_km": 0,
                 "elevation_m": 0,
@@ -215,29 +219,12 @@ def history(day, count):
     }
     for row in data["activities"]:
         entry = totals[week(datetime.fromisoformat(row["start_time"]).astimezone())]
-        entry["sessions"] += 1
-        actual = entry["actual"]
-        sport = (row["activity_type"] or "").lower()
-        # Match categoryOf in dashboard/src/lib/activity-types.ts, including legacy yoga.
-        if row["subtype"] in ("boulder", "route", "board", "mix") or sport in (
-            "rock_climbing",
-            "bouldering",
-            "indoor_climbing",
-            "climbing",
-        ):
-            key = "climbing_min"
-        elif "running" in sport:
-            key = "running_min"
-            actual["distance_km"] += float(row["distance_m"] or 0) / 1000
-            actual["elevation_m"] += float(row["elevation_gain_m"] or 0)
-        elif sport in ("mobility", "yoga"):
-            key = "mobility_min"
-        elif "strength" in sport:
-            key = "strength_min"
-        else:
-            key = "other_min"
-        actual[key] += float(row["duration_s"] or 0) / 60
+        record_session(entry, row)
     for entry in totals.values():
+        for sport in entry["by_sport"].values():
+            for key, value in sport.items():
+                if value is not None:
+                    sport[key] = round(value, 2)
         entry["actual"] = {k: round(v, 2) for k, v in entry["actual"].items()}
     return {"through": day.isoformat(), "weeks": list(totals.values())}
 
@@ -269,9 +256,7 @@ def updates(args):
     if args.since:
         where["date"] = {"_gte": args.since.isoformat()}
     if args.search:
-        # Treat the search as plain text, not a SQL wildcard pattern.
-        text = args.search.replace("\\", "\\\\").replace("%", r"\%").replace("_", r"\_")
-        where["body"] = {"_ilike": f"%{text}%"}
+        where["body"] = coach_reads.contains(args.search)
     return query(UPDATES, {"where": where, "limit": args.limit, "offset": args.offset})
 
 
@@ -316,6 +301,7 @@ def main(argv=None):
         metavar="TOKEN",
         help="Confirmation from the dry run; omit for preview",
     )
+    coach_reads.add_reads(commands)
     for name, help_text in [
         ("schedule", "Daily workout plans starting on the reference date"),
         ("history", "Weekly actuals and objectives"),
@@ -324,7 +310,7 @@ def main(argv=None):
             "Actuals, targets and remaining amounts through the reference date",
         ),
         ("season", "Saved blocks, week types and objectives"),
-        ("races", "Upcoming races"),
+        ("races", "Upcoming events or --past with same-day performances"),
         ("recovery", "Sleep, HRV and latest daily readiness"),
     ]:
         sub = commands.add_parser(name, help=help_text)
@@ -334,6 +320,18 @@ def main(argv=None):
             default=datetime.now().astimezone().date(),
             help="Reference date YYYY-MM-DD (default: today)",
         )
+        if name == "races":
+            coach_reads.paging(sub, default=None)
+            sub.add_argument(
+                "--past",
+                action="store_true",
+                help="Before --date, latest first, with same-day performances",
+            )
+            sub.add_argument(
+                "--performances",
+                action="store_true",
+                help="Include same-day activity details from --date forward",
+            )
         if name in ("history", "objectives"):
             sub.add_argument(
                 "--weeks",
@@ -382,8 +380,12 @@ def main(argv=None):
             result = season(args.date)
         elif args.command == "recovery":
             result = recovery(args.date, args.days)
-        else:
+        elif args.command == "races" and not (
+            args.past or args.performances or args.offset or args.limit is not None
+        ):
             result = query(RACES, {"date": args.date.isoformat()})
+        else:
+            result = coach_reads.read(query, args)
     except (EOFError, KeyboardInterrupt):
         print("coach: cancelled", file=sys.stderr)
         return 1

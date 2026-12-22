@@ -440,3 +440,254 @@ def test_updates(api, capsys):
         "limit": 10,
         "offset": 5,
     }
+
+
+def recorded(identifier=1, day=1, sport="trail_running", subtype=None):
+    start = datetime.combine(date(2026, 1, day), time(10)).astimezone()
+    return {
+        "id": identifier,
+        "start_time": start.isoformat(),
+        "activity_type": sport,
+        "subtype": subtype,
+        "distance_m": 12000,
+        "duration_s": 3600,
+        "elevation_gain_m": 500,
+    }
+
+
+def test_past_races_join_only_unambiguous_local_days(api, capsys):
+    races = [{"date": f"2026-01-0{i}", "distance_m": 13000} for i in (3, 2, 1)]
+    result = run(
+        api,
+        capsys,
+        "races --past --date 2026-01-04 --offset 2",
+        {"races": races},
+        {"activities": [recorded(4, 3), recorded(5, 3), recorded(7, 1)]},
+    )
+    ambiguous, missing, matched = result["races"]
+    assert ambiguous["match"] == "ambiguous" and ambiguous["candidate_ids"] == [4, 5]
+    assert missing["match"] == "missing" and missing["performance"] is None
+    assert matched["match"] == "same_day" and matched["distance_m"] == 13000
+    assert matched["performance"]["distance_m"] == 12000
+    assert matched["performance"]["local_date"] == "2026-01-01"
+    assert api.call_count == 2
+    request = api.call_args_list[0].kwargs["json"]["variables"]
+    assert request == {
+        "where": {"date": {"_lt": "2026-01-04"}},
+        "order": "desc",
+        "offset": 2,
+        "limit": 20,
+    }
+    days = api.call_args.kwargs["json"]["variables"]["where"]["_or"]
+    assert len(days) == 3
+    assert days[-1]["start_time"]["_lt"].startswith("2026-01-04T00:00:00")
+    assert "samples_synced_at notes" in api.call_args.kwargs["json"]["query"]
+
+
+def test_detail_and_empty_race_list(api, capsys):
+    result = run(
+        api,
+        capsys,
+        "race 9",
+        {"race": {"id": 9, "date": "2026-01-01"}},
+        {"activities": [recorded()]},
+    )
+    assert result["race"]["performance"]["id"] == 1
+    api.reset_mock()
+    assert run(api, capsys, "races --performances --limit 20", {"races": []}) == {
+        "races": []
+    }
+    assert (
+        api.call_count == 1
+        and api.call_args.kwargs["json"]["variables"]["order"] == "asc"
+    )
+
+
+def test_session_filters_and_literal_search(api, capsys):
+    run(
+        api,
+        capsys,
+        "annotations --from 2026-01-01 --to 2026-01-02 --search 20%_ --min-distance 10 --subtype trail --limit 3",
+        {"activities": []},
+    )
+    body = api.call_args.kwargs["json"]
+    where = body["variables"]["where"]
+    assert where["start_time"]["_lt"].startswith("2026-01-03T00:00:00")
+    assert where["distance_m"] == {"_gte": 10000} and where["subtype"] == {
+        "_eq": "trail"
+    }
+    assert where["_and"][0]["_or"][1]["notes"]["_ilike"] == r"%20\%\_%"
+    assert {"effort": {"_is_null": False}} in where["_and"][1]["_or"]
+    assert "20%" not in body["query"] and "strength_exercises" in body["query"]
+
+
+def test_filter_before_pagination(api, capsys):
+    first = [recorded(sport="cycling")] * 199 + [
+        recorded(2, sport="strength_training", subtype="board")
+    ]
+    second = [recorded(3), recorded(4, sport="bouldering")]
+    data = run(
+        api,
+        capsys,
+        "activities --sport climbing --offset 1 --limit 1",
+        {"activities": first},
+        {"activities": second},
+    )
+    assert [r["id"] for r in data["activities"]] == [4]
+    assert api.call_args.kwargs["json"]["variables"]["offset"] == 200
+
+
+def test_weekly_multisport_and_strength(api, capsys):
+    rows = [
+        recorded(sport=s)
+        for s in [
+            "backcountry_skiing",
+            "walking",
+            "cycling",
+            "lap_swimming",
+            "strength_training",
+        ]
+    ]
+    history = run(
+        api,
+        capsys,
+        "history --date 2026-01-01 --weeks 1",
+        {"activities": rows, "week_objectives": []},
+    )["weeks"][0]
+    assert history["actual"]["distance_km"] == 0
+    assert set(history["by_sport"]) == {
+        "skiing",
+        "hiking",
+        "cycling",
+        "swimming",
+        "strength",
+    }
+    assert history["by_sport"]["skiing"] == {
+        "sessions": 1,
+        "minutes": 60,
+        "distance_km": 12,
+        "elevation_m": 500,
+    }
+    assert len(run(api, capsys, "strength", {"activities": rows})["activities"]) == 1
+    assert "strength_exercises" in api.call_args.kwargs["json"]["query"]
+    run(
+        api,
+        capsys,
+        "weekly --date 2026-01-01 --weeks 2",
+        {"week_notes": [], "week_objectives": []},
+    )
+    assert api.call_args.kwargs["json"]["variables"]["weeks"] == [
+        "2026-W01",
+        "2025-W52",
+    ]
+
+
+def test_journal_overlap_and_search(api, capsys):
+    run(
+        api,
+        capsys,
+        "journal --weeks 1 --to 2026-01-03 --kind injury --search knee",
+        {"journal_entries": []},
+    )
+    where = api.call_args.kwargs["json"]["variables"]["where"]
+    assert where["start_date"] == {"_lte": "2026-01-03"}
+    assert where["_or"] == [
+        {"end_date": {"_is_null": True}},
+        {"end_date": {"_gte": "2025-12-28"}},
+    ]
+    assert where["kind"] == {"_eq": "injury"}
+    assert where["_and"][0]["_or"][0]["title"] == {"_ilike": "%knee%"}
+
+
+def test_fit_analysis_and_stream_page(api, capsys):
+    points = [
+        {"elapsed_s": t, "distance_m": d, "hr": hr}
+        for t, d, hr in [
+            (0, 0, 120),
+            (30, 500, None),
+            (90, 1000, 150),
+            (200, 1400, 170),
+            (260, 2200, 140),
+        ]
+    ]
+    data = run(
+        api,
+        capsys,
+        "activity 1 --zones --splits --streams --limit 1 --offset 1",
+        {"activity": {**recorded(), "gap": {"gap_ratio": "1.25"}}},
+        {"samples": points},
+    )
+    assert data["activity"]["gap_distance_m"] == 15000
+    assert data["samples"] == points[1:2]
+    assert data["zones"] == {
+        "boundaries_bpm": [120, 140, 160, 170],
+        "seconds": [0, 30, 0, 0, 60],
+        "excluded_s": 170,
+        "valid_s": 90,
+    }
+    assert [i["elapsed_s"] for i in data["splits"]["intervals"]] == [90, 155, 15]
+    assert "geom" not in api.call_args.kwargs["json"]["query"]
+    assert api.call_count == 2
+
+
+def test_zones_separate_sessions_and_missing_hr(api, capsys):
+    data = run(
+        api,
+        capsys,
+        "zones --bands 100,110,120,130 --to 2026-01-01",
+        {"activities": [recorded(), recorded(2), recorded(3, sport="walking")]},
+        {"samples": [{"elapsed_s": 0, "hr": 130}, {"elapsed_s": 10, "hr": 130}]},
+        {"samples": []},
+    )
+    assert data["seconds"] == [0, 0, 0, 0, 10] and data["sessions_with_hr"] == 1
+    assert data["sessions"] == 2 and data["start"] == "2025-12-26"
+    assert api.call_count == 3
+
+
+@pytest.mark.parametrize(
+    "points",
+    [[], [{"elapsed_s": 0, "distance_m": 50}, {"elapsed_s": 1, "distance_m": 1}]],
+)
+def test_no_invented_splits(api, capsys, points):
+    data = run(
+        api,
+        capsys,
+        "activity 1 --splits",
+        {"activity": recorded()},
+        {"samples": points},
+    )
+    assert "unavailable" in data["splits"]
+
+
+def test_gear_and_routes(api, capsys):
+    shoe = {
+        "starting_km": "3.5",
+        "activities_aggregate": {
+            "aggregate": {"count": 2, "sum": {"distance_m": 23000}}
+        },
+    }
+    assert (
+        run(api, capsys, "shoes", {"shoes": [shoe]})["shoes"][0]["lifetime_km"] == 26.5
+    )
+    run(api, capsys, "segment 9 --offset 10", {"segment": {"id": 9, "efforts": []}})
+    assert api.call_args.kwargs["json"]["variables"] == {
+        "id": 9,
+        "offset": 10,
+        "limit": 20,
+    }
+    run(api, capsys, "segments", {"segments": []})
+    run(api, capsys, "trends", {"gap_curve": [], "gap_trend": []})
+
+
+@pytest.mark.parametrize(
+    "command",
+    [
+        "annotations --offset -1",
+        "activities --min-distance nan",
+        "journal --from 2026-01-01 --to 2025-01-01",
+        "zones --weeks 13",
+    ],
+)
+def test_invalid_read_before_request(api, command):
+    assert coach.main(command.split()) == 1
+    api.assert_not_called()

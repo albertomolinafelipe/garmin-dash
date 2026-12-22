@@ -13,8 +13,6 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@dicebear/core": "^9.4.3",
-    "@dicebear/identicon": "^9.4.3",
     "@iconify/react": "^6.0.2",
     "@maptiler/sdk": "^4.0.2",
     "@musclemap/assets": "^1.1.0",

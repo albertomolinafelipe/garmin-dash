@@ -1,6 +1,6 @@
-import { ProfileAvatar } from "@/components/profile-avatar";
 import {
 	CalendarDays,
+	ProfileIcon,
 	Search,
 	SegmentsIcon,
 	ShoesIcon,
@@ -61,24 +61,31 @@ function NavMainItem({ to, label, icon: Icon }: NavItem) {
 	);
 }
 
-export function NavMain({ userId }: { userId?: string }) {
+export function NavMain({
+	profileOpen,
+	toggleProfile,
+}: {
+	profileOpen: boolean;
+	toggleProfile?: () => void;
+}) {
 	return (
 		<SidebarGroup>
 			<SidebarMenu>
 				{NAV.map((item) => (
 					<NavMainItem key={item.to} {...item} />
 				))}
-				{userId && (
-					<NavMainItem
-						to="/profile"
-						label="Profile"
-						icon={() => (
-							<ProfileAvatar
-								userId={userId}
-								className="size-5 shrink-0 rounded-sm bg-background p-0.5"
-							/>
-						)}
-					/>
+				{toggleProfile && (
+					<SidebarMenuItem>
+						<SidebarMenuButton
+							tooltip="Profile"
+							isActive={profileOpen}
+							aria-expanded={profileOpen}
+							onClick={toggleProfile}
+						>
+							<ProfileIcon />
+							<span>Profile</span>
+						</SidebarMenuButton>
+					</SidebarMenuItem>
 				)}
 			</SidebarMenu>
 		</SidebarGroup>

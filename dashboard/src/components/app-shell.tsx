@@ -41,8 +41,8 @@ export function AppShell({
 	const [open, setOpen] = usePersistedSidebarOpen();
 	return (
 		<SidebarProvider open={open} onOpenChange={setOpen}>
-			<AppSidebar userId={userId} />
-			<SidebarInset>
+			<AppSidebar key={userId} userId={userId} />
+			<SidebarInset className="min-w-0">
 				{/* Mobile only: the sidebar is a sheet there, opened from here. */}
 				<header className="bg-sidebar text-sidebar-foreground border-sidebar-border flex h-14 shrink-0 items-center gap-2 border-b px-4 md:hidden">
 					<SidebarTrigger />

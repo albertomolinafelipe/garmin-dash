@@ -93,6 +93,8 @@ dropping the `SET ROLE` would fail with `permission denied to create extension`.
 
 ## Data model
 
+See the [training data reference](docs/data-model.md) for relationships, units, access and coaching semantics.
+
 ### Synced from Garmin
 
 Written by the sync, read-only in the dashboard.
@@ -102,10 +104,9 @@ Written by the sync, read-only in the dashboard.
 - **`activity_samples`** — full-resolution stream, one row per FIT record.
   See [Samples](#samples).
 - **`activity_streams`** — the older jsonb payload of independently downsampled
-  HR / elevation / GPS series. Still what the dashboard reads; superseded by
-  `activity_samples` and dropped once the backfill is verified.
-- **`sleep`**, **`daily_hrv`**, **`training_readiness`** — one row per
-  `calendar_date`.
+  HR / elevation / GPS series. Still used in some previews; prefer `activity_samples` for analysis.
+- **`sleep`**, **`daily_hrv`** — one row per available `calendar_date`.
+- **`training_readiness`** — multiple timestamped snapshots per day.
 
 ### User-owned
 
@@ -114,13 +115,13 @@ Written by the sync, read-only in the dashboard.
   `hard_tries`, `strength_exercises`. **The sync must never overwrite these.**
 - **`day_plans`** — a dated free-text intention, optional `sport`.
 - **`week_objectives`** — a measurable weekly target (`metric` ∈ distance,
-  elevation, duration, sessions) diffed against real activity totals.
+  gap_distance, elevation, duration, sessions) diffed against real activity totals.
 - **`week_notes`** — one note per ISO week, `week` is the primary key.
 - **`sports`** — lookup table backing the `sport` foreign keys. Adding a sport
   is an `INSERT`, not a migration.
 - **`races`**, **`exercises`**, **`food_options`** (a view).
 
-ISO weeks are stored as `'2026-W03'` text, CHECK-constrained. They sort
+Calendar note and objective weeks are stored as `'2026-W03'` text, CHECK-constrained. They sort
 lexicographically in chronological order, which the calendar relies on.
 
 ## Local coach
@@ -131,9 +132,8 @@ summaries. `coach apply plan.json` previews changes without writing. See
 [Coach CLI](docs/coach.md) for credentials, the plan format, validation rules
 and confirmation. Apply migrations 21, 22, 24 and 25 and the Hasura metadata.
 
-The **Profile** page (`/profile`) stores About me and dated Markdown updates
+The **Profile** panel in the left sidebar stores About me and dated Markdown updates
 for the signed-in Nhost account. `coach profile` and `coach updates` read them.
-DiceBear Identicon generates the pixel avatar locally from the account ID.
 
 ## Sync
 

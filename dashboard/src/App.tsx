@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
 
 import { nhost } from "@/auth";
@@ -12,8 +12,6 @@ import { Segments } from "@/pages/Segments";
 import { Shoes } from "@/pages/Shoes";
 import { Settings } from "@/pages/Settings";
 import { Theme } from "@/pages/Theme";
-
-const Profile = lazy(() => import("@/pages/Profile"));
 
 export default function App() {
 	const [session, setSession] = useState(() => nhost.getUserSession());
@@ -46,16 +44,6 @@ export default function App() {
 				<Route path="/segments" element={<Segments />} />
 				<Route path="/shoes" element={<Shoes />} />
 				<Route path="/theme" element={<Theme />} />
-				{session?.user && (
-					<Route
-						path="/profile"
-						element={
-							<Suspense fallback={null}>
-								<Profile key={session.user.id} user={session.user} />
-							</Suspense>
-						}
-					/>
-				)}
 				<Route path="/settings" element={<Settings />} />
 				<Route path="*" element={<Navigate to="/analysis" replace />} />
 			</Routes>

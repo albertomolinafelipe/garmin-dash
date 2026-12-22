@@ -4,6 +4,9 @@ Run `coach` from the repository root. It communicates with Hasura directly;
 it doesn't start Garmin sync, need Postgres credentials, or require the dashboard.
 The CLI prints a JSON document on success. Errors go to stderr with nonzero exit.
 
+See the [data model](data-model.md) for units, relationships and visibility.
+Only profile and updates are account-filtered; other training data is shared.
+
 ## Setup
 
 Enter the Nix dev shell from the repository root. It installs the Python
@@ -96,12 +99,114 @@ The training reads above except `catalog` accept `--date YYYY-MM-DD`, defaulting
 History and objectives look back 1–104 ISO weeks **including** the reference
 week, counting activities through the reference date in the machine's time zone.
 Recovery looks back and schedule looks ahead 1–90 days, including the reference
-day. Defaults are shown above. Distance and ascent are for running only. Strength,
-mobility (including yoga), climbing and other durations are minutes. Races and
+day. Schedule defaults to 14 days. `recovery` includes sleep stages and bounds,
+HRV baseline and feedback, and the latest readiness factors, load and feedback.
+`history` and `objectives` include `by_sport` with sessions, minutes, km and
+ascent in metres per observed category. The legacy `actual` summary counts only
+running distance/ascent; `other_min` includes skiing, hiking, swimming and
+cycling. Do not sum `actual` and `by_sport`. Races and
 sleep use database units (metres and seconds). Empty recovery days mean no
 records. Zero actuals mean no corresponding activity was returned, not necessarily
 that Garmin is up to date. Missing targets are undecided. `calendar_managed`
 lists Planner cells owned by standalone Calendar objectives.
+
+## Investigate a past race
+
+```sh
+coach races --past --limit 5                 # before today, most recent first
+coach races --past --date 2026-07-01         # through June 30
+coach races --date 2026-06-01 --performances # from June 1 onward
+coach race 12                                # event ID, not activity ID
+coach activity 382 --splits --zones          # use performance.id
+```
+
+Plain `races` still returns all upcoming events. `--past` automatically includes
+performances. With `--past`, `--performances` or pagination, the default page is
+20 events. `race ID` returns one `race`; `races` returns a `races` array.
+Example (abridged):
+
+```json
+{"race":{"id":12,"date":"2026-06-14","distance_m":21000,"match":"same_day",
+ "performance":{"id":382,"distance_m":21430,"duration_s":9200,"avg_hr":151}}}
+```
+
+The outer fields are event data, **not results**. A single activity starting on
+that local date supplies the performance (same fields as `activity`, no samples).
+With no match, `match` is `missing`; with multiple, `ambiguous` plus
+`candidate_ids`. Both return `performance: null`. Check activities before asking
+which one to use. No link is persisted. Include today with `coach races --performances`.
+
+## Find sessions and subjective context
+
+```sh
+coach activities --sport running --weeks 8 --min-distance 20
+coach activities --since 2026-01-01 --subtype trail --limit 10 --offset 10
+coach activities --annotated --search hill
+coach annotations --sport climbing --weeks 4
+coach strength --weeks 6
+coach journal --from 2026-06-01 --to 2026-06-30 --kind injury
+coach journal --search fatigue
+coach weekly --date 2026-06-14 --weeks 3
+```
+
+- `activities`, `annotations`, `strength` and `journal` default to all dates,
+  newest first. Use inclusive `--from` (alias `--since`) and/or `--to` or
+  `--weeks 1..104` for rolling seven-day periods ending on `--to` or today.
+  This differs from the ISO weeks in `history` and `weekly`. `--search` is a
+  literal case-insensitive substring in name/notes or journal title/note.
+- Lists with `--limit` accept 1–100 (normally 20) and `--offset` skips matching
+  rows. Advance by the page size until a short page. Use `coach COMMAND --help`.
+- The first three commands return `activities`. Summaries include internal ID,
+  name, timestamp, local date, raw activity type, subtype, normalized `sport`,
+  duration, distance, ascent, average/max HR, average speed, feeling, effort and
+  sample sync stamp. `--sport` on activities/annotations accepts running, skiing,
+  climbing, hiking, swimming, cycling, strength, mobility and other. Filtering by
+  normalized sport happens before output pagination; specify dates to limit the
+  scan. `--subtype` is exact; `--min-distance` takes **kilometres**.
+- `activities --annotated` requires a non-null rating, note, focus, hard tries,
+  weather, food, caffeine, strength log or shoe ID; name/subtype alone don't count.
+  `annotations` also returns those fields. `strength` includes the same details
+  for all strength sessions, even without logged exercises.
+- `journal_entries` includes overlapping and ongoing entries, not just entries
+  starting during the range. Filter by `--kind trip|illness|injury|feeling|life|note`.
+  `weekly` returns `week_notes` and **all** `week_objectives` with notes, raw
+  units and ownership for 1–104 ISO weeks (default 4). Requires migration 22.
+
+## Analyse an effort or trend
+
+```sh
+coach activity 382
+coach activity 382 --zones --bands 125,145,163,175 --splits
+coach activity 382 --streams --offset 100 --limit 20
+coach zones --sport skiing --weeks 2
+coach trends
+coach segments --limit 10
+coach segment 42 --limit 5
+coach shoes
+```
+
+- `activity ID` returns `activity` with summary, annotations, Garmin ID, power,
+  calories, shoe, sync time, GAP ratio and adjusted metres when available.
+  `--streams` adds one chronological `samples` page (timestamp, elapsed seconds,
+  altitude, cumulative distance and HR; **no coordinates**). No FIT fetch by default.
+- `--splits` estimates elapsed seconds per kilometre from the first valid
+  distance sample, interpolating crossings, including pauses and any final partial
+  interval. Not Garmin laps. Sparse samples reduce accuracy; insufficient data
+  or distance resets return `splits.unavailable`. Analysis uses all available
+  samples even if `--streams` is paginated.
+- `--zones` or `--bands` computes five HR bins. Standalone `zones` aggregates
+  one sport (default running), last 7 days by default, same date filters as
+  activities, at most 90 days. `--bands` sets four increasing bpm lower bounds
+  for Z2–Z5. Defaults 120,140,160,170 are dashboard bands, **not tested athlete
+  thresholds**. `seconds` is ordered Z1–Z5. The current HR counts until the next
+  sample within a session. `excluded_s` counts invalid HR intervals and gaps over
+  60 s. Check `valid_s`, `sessions_with_hr` or `sample_count`; unrecorded time
+  is unknown, not low intensity. Broad queries can fetch many FIT pages.
+- `trends` returns `gap_curve` and quarterly `gap_trend` with support counts.
+  `segments` includes effort counts; `segment ID` pages `segment.efforts` by
+  start time descending with activity IDs, elapsed seconds, distance, HR and
+  elevation. `shoes` includes archive status, linked session count and lifetime
+  km including starting mileage. See [data model](data-model.md) for limitations.
 
 ## Create a plan
 
