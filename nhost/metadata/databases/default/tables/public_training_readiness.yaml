@@ -2,6 +2,10 @@ table:
   name: training_readiness
   schema: public
 select_permissions:
+  - role: coach
+    permission:
+      columns: [calendar_date, timestamp, score, level, acute_load]
+      filter: {}
   - role: user
     permission:
       columns: "*"

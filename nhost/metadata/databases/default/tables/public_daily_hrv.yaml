@@ -2,6 +2,10 @@ table:
   name: daily_hrv
   schema: public
 select_permissions:
+  - role: coach
+    permission:
+      columns: [calendar_date, last_night_avg, weekly_avg, status]
+      filter: {}
   - role: user
     permission:
       columns: "*"

@@ -10,17 +10,30 @@ array_relationships:
           name: training_blocks
           schema: public
 select_permissions:
+  - role: coach
+    permission:
+      columns: [id, name, start_week, end_week]
+      filter: {}
   - role: user
     permission:
       columns: "*"
       filter: {}
       allow_aggregations: true
 insert_permissions:
+  - role: coach
+    permission:
+      columns: [name, start_week, end_week]
+      check: {}
   - role: user
     permission:
       check: {}
       columns: "*"
 update_permissions:
+  - role: coach
+    permission:
+      columns: [name]
+      filter: {}
+      check: {}
   - role: user
     permission:
       columns: "*"

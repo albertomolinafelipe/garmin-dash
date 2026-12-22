@@ -6,17 +6,30 @@ object_relationships:
     using:
       foreign_key_constraint_on: sport
 select_permissions:
+  - role: coach
+    permission:
+      columns: [id, date, sport, note]
+      filter: {}
   - role: user
     permission:
       columns: "*"
       filter: {}
       allow_aggregations: true
 insert_permissions:
+  - role: coach
+    permission:
+      columns: [date, sport, note]
+      check: {}
   - role: user
     permission:
       check: {}
       columns: "*"
 update_permissions:
+  - role: coach
+    permission:
+      columns: [date, sport, note]
+      filter: {}
+      check: {}
   - role: user
     permission:
       columns: "*"

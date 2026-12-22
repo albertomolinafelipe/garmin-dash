@@ -31,6 +31,10 @@ array_relationships:
           name: segment_efforts
           schema: public
 select_permissions:
+  - role: coach
+    permission:
+      columns: [start_time, activity_type, subtype, duration_s, distance_m, elevation_gain_m]
+      filter: {}
   - role: user
     permission:
       columns: "*"

@@ -2,23 +2,39 @@ table:
   name: training_weeks
   schema: public
 select_permissions:
+  - role: coach
+    permission:
+      columns: [start_week, week_type]
+      filter: {}
   - role: user
     permission:
       columns: "*"
       filter: {}
       allow_aggregations: true
 insert_permissions:
+  - role: coach
+    permission:
+      columns: [start_week, week_type]
+      check: {}
   - role: user
     permission:
       check: {}
       columns: "*"
 update_permissions:
+  - role: coach
+    permission:
+      columns: [week_type]
+      filter: {}
+      check: {}
   - role: user
     permission:
       columns: "*"
       filter: {}
       check: {}
 delete_permissions:
+  - role: coach
+    permission:
+      filter: {}
   - role: user
     permission:
       filter: {}
