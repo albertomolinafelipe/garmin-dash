@@ -9,30 +9,17 @@ object_relationships:
     using:
       foreign_key_constraint_on: period_id
 select_permissions:
-  - role: coach
-    permission:
-      columns: [id, season_id, period_id, name, intention, start_week, end_week]
-      filter: {}
   - role: user
     permission:
       columns: "*"
       filter: {}
       allow_aggregations: true
 insert_permissions:
-  - role: coach
-    permission:
-      columns: [season_id, period_id, name, intention, start_week, end_week]
-      check: {}
   - role: user
     permission:
       check: {}
       columns: "*"
 update_permissions:
-  - role: coach
-    permission:
-      columns: [period_id, name, intention, start_week, end_week]
-      filter: {}
-      check: {}
   - role: user
     permission:
       columns: "*"

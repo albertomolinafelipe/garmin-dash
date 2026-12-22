@@ -24,10 +24,6 @@ array_relationships:
           name: week_objectives
           schema: public
 select_permissions:
-  - role: coach
-    permission:
-      columns: [value, sort_order]
-      filter: {}
   - role: user
     permission:
       columns: "*"

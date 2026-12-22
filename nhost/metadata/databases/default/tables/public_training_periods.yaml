@@ -10,10 +10,6 @@ array_relationships:
           name: training_blocks
           schema: public
 select_permissions:
-  - role: coach
-    permission:
-      columns: [id, name]
-      filter: {}
   - role: user
     permission:
       columns: "*"

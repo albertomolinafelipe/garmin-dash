@@ -6,39 +6,23 @@ object_relationships:
     using:
       foreign_key_constraint_on: sport
 select_permissions:
-  - role: coach
-    permission:
-      columns: [id, week, sport, metric, target, planner_managed]
-      filter: {}
   - role: user
     permission:
       columns: "*"
       filter: {}
       allow_aggregations: true
 insert_permissions:
-  - role: coach
-    permission:
-      columns: [week, sport, metric, target, planner_managed]
-      check: {planner_managed: {_eq: true}}
   - role: user
     permission:
       check: {}
       columns: "*"
 update_permissions:
-  - role: coach
-    permission:
-      columns: [target]
-      filter: {planner_managed: {_eq: true}}
-      check: {planner_managed: {_eq: true}}
   - role: user
     permission:
       columns: "*"
       filter: {}
       check: {}
 delete_permissions:
-  - role: coach
-    permission:
-      filter: {planner_managed: {_eq: true}}
   - role: user
     permission:
       filter: {}

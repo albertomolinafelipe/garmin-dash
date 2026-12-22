@@ -2,10 +2,6 @@ table:
   name: sleep
   schema: public
 select_permissions:
-  - role: coach
-    permission:
-      columns: [calendar_date, total_sleep_s, sleep_score, resting_hr]
-      filter: {}
   - role: user
     permission:
       columns: "*"
