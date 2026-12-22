@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
 	ANNOTATED_CUTOFF,
+	categoryOf,
 	CLIMBING_SHOE_CUTOFF,
 	needsAnnotation,
 	needsSubtype,
@@ -164,4 +165,9 @@ describe("needsSubtype", () => {
 		expect(needsSubtype("trail_running", "trail")).toBe(false);
 		expect(needsSubtype("trail_running", "mountain")).toBe(false);
 	});
+});
+
+it("counts historical Garmin Yoga as Mobility", () => {
+	expect(categoryOf("yoga", null)).toBe("mobility");
+	expect(categoryOf("Mobility", null)).toBe("mobility");
 });

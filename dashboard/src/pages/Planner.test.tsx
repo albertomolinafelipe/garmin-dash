@@ -1,3 +1,4 @@
+import { toIsoWeek } from "@/lib/plans";
 import {
 	cleanup,
 	fireEvent,
@@ -13,7 +14,7 @@ import {
 	monday,
 	blockVariables,
 } from "@/components/planner/model";
-import { addWeeks } from "date-fns";
+import { addWeeks, addMonths, format, parseISO } from "date-fns";
 const key = (n: number) => monday(addWeeks(new Date(), n));
 const data = {
 	training_periods: [
@@ -62,6 +63,15 @@ const data = {
 const model = buildPlanner(data);
 const { weeks, seasons, months } = model;
 const today = model.initial!.index;
+const objectiveQuery = vi.fn(() => ({
+	data: [] as {
+		week: string;
+		metric: string;
+		sport: string;
+		target: number;
+		planner_managed: boolean | null;
+	}[],
+}));
 const save = vi.fn(),
 	remove = vi.fn(),
 	create = vi.fn();
@@ -71,6 +81,7 @@ import { Planner } from "./Planner";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 vi.mock("@/graphql/hooks", () => ({
 	usePlannerQuery: () => query(),
+	useWeekObjectivesQuery: () => objectiveQuery(),
 	useSaveBlockMutation: () => ({ mutate: save }),
 	useRemoveBlockMutation: () => ({ mutate: remove }),
 	useCreateSeasonMutation: () => ({ mutate: create, reset: vi.fn() }),
@@ -82,11 +93,32 @@ vi.mock("@/graphql/hooks", () => ({
 		],
 		isLoading: false,
 	}),
-	useCalendarActivitiesQuery: () => ({ data: { activities: [] } }),
+	useCalendarActivitiesQuery: () => ({
+		data: {
+			activities: [
+				[-1, "running", 5000],
+				[0, "trail_running", 6000],
+				[0, "running", 2500],
+				[0, "cycling", 42000],
+				[0, "strength_training", 0, 2400],
+				[-1, "yoga", 0, 1800],
+				[1, "running", 10000],
+			].map(([offset, activity_type, distance_m, duration_s]) => ({
+				duration_s,
+				start_time: key(Number(offset)) + "T00:00:00",
+				activity_type,
+				distance_m,
+				elevation_gain_m: Number(distance_m) / 10,
+			})),
+		},
+	}),
 	useInsertRaceMutation: () => ({ isPending: false }),
 	useDeleteRaceMutation: () => ({ isPending: false }),
 }));
-afterEach(cleanup);
+afterEach(() => {
+	cleanup();
+	objectiveQuery.mockReset();
+});
 function mount(path = "/planner?mode=saved") {
 	render(
 		<QueryClientProvider client={new QueryClient()}>
@@ -129,7 +161,10 @@ it("starts at the oldest plan and follows the visible season", async () => {
 	expect(screen.queryByText("Today")).not.toBeInTheDocument();
 	expect(months[0].items[0].index).toBe(seasons[0].start);
 	expect(feed.querySelector("button")).toHaveTextContent("Aerobic base");
-	expect(feed.querySelectorAll("[data-week]")).toHaveLength(15);
+	expect(feed.querySelectorAll("[data-week]")[0]).toHaveAttribute(
+		"data-date",
+		key(-1),
+	);
 });
 it("saves new blocks and keeps the editor within the season", async () => {
 	const { user, panel } = setup();
@@ -187,17 +222,35 @@ it("uses a coloured rail for the active plan only", () => {
 
 it("changes a recovery week without changing its Base period or sibling weeks", async () => {
 	const { user, panel, feed } = setup();
-	expect(panel.getByText("Base · Recovery week")).toBeInTheDocument();
+	expect(
+		within(panel.getByText("· R B").parentElement!).getByText("Base"),
+	).toBeInTheDocument();
+	expect(panel.getByText("Consistency")).toBeInTheDocument();
 	expect(feed.querySelector("[aria-current=date]")).toHaveTextContent(
 		"Recovery",
 	);
-	await user.click(panel.getByText("Edit block"));
+	await user.click(panel.getByRole("button", { name: "Edit block" }));
 	expect(screen.getByLabelText("Training period")).toHaveValue("1");
+	const cell = (i: number) =>
+		screen.getByLabelText("Mobility " + weeks[today + i].number);
+	await user.type(cell(-1), "10");
+	await user.type(cell(0), "25");
+	await user.selectOptions(screen.getByLabelText("Start week"), String(today));
+	expect(cell(0)).toHaveValue(25);
+	await user.selectOptions(
+		screen.getByLabelText("Start week"),
+		String(today - 1),
+	);
+	await user.clear(cell(-1));
 	await user.selectOptions(screen.getByLabelText("Week type " + key(0)), "I");
+	expect(
+		within(screen.getByRole("dialog")).getByText("·-I-B"),
+	).toBeInTheDocument();
 	await user.click(screen.getByText("Save block"));
 	expect(save.mock.calls.at(-1)?.[0]).toMatchObject({
 		id: "8",
 		create: false,
+		targets: [{ sport: "mobility", target: 1500 }],
 		changes: { period_id: "1", intention: "Consistency" },
 		weeks: [{ start_week: key(0), week_type: "I" }],
 		clear: [],
@@ -213,7 +266,7 @@ it("only clears explicitly unassigned dates within the resized block", () => {
 });
 it("removes just the block, not calendar assignments", async () => {
 	const { user, panel } = setup();
-	await user.click(panel.getByText("Edit block"));
+	await user.click(panel.getByRole("button", { name: "Edit block" }));
 	await user.click(screen.getByText("Remove block"));
 	expect(remove.mock.calls.at(-1)?.[0]).toEqual({ id: "8" });
 });
@@ -243,13 +296,13 @@ it("previews mixed weeks by default and isolates edits from saved plans", async 
 		feed.querySelector("[aria-current=date]")?.getAttribute("title"),
 	).toContain("Local trail");
 	expect(screen.queryByRole("button", { name: "Map" })).not.toBeInTheDocument();
-	await user.click(screen.getByText("Edit block"));
+	await user.click(screen.getByRole("button", { name: "Edit block" }));
 	await user.selectOptions(screen.getByLabelText("Week type " + key(0)), "S");
 	await user.click(screen.getByText("Save block"));
 	expect(feed.querySelector("[aria-current=date]")).toHaveTextContent(
 		"Specificity",
 	);
-	await user.click(screen.getByText("Edit block"));
+	await user.click(screen.getByRole("button", { name: "Edit block" }));
 	await user.click(screen.getByText("Remove block"));
 	expect(screen.getByText("New block")).toBeInTheDocument();
 	expect(feed.querySelector("[aria-current=date]")).toHaveTextContent(
@@ -273,6 +326,8 @@ it("keeps this week shaded independently of selection and mutes past laurels", a
 	await user.click(next);
 	expect(next).toHaveAttribute("aria-pressed", "true");
 	expect(next).not.toHaveClass("bg-calendar-day");
+	expect(next).toHaveClass("bg-muted");
+	expect(next).not.toHaveClass("ring-2");
 	expect(current).toHaveClass("bg-calendar-day");
 });
 
@@ -309,4 +364,151 @@ it("centres the timeline marker on each selected week within a block", async () 
 	expect(line).toHaveStyle({ gridColumn: "1" });
 	await user.click(panel.getByTitle(/Recovery week · Aerobic base/));
 	expect(line).toHaveStyle({ gridColumn: "2" });
+});
+
+it("plots recorded running km through this week and only objectives thereafter", async () => {
+	mount("/planner");
+	const chart = within(screen.getByRole("region", { name: "Running load" }));
+	const bars = chart.getAllByRole("button");
+	expect(bars).toHaveLength(16);
+	expect(bars[3]).toHaveAccessibleName(/Actual 5 km · Objective 32 km/);
+	expect(bars[4]).toHaveAccessibleName(
+		/Actual 8.5 km · Objective 36 km · Actual 850 m · Objective 750 m/,
+	);
+	expect(bars[5]).toHaveAccessibleName(
+		/^W\d+ · Objective 40 km · Objective 900 m$/,
+	);
+	for (const index of [0, 4, 5]) {
+		const actuals = bars[index].querySelectorAll(
+			".inset-ring-current.bg-linear-to-b",
+		);
+		expect(actuals).toHaveLength(index === 4 ? 2 : 0);
+		for (const metric of ["distance", "elevation"])
+			expect(
+				bars[index].querySelector('[data-objective="' + metric + '"]'),
+			).toHaveClass(metric === "distance" ? "size-1.5" : "h-0.5");
+	}
+	const lines = screen
+		.getByRole("region", { name: "Running load" })
+		.querySelectorAll("svg line");
+	expect(lines).toHaveLength(bars.length - 1);
+	await userEvent.click(bars[5]);
+	expect(bars[5]).toHaveAttribute("aria-pressed", "true");
+	await userEvent.click(screen.getByLabelText("Go forward one season"));
+	expect(
+		chart.queryByRole("button", { name: /Actual/ }),
+	).not.toBeInTheDocument();
+});
+
+it("fills gaps through twelve months ahead without extending the season", async () => {
+	const { feed, user, panel } = setup();
+	const horizon = monday(addMonths(new Date(), 12));
+	const cards = feed.querySelectorAll("[data-date]");
+	expect(cards[cards.length - 1]).toHaveAttribute("data-date", horizon);
+	expect(feed.querySelector(`[data-date="${key(8)}"]`)).toHaveClass(
+		"border-dashed",
+	);
+	expect(panel.getAllByRole("button", { name: /^Jump to W/ })).toHaveLength(7);
+	await user.click(cards[cards.length - 1]);
+	expect(screen.getByRole("button", { name: /First week:/ })).toHaveTextContent(
+		format(parseISO(horizon), "'W'II · d MMM"),
+	);
+	await user.click(screen.getByText("Cancel"));
+	expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+});
+
+it("edits sample targets with keyboard, row fill and week copy without saving live data", async () => {
+	vi.clearAllMocks();
+	mount("/planner");
+	const user = userEvent.setup();
+	await user.click(screen.getByRole("button", { name: "Edit block" }));
+	const grid = within(screen.getByRole("dialog"));
+	const [first, second, third] = grid.getAllByLabelText(/^Distance W/);
+	await user.clear(first);
+	await user.type(first, "42.5");
+	await user.keyboard("{ArrowRight}");
+	expect(second).toHaveFocus();
+	await user.click(grid.getByLabelText("Fill Distance from first week"));
+	expect(third).toHaveValue(42.5);
+	const strength = grid.getAllByLabelText(/^Strength W/);
+	await user.clear(strength[0]);
+	await user.type(strength[0], "65");
+	await user.click(grid.getAllByLabelText(/Copy previous week/)[0]);
+	expect(strength[1]).toHaveValue(65);
+	await user.clear(grid.getAllByLabelText(/^Mobility W/)[1]);
+	await user.click(grid.getByText("Save block"));
+	const summary = screen.getByLabelText("Weekly progress");
+	expect(summary).toHaveTextContent("8.5 / 42.5 km");
+	expect(summary).toHaveTextContent("40 / 65 min");
+	expect(summary).toHaveTextContent("0 / — min");
+	expect(save).not.toHaveBeenCalled();
+});
+
+it("shows strength and historical yoga in weekly progress without a second chart", async () => {
+	mount("/planner");
+	expect(
+		screen.queryByRole("region", { name: "Strength and mobility load" }),
+	).not.toBeInTheDocument();
+	expect(screen.getByLabelText("Weekly progress")).toHaveTextContent(
+		"40 / 90 min",
+	);
+	const chart = within(screen.getByRole("region", { name: "Running load" }));
+	await userEvent.click(chart.getAllByRole("button")[3]);
+	expect(screen.getByLabelText("Weekly progress")).toHaveTextContent(
+		"30 / 45 min",
+	);
+});
+
+it("sends only changed planner cells in base units and locks standalone Calendar values", async () => {
+	vi.clearAllMocks();
+	const week = toIsoWeek(new Date());
+	objectiveQuery.mockReturnValue({
+		data: [
+			{
+				week,
+				sport: "running",
+				metric: "distance",
+				target: 20000,
+				planner_managed: null,
+			},
+			{
+				week,
+				sport: "running",
+				metric: "elevation",
+				target: 650,
+				planner_managed: true,
+			},
+		],
+	});
+	const { user, panel } = setup();
+	await user.click(panel.getByRole("button", { name: "Edit block" }));
+	const dialog = within(screen.getByRole("dialog"));
+	const cell = (label: string) =>
+		dialog.getByLabelText(label + " " + weeks[today].number);
+	expect(cell("Distance")).toHaveValue(20);
+	expect(cell("Distance")).toHaveAttribute("readonly");
+	await user.clear(cell("Elevation"));
+	await user.type(cell("Mobility"), "35");
+	await user.type(cell("Strength"), "0");
+	expect(dialog.getByText("Save block")).toBeDisabled();
+	await user.clear(cell("Strength"));
+	await user.click(dialog.getByText("Save block"));
+	expect(save.mock.calls.at(-1)?.[0]).toMatchObject({
+		targets: [
+			{
+				week,
+				sport: "mobility",
+				metric: "duration",
+				target: 2100,
+				planner_managed: true,
+			},
+		],
+		clearTargets: [
+			{
+				week: { _eq: week },
+				sport: { _eq: "running" },
+				metric: { _eq: "elevation" },
+			},
+		],
+	});
 });

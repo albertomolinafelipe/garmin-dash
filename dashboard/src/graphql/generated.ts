@@ -19092,6 +19092,7 @@ export type Week_Objectives = {
   id: Scalars['bigint']['output'];
   metric: Scalars['String']['output'];
   notes?: Maybe<Scalars['String']['output']>;
+  planner_managed?: Maybe<Scalars['Boolean']['output']>;
   sport?: Maybe<Scalars['String']['output']>;
   /** An object relationship */
   sportBySport?: Maybe<Sports>;
@@ -19107,7 +19108,23 @@ export type Week_Objectives_Aggregate = {
 };
 
 export type Week_Objectives_Aggregate_Bool_Exp = {
+  bool_and?: InputMaybe<Week_Objectives_Aggregate_Bool_Exp_Bool_And>;
+  bool_or?: InputMaybe<Week_Objectives_Aggregate_Bool_Exp_Bool_Or>;
   count?: InputMaybe<Week_Objectives_Aggregate_Bool_Exp_Count>;
+};
+
+export type Week_Objectives_Aggregate_Bool_Exp_Bool_And = {
+  arguments: Week_Objectives_Select_Column_Week_Objectives_Aggregate_Bool_Exp_Bool_And_Arguments_Columns;
+  distinct?: InputMaybe<Scalars['Boolean']['input']>;
+  filter?: InputMaybe<Week_Objectives_Bool_Exp>;
+  predicate: Boolean_Comparison_Exp;
+};
+
+export type Week_Objectives_Aggregate_Bool_Exp_Bool_Or = {
+  arguments: Week_Objectives_Select_Column_Week_Objectives_Aggregate_Bool_Exp_Bool_Or_Arguments_Columns;
+  distinct?: InputMaybe<Scalars['Boolean']['input']>;
+  filter?: InputMaybe<Week_Objectives_Bool_Exp>;
+  predicate: Boolean_Comparison_Exp;
 };
 
 export type Week_Objectives_Aggregate_Bool_Exp_Count = {
@@ -19183,6 +19200,7 @@ export type Week_Objectives_Bool_Exp = {
   id?: InputMaybe<Bigint_Comparison_Exp>;
   metric?: InputMaybe<String_Comparison_Exp>;
   notes?: InputMaybe<String_Comparison_Exp>;
+  planner_managed?: InputMaybe<Boolean_Comparison_Exp>;
   sport?: InputMaybe<String_Comparison_Exp>;
   sportBySport?: InputMaybe<Sports_Bool_Exp>;
   target?: InputMaybe<Numeric_Comparison_Exp>;
@@ -19192,7 +19210,9 @@ export type Week_Objectives_Bool_Exp = {
 /** unique or primary key constraints on table "week_objectives" */
 export enum Week_Objectives_Constraint {
   /** unique or primary key constraint on columns "id" */
-  WeekObjectivesPkey = 'week_objectives_pkey'
+  WeekObjectivesPkey = 'week_objectives_pkey',
+  /** unique or primary key constraint on columns "sport", "week", "planner_managed", "metric" */
+  WeekObjectivesPlannerKey = 'week_objectives_planner_key'
 }
 
 /** input type for incrementing numeric columns in table "week_objectives" */
@@ -19204,6 +19224,7 @@ export type Week_Objectives_Inc_Input = {
 export type Week_Objectives_Insert_Input = {
   metric?: InputMaybe<Scalars['String']['input']>;
   notes?: InputMaybe<Scalars['String']['input']>;
+  planner_managed?: InputMaybe<Scalars['Boolean']['input']>;
   sport?: InputMaybe<Scalars['String']['input']>;
   sportBySport?: InputMaybe<Sports_Obj_Rel_Insert_Input>;
   target?: InputMaybe<Scalars['numeric']['input']>;
@@ -19273,6 +19294,7 @@ export type Week_Objectives_Order_By = {
   id?: InputMaybe<Order_By>;
   metric?: InputMaybe<Order_By>;
   notes?: InputMaybe<Order_By>;
+  planner_managed?: InputMaybe<Order_By>;
   sport?: InputMaybe<Order_By>;
   sportBySport?: InputMaybe<Sports_Order_By>;
   target?: InputMaybe<Order_By>;
@@ -19293,6 +19315,8 @@ export enum Week_Objectives_Select_Column {
   /** column name */
   Notes = 'notes',
   /** column name */
+  PlannerManaged = 'planner_managed',
+  /** column name */
   Sport = 'sport',
   /** column name */
   Target = 'target',
@@ -19300,10 +19324,23 @@ export enum Week_Objectives_Select_Column {
   Week = 'week'
 }
 
+/** select "week_objectives_aggregate_bool_exp_bool_and_arguments_columns" columns of table "week_objectives" */
+export enum Week_Objectives_Select_Column_Week_Objectives_Aggregate_Bool_Exp_Bool_And_Arguments_Columns {
+  /** column name */
+  PlannerManaged = 'planner_managed'
+}
+
+/** select "week_objectives_aggregate_bool_exp_bool_or_arguments_columns" columns of table "week_objectives" */
+export enum Week_Objectives_Select_Column_Week_Objectives_Aggregate_Bool_Exp_Bool_Or_Arguments_Columns {
+  /** column name */
+  PlannerManaged = 'planner_managed'
+}
+
 /** input type for updating data in table "week_objectives" */
 export type Week_Objectives_Set_Input = {
   metric?: InputMaybe<Scalars['String']['input']>;
   notes?: InputMaybe<Scalars['String']['input']>;
+  planner_managed?: InputMaybe<Scalars['Boolean']['input']>;
   sport?: InputMaybe<Scalars['String']['input']>;
   target?: InputMaybe<Scalars['numeric']['input']>;
   week?: InputMaybe<Scalars['String']['input']>;
@@ -19361,6 +19398,7 @@ export type Week_Objectives_Stream_Cursor_Value_Input = {
   id?: InputMaybe<Scalars['bigint']['input']>;
   metric?: InputMaybe<Scalars['String']['input']>;
   notes?: InputMaybe<Scalars['String']['input']>;
+  planner_managed?: InputMaybe<Scalars['Boolean']['input']>;
   sport?: InputMaybe<Scalars['String']['input']>;
   target?: InputMaybe<Scalars['numeric']['input']>;
   week?: InputMaybe<Scalars['String']['input']>;
@@ -19385,6 +19423,8 @@ export enum Week_Objectives_Update_Column {
   Metric = 'metric',
   /** column name */
   Notes = 'notes',
+  /** column name */
+  PlannerManaged = 'planner_managed',
   /** column name */
   Sport = 'sport',
   /** column name */
@@ -21248,7 +21288,23 @@ export type GeneratedWeek_Notes_Insert_Input = {
 };
 
 export type GeneratedWeek_Objectives_Aggregate_Bool_Exp = {
+  bool_and?: GeneratedWeek_Objectives_Aggregate_Bool_Exp_Bool_And | null | undefined;
+  bool_or?: GeneratedWeek_Objectives_Aggregate_Bool_Exp_Bool_Or | null | undefined;
   count?: GeneratedWeek_Objectives_Aggregate_Bool_Exp_Count | null | undefined;
+};
+
+export type GeneratedWeek_Objectives_Aggregate_Bool_Exp_Bool_And = {
+  arguments: GeneratedWeek_Objectives_Select_Column_Week_Objectives_Aggregate_Bool_Exp_Bool_And_Arguments_Columns;
+  distinct?: boolean | null | undefined;
+  filter?: GeneratedWeek_Objectives_Bool_Exp | null | undefined;
+  predicate: GeneratedBoolean_Comparison_Exp;
+};
+
+export type GeneratedWeek_Objectives_Aggregate_Bool_Exp_Bool_Or = {
+  arguments: GeneratedWeek_Objectives_Select_Column_Week_Objectives_Aggregate_Bool_Exp_Bool_Or_Arguments_Columns;
+  distinct?: boolean | null | undefined;
+  filter?: GeneratedWeek_Objectives_Bool_Exp | null | undefined;
+  predicate: GeneratedBoolean_Comparison_Exp;
 };
 
 export type GeneratedWeek_Objectives_Aggregate_Bool_Exp_Count = {
@@ -21273,6 +21329,7 @@ export type GeneratedWeek_Objectives_Bool_Exp = {
   id?: GeneratedBigint_Comparison_Exp | null | undefined;
   metric?: GeneratedString_Comparison_Exp | null | undefined;
   notes?: GeneratedString_Comparison_Exp | null | undefined;
+  planner_managed?: GeneratedBoolean_Comparison_Exp | null | undefined;
   sport?: GeneratedString_Comparison_Exp | null | undefined;
   sportBySport?: GeneratedSports_Bool_Exp | null | undefined;
   target?: GeneratedNumeric_Comparison_Exp | null | undefined;
@@ -21282,12 +21339,15 @@ export type GeneratedWeek_Objectives_Bool_Exp = {
 /** unique or primary key constraints on table "week_objectives" */
 export type GeneratedWeek_Objectives_Constraint =
   /** unique or primary key constraint on columns "id" */
-  | 'week_objectives_pkey';
+  | 'week_objectives_pkey'
+  /** unique or primary key constraint on columns "sport", "week", "planner_managed", "metric" */
+  | 'week_objectives_planner_key';
 
 /** input type for inserting data into table "week_objectives" */
 export type GeneratedWeek_Objectives_Insert_Input = {
   metric?: string | null | undefined;
   notes?: string | null | undefined;
+  planner_managed?: boolean | null | undefined;
   sport?: string | null | undefined;
   sportBySport?: GeneratedSports_Obj_Rel_Insert_Input | null | undefined;
   target?: unknown;
@@ -21310,16 +21370,29 @@ export type GeneratedWeek_Objectives_Select_Column =
   /** column name */
   | 'notes'
   /** column name */
+  | 'planner_managed'
+  /** column name */
   | 'sport'
   /** column name */
   | 'target'
   /** column name */
   | 'week';
 
+/** select "week_objectives_aggregate_bool_exp_bool_and_arguments_columns" columns of table "week_objectives" */
+export type GeneratedWeek_Objectives_Select_Column_Week_Objectives_Aggregate_Bool_Exp_Bool_And_Arguments_Columns =
+  /** column name */
+  | 'planner_managed';
+
+/** select "week_objectives_aggregate_bool_exp_bool_or_arguments_columns" columns of table "week_objectives" */
+export type GeneratedWeek_Objectives_Select_Column_Week_Objectives_Aggregate_Bool_Exp_Bool_Or_Arguments_Columns =
+  /** column name */
+  | 'planner_managed';
+
 /** input type for updating data in table "week_objectives" */
 export type GeneratedWeek_Objectives_Set_Input = {
   metric?: string | null | undefined;
   notes?: string | null | undefined;
+  planner_managed?: boolean | null | undefined;
   sport?: string | null | undefined;
   target?: unknown;
   week?: string | null | undefined;
@@ -21331,6 +21404,8 @@ export type GeneratedWeek_Objectives_Update_Column =
   | 'metric'
   /** column name */
   | 'notes'
+  /** column name */
+  | 'planner_managed'
   /** column name */
   | 'sport'
   /** column name */
@@ -21509,7 +21584,7 @@ export type GeneratedDeleteJournalEntryMutation = { delete_journal_entries_by_pk
 export type GeneratedWeekObjectivesQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type GeneratedWeekObjectivesQuery = { week_objectives: Array<{ id: unknown, week: string, sport: string | null, metric: string, target: unknown, notes: string | null }> };
+export type GeneratedWeekObjectivesQuery = { week_objectives: Array<{ id: unknown, week: string, sport: string | null, metric: string, target: unknown, notes: string | null, planner_managed: boolean | null }> };
 
 export type GeneratedInsertWeekObjectiveMutationVariables = Exact<{
   object: GeneratedWeek_Objectives_Insert_Input;
@@ -21552,10 +21627,12 @@ export type GeneratedSaveTrainingBlockMutationVariables = Exact<{
   id: unknown;
   weeks: Array<GeneratedTraining_Weeks_Insert_Input> | GeneratedTraining_Weeks_Insert_Input;
   clear: Array<unknown> | unknown;
+  clearTargets: Array<GeneratedWeek_Objectives_Bool_Exp> | GeneratedWeek_Objectives_Bool_Exp;
+  targets: Array<GeneratedWeek_Objectives_Insert_Input> | GeneratedWeek_Objectives_Insert_Input;
 }>;
 
 
-export type GeneratedSaveTrainingBlockMutation = { insert_training_blocks_one?: { id: unknown } | null, update_training_blocks_by_pk?: { id: unknown } | null, delete_training_weeks: { affected_rows: number } | null, insert_training_weeks: { affected_rows: number } | null };
+export type GeneratedSaveTrainingBlockMutation = { insert_training_blocks_one?: { id: unknown } | null, update_training_blocks_by_pk?: { id: unknown } | null, delete_training_weeks: { affected_rows: number } | null, insert_training_weeks: { affected_rows: number } | null, delete_week_objectives: { affected_rows: number } | null, insert_week_objectives: { affected_rows: number } | null };
 
 export type GeneratedRemoveTrainingBlockMutationVariables = Exact<{
   id: unknown;
@@ -21563,6 +21640,7 @@ export type GeneratedRemoveTrainingBlockMutationVariables = Exact<{
 
 
 export type GeneratedRemoveTrainingBlockMutation = { delete_training_blocks_by_pk: { id: unknown } | null };
+
 
 
 export const ActivitiesSmokeDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"ActivitiesSmoke"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"activities"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"order_by"},"value":{"kind":"ObjectValue","fields":[{"kind":"ObjectField","name":{"kind":"Name","value":"start_time"},"value":{"kind":"EnumValue","value":"desc_nulls_last"}}]}},{"kind":"Argument","name":{"kind":"Name","value":"limit"},"value":{"kind":"IntValue","value":"25"}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"garmin_activity_id"}},{"kind":"Field","name":{"kind":"Name","value":"name"}},{"kind":"Field","name":{"kind":"Name","value":"activity_type"}},{"kind":"Field","name":{"kind":"Name","value":"subtype"}},{"kind":"Field","name":{"kind":"Name","value":"start_time"}},{"kind":"Field","name":{"kind":"Name","value":"duration_s"}},{"kind":"Field","name":{"kind":"Name","value":"distance_m"}}]}}]}}]} as unknown as DocumentNode<GeneratedActivitiesSmokeQuery, GeneratedActivitiesSmokeQueryVariables>;
@@ -21591,11 +21669,11 @@ export const JournalEntriesDocument = {"kind":"Document","definitions":[{"kind":
 export const InsertJournalEntryDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"InsertJournalEntry"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"object"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"journal_entries_insert_input"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"insert_journal_entries_one"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"object"},"value":{"kind":"Variable","name":{"kind":"Name","value":"object"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}}]}}]}}]} as unknown as DocumentNode<GeneratedInsertJournalEntryMutation, GeneratedInsertJournalEntryMutationVariables>;
 export const UpdateJournalEntryDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"UpdateJournalEntry"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"id"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"bigint"}}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"set"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"journal_entries_set_input"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"update_journal_entries_by_pk"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"pk_columns"},"value":{"kind":"ObjectValue","fields":[{"kind":"ObjectField","name":{"kind":"Name","value":"id"},"value":{"kind":"Variable","name":{"kind":"Name","value":"id"}}}]}},{"kind":"Argument","name":{"kind":"Name","value":"_set"},"value":{"kind":"Variable","name":{"kind":"Name","value":"set"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}}]}}]}}]} as unknown as DocumentNode<GeneratedUpdateJournalEntryMutation, GeneratedUpdateJournalEntryMutationVariables>;
 export const DeleteJournalEntryDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"DeleteJournalEntry"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"id"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"bigint"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"delete_journal_entries_by_pk"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"id"},"value":{"kind":"Variable","name":{"kind":"Name","value":"id"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}}]}}]}}]} as unknown as DocumentNode<GeneratedDeleteJournalEntryMutation, GeneratedDeleteJournalEntryMutationVariables>;
-export const WeekObjectivesDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"WeekObjectives"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"week_objectives"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"order_by"},"value":{"kind":"ObjectValue","fields":[{"kind":"ObjectField","name":{"kind":"Name","value":"week"},"value":{"kind":"EnumValue","value":"asc"}}]}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"week"}},{"kind":"Field","name":{"kind":"Name","value":"sport"}},{"kind":"Field","name":{"kind":"Name","value":"metric"}},{"kind":"Field","name":{"kind":"Name","value":"target"}},{"kind":"Field","name":{"kind":"Name","value":"notes"}}]}}]}}]} as unknown as DocumentNode<GeneratedWeekObjectivesQuery, GeneratedWeekObjectivesQueryVariables>;
+export const WeekObjectivesDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"WeekObjectives"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"week_objectives"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"order_by"},"value":{"kind":"ObjectValue","fields":[{"kind":"ObjectField","name":{"kind":"Name","value":"week"},"value":{"kind":"EnumValue","value":"asc"}}]}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"week"}},{"kind":"Field","name":{"kind":"Name","value":"sport"}},{"kind":"Field","name":{"kind":"Name","value":"metric"}},{"kind":"Field","name":{"kind":"Name","value":"target"}},{"kind":"Field","name":{"kind":"Name","value":"notes"}},{"kind":"Field","name":{"kind":"Name","value":"planner_managed"}}]}}]}}]} as unknown as DocumentNode<GeneratedWeekObjectivesQuery, GeneratedWeekObjectivesQueryVariables>;
 export const InsertWeekObjectiveDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"InsertWeekObjective"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"object"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"week_objectives_insert_input"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"insert_week_objectives_one"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"object"},"value":{"kind":"Variable","name":{"kind":"Name","value":"object"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}}]}}]}}]} as unknown as DocumentNode<GeneratedInsertWeekObjectiveMutation, GeneratedInsertWeekObjectiveMutationVariables>;
 export const UpdateWeekObjectiveDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"UpdateWeekObjective"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"id"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"bigint"}}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"set"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"week_objectives_set_input"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"update_week_objectives_by_pk"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"pk_columns"},"value":{"kind":"ObjectValue","fields":[{"kind":"ObjectField","name":{"kind":"Name","value":"id"},"value":{"kind":"Variable","name":{"kind":"Name","value":"id"}}}]}},{"kind":"Argument","name":{"kind":"Name","value":"_set"},"value":{"kind":"Variable","name":{"kind":"Name","value":"set"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}}]}}]}}]} as unknown as DocumentNode<GeneratedUpdateWeekObjectiveMutation, GeneratedUpdateWeekObjectiveMutationVariables>;
 export const DeleteWeekObjectiveDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"DeleteWeekObjective"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"id"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"bigint"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"delete_week_objectives_by_pk"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"id"},"value":{"kind":"Variable","name":{"kind":"Name","value":"id"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}}]}}]}}]} as unknown as DocumentNode<GeneratedDeleteWeekObjectiveMutation, GeneratedDeleteWeekObjectiveMutationVariables>;
 export const PlannerDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"Planner"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"seasons"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"order_by"},"value":{"kind":"ListValue","values":[{"kind":"ObjectValue","fields":[{"kind":"ObjectField","name":{"kind":"Name","value":"start_week"},"value":{"kind":"EnumValue","value":"asc"}}]},{"kind":"ObjectValue","fields":[{"kind":"ObjectField","name":{"kind":"Name","value":"id"},"value":{"kind":"EnumValue","value":"asc"}}]}]}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"name"}},{"kind":"Field","name":{"kind":"Name","value":"start_week"}},{"kind":"Field","name":{"kind":"Name","value":"end_week"}},{"kind":"Field","name":{"kind":"Name","value":"training_blocks"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"order_by"},"value":{"kind":"ObjectValue","fields":[{"kind":"ObjectField","name":{"kind":"Name","value":"start_week"},"value":{"kind":"EnumValue","value":"asc"}}]}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"name"}},{"kind":"Field","name":{"kind":"Name","value":"intention"}},{"kind":"Field","name":{"kind":"Name","value":"start_week"}},{"kind":"Field","name":{"kind":"Name","value":"end_week"}},{"kind":"Field","name":{"kind":"Name","value":"period_id"}}]}}]}},{"kind":"Field","name":{"kind":"Name","value":"training_periods"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"order_by"},"value":{"kind":"ObjectValue","fields":[{"kind":"ObjectField","name":{"kind":"Name","value":"id"},"value":{"kind":"EnumValue","value":"asc"}}]}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"name"}}]}},{"kind":"Field","name":{"kind":"Name","value":"training_weeks"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"start_week"}},{"kind":"Field","name":{"kind":"Name","value":"week_type"}}]}}]}}]} as unknown as DocumentNode<GeneratedPlannerQuery, GeneratedPlannerQueryVariables>;
 export const CreateSeasonDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"CreateSeason"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"season"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"seasons_insert_input"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"insert_seasons_one"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"object"},"value":{"kind":"Variable","name":{"kind":"Name","value":"season"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}}]}}]}}]} as unknown as DocumentNode<GeneratedCreateSeasonMutation, GeneratedCreateSeasonMutationVariables>;
-export const SaveTrainingBlockDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"SaveTrainingBlock"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"create"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"Boolean"}}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"block"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"training_blocks_insert_input"}}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"changes"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"training_blocks_set_input"}}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"id"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"bigint"}}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"weeks"}},"type":{"kind":"NonNullType","type":{"kind":"ListType","type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"training_weeks_insert_input"}}}}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"clear"}},"type":{"kind":"NonNullType","type":{"kind":"ListType","type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"date"}}}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"insert_training_blocks_one"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"object"},"value":{"kind":"Variable","name":{"kind":"Name","value":"block"}}}],"directives":[{"kind":"Directive","name":{"kind":"Name","value":"include"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"if"},"value":{"kind":"Variable","name":{"kind":"Name","value":"create"}}}]}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}}]}},{"kind":"Field","name":{"kind":"Name","value":"update_training_blocks_by_pk"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"pk_columns"},"value":{"kind":"ObjectValue","fields":[{"kind":"ObjectField","name":{"kind":"Name","value":"id"},"value":{"kind":"Variable","name":{"kind":"Name","value":"id"}}}]}},{"kind":"Argument","name":{"kind":"Name","value":"_set"},"value":{"kind":"Variable","name":{"kind":"Name","value":"changes"}}}],"directives":[{"kind":"Directive","name":{"kind":"Name","value":"skip"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"if"},"value":{"kind":"Variable","name":{"kind":"Name","value":"create"}}}]}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}}]}},{"kind":"Field","name":{"kind":"Name","value":"delete_training_weeks"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"where"},"value":{"kind":"ObjectValue","fields":[{"kind":"ObjectField","name":{"kind":"Name","value":"start_week"},"value":{"kind":"ObjectValue","fields":[{"kind":"ObjectField","name":{"kind":"Name","value":"_in"},"value":{"kind":"Variable","name":{"kind":"Name","value":"clear"}}}]}}]}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"affected_rows"}}]}},{"kind":"Field","name":{"kind":"Name","value":"insert_training_weeks"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"objects"},"value":{"kind":"Variable","name":{"kind":"Name","value":"weeks"}}},{"kind":"Argument","name":{"kind":"Name","value":"on_conflict"},"value":{"kind":"ObjectValue","fields":[{"kind":"ObjectField","name":{"kind":"Name","value":"constraint"},"value":{"kind":"EnumValue","value":"training_weeks_pkey"}},{"kind":"ObjectField","name":{"kind":"Name","value":"update_columns"},"value":{"kind":"ListValue","values":[{"kind":"EnumValue","value":"week_type"}]}}]}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"affected_rows"}}]}}]}}]} as unknown as DocumentNode<GeneratedSaveTrainingBlockMutation, GeneratedSaveTrainingBlockMutationVariables>;
+export const SaveTrainingBlockDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"SaveTrainingBlock"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"create"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"Boolean"}}},"directives":[]},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"block"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"training_blocks_insert_input"}}},"directives":[]},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"changes"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"training_blocks_set_input"}}},"directives":[]},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"id"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"bigint"}}},"directives":[]},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"weeks"}},"type":{"kind":"NonNullType","type":{"kind":"ListType","type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"training_weeks_insert_input"}}}}},"directives":[]},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"clear"}},"type":{"kind":"NonNullType","type":{"kind":"ListType","type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"date"}}}}},"directives":[]},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"clearTargets"}},"type":{"kind":"NonNullType","type":{"kind":"ListType","type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"week_objectives_bool_exp"}}}}},"directives":[]},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"targets"}},"type":{"kind":"NonNullType","type":{"kind":"ListType","type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"week_objectives_insert_input"}}}}},"directives":[]}],"directives":[],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"insert_training_blocks_one"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"object"},"value":{"kind":"Variable","name":{"kind":"Name","value":"block"}}}],"directives":[{"kind":"Directive","name":{"kind":"Name","value":"include"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"if"},"value":{"kind":"Variable","name":{"kind":"Name","value":"create"}}}]}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"},"arguments":[],"directives":[]}]}},{"kind":"Field","name":{"kind":"Name","value":"update_training_blocks_by_pk"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"pk_columns"},"value":{"kind":"ObjectValue","fields":[{"kind":"ObjectField","name":{"kind":"Name","value":"id"},"value":{"kind":"Variable","name":{"kind":"Name","value":"id"}}}]}},{"kind":"Argument","name":{"kind":"Name","value":"_set"},"value":{"kind":"Variable","name":{"kind":"Name","value":"changes"}}}],"directives":[{"kind":"Directive","name":{"kind":"Name","value":"skip"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"if"},"value":{"kind":"Variable","name":{"kind":"Name","value":"create"}}}]}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"},"arguments":[],"directives":[]}]}},{"kind":"Field","name":{"kind":"Name","value":"delete_training_weeks"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"where"},"value":{"kind":"ObjectValue","fields":[{"kind":"ObjectField","name":{"kind":"Name","value":"start_week"},"value":{"kind":"ObjectValue","fields":[{"kind":"ObjectField","name":{"kind":"Name","value":"_in"},"value":{"kind":"Variable","name":{"kind":"Name","value":"clear"}}}]}}]}}],"directives":[],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"affected_rows"},"arguments":[],"directives":[]}]}},{"kind":"Field","name":{"kind":"Name","value":"insert_training_weeks"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"objects"},"value":{"kind":"Variable","name":{"kind":"Name","value":"weeks"}}},{"kind":"Argument","name":{"kind":"Name","value":"on_conflict"},"value":{"kind":"ObjectValue","fields":[{"kind":"ObjectField","name":{"kind":"Name","value":"constraint"},"value":{"kind":"EnumValue","value":"training_weeks_pkey"}},{"kind":"ObjectField","name":{"kind":"Name","value":"update_columns"},"value":{"kind":"ListValue","values":[{"kind":"EnumValue","value":"week_type"}]}}]}}],"directives":[],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"affected_rows"},"arguments":[],"directives":[]}]}},{"kind":"Field","name":{"kind":"Name","value":"delete_week_objectives"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"where"},"value":{"kind":"ObjectValue","fields":[{"kind":"ObjectField","name":{"kind":"Name","value":"planner_managed"},"value":{"kind":"ObjectValue","fields":[{"kind":"ObjectField","name":{"kind":"Name","value":"_eq"},"value":{"kind":"BooleanValue","value":true}}]}},{"kind":"ObjectField","name":{"kind":"Name","value":"_or"},"value":{"kind":"Variable","name":{"kind":"Name","value":"clearTargets"}}}]}}],"directives":[],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"affected_rows"},"arguments":[],"directives":[]}]}},{"kind":"Field","name":{"kind":"Name","value":"insert_week_objectives"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"objects"},"value":{"kind":"Variable","name":{"kind":"Name","value":"targets"}}},{"kind":"Argument","name":{"kind":"Name","value":"on_conflict"},"value":{"kind":"ObjectValue","fields":[{"kind":"ObjectField","name":{"kind":"Name","value":"constraint"},"value":{"kind":"EnumValue","value":"week_objectives_planner_key"}},{"kind":"ObjectField","name":{"kind":"Name","value":"update_columns"},"value":{"kind":"ListValue","values":[{"kind":"EnumValue","value":"target"}]}}]}}],"directives":[],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"affected_rows"},"arguments":[],"directives":[]}]}}]}}]} as unknown as DocumentNode<GeneratedSaveTrainingBlockMutation, GeneratedSaveTrainingBlockMutationVariables>;
 export const RemoveTrainingBlockDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"RemoveTrainingBlock"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"id"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"bigint"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"delete_training_blocks_by_pk"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"id"},"value":{"kind":"Variable","name":{"kind":"Name","value":"id"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}}]}}]}}]} as unknown as DocumentNode<GeneratedRemoveTrainingBlockMutation, GeneratedRemoveTrainingBlockMutationVariables>;

@@ -119,6 +119,7 @@ export const activityColors = {
 	climbing: palette.autumnYellow,
 	skiing: palette.lightBlue,
 	strength: palette.autumnRed,
+	mobility: palette.oniViolet2,
 	hiking: palette.autumnGreen,
 	swimming: palette.waveAqua2,
 	cycling: palette.oniViolet,
@@ -152,12 +153,14 @@ export function weekRail(token: PlannerToken) {
 export function timelineMark(type: keyof typeof weekColors, current: boolean) {
 	const accent = `var(--${weekColors[type]})`;
 	if (type === "G") {
-		const tint = `color-mix(in srgb, ${accent} ${current ? 22 : 10}%, transparent)`;
+		// The square tile scales to the mark's inner height, including in Theme swatches.
+		const tile = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2 2"><path fill="${kanagawa[weekColors.G]}" opacity="${current ? 0.22 : 0.1}" d="M0 0h1v1H0zM1 1h1v1H1z"/></svg>`;
 		return {
 			borderColor: accent,
 			backgroundColor: "transparent",
-			backgroundImage: `conic-gradient(${tint} 25%, transparent 0 50%, ${tint} 0 75%, transparent 0)`,
-			backgroundSize: "16px 16px",
+			backgroundImage: `url("data:image/svg+xml,${encodeURIComponent(tile)}")`,
+			backgroundSize: "auto 100%",
+			backgroundRepeat: "repeat-x",
 			backgroundPosition: "center",
 		};
 	}

@@ -1,3 +1,7 @@
+import { objectiveVariables } from "./objectives";
+import { ObjectiveGrid, useObjectiveDraft } from "./objective-editor";
+import type { LoadRow } from "./use-weekly-load";
+import { WeekMix } from "./week-mix";
 import { usePreview } from "./preview";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -21,11 +25,13 @@ import { useSaveBlockMutation, useRemoveBlockMutation } from "@/graphql/hooks";
 
 export function BlockEditor({
 	original,
+	loads,
 	model,
 	onSaved,
 	close,
 }: {
 	original: Block;
+	loads: LoadRow[];
 	model: PlannerModel;
 	onSaved: (block: Block) => void;
 	close: () => void;
@@ -37,6 +43,7 @@ export function BlockEditor({
 		remove = useRemoveBlockMutation();
 	const pending = save.isPending || remove.isPending;
 	const [edits, setEdits] = useState<Record<string, WeekType | "">>({});
+	const blockWeeks = weeks.slice(draft.start, draft.end + 1);
 	const editing = !!original.id;
 	const others = blocks.filter((b) => b.id !== original.id);
 	const overlap = others.find(
@@ -48,6 +55,19 @@ export function BlockEditor({
 			: overlap
 				? `Overlaps ${overlap.name}. Choose free weeks.`
 				: null;
+	const objectives = useObjectiveDraft(
+		!editing || error
+			? []
+			: loads
+					.slice(draft.start, draft.end + 1)
+					.map((row) => ({
+						...row,
+						week: {
+							...row.week,
+							type: (edits[row.week.key] ?? row.week.type) || undefined,
+						},
+					})),
+	);
 	const select =
 		"bg-background border-input h-9 w-full rounded-md border px-2 font-normal";
 	return (
@@ -59,23 +79,36 @@ export function BlockEditor({
 		>
 			<DialogContent
 				aria-describedby={undefined}
-				className="max-h-[90dvh] overflow-auto"
+				className={
+					editing
+						? "max-h-[90dvh] overflow-auto sm:max-w-[min(95vw,48rem)]"
+						: "max-h-[90dvh] overflow-auto"
+				}
 			>
 				<DialogHeader>
 					<DialogTitle>{editing ? "Edit block" : "New block"}</DialogTitle>
 				</DialogHeader>
 				<form
-					className="grid gap-4 text-sm font-medium"
+					className="grid min-w-0 gap-4 text-sm font-medium"
 					onSubmit={(e) => {
 						e.preventDefault();
-						if (error || !draft.name.trim() || pending) return;
+						if (error || objectives.invalid || !draft.name.trim() || pending)
+							return;
 						const vars = blockVariables(draft, weeks, edits);
 						if (preview) {
 							preview.saveBlock(vars);
+							if (objectives.changes.length)
+								preview.saveObjectives(objectives.changes);
 							onSaved(draft);
 							return;
 						}
-						save.mutate(vars, { onSuccess: () => onSaved(draft) });
+						const { clear: clearTargets, targets } = objectiveVariables(
+							objectives.changes,
+						);
+						save.mutate(
+							{ ...vars, clearTargets, targets },
+							{ onSuccess: () => onSaved(draft) },
+						);
 					}}
 				>
 					<label className="grid gap-1.5">
@@ -142,7 +175,8 @@ export function BlockEditor({
 					{!error && (
 						<fieldset className="grid gap-2">
 							<legend className="mb-2">Week types</legend>
-							{weeks.slice(draft.start, draft.end + 1).map((w) => (
+							<WeekMix weeks={blockWeeks} edits={edits} />
+							{blockWeeks.map((w) => (
 								<label
 									key={w.key}
 									className="grid grid-cols-2 items-center gap-2"
@@ -172,10 +206,25 @@ export function BlockEditor({
 							))}
 						</fieldset>
 					)}
+					{editing && !error && (
+						<section className="grid min-w-0 gap-2">
+							<h3>Objectives</h3>
+							{loads.length ? (
+								<ObjectiveGrid {...objectives} />
+							) : (
+								<p className="text-muted-foreground">Objectives unavailable.</p>
+							)}
+							{objectives.invalid && (
+								<p role="alert" className="text-destructive">
+									Enter positive targets or clear the cell.
+								</p>
+							)}
+						</section>
+					)}
 					{(save.isError || remove.isError) && (
 						<p role="alert" className="text-destructive">
-							Could not save changes. Check for overlapping blocks and try
-							again.
+							Could not save changes. Check for overlapping blocks or changes in
+							Calendar and try again.
 						</p>
 					)}
 					<DialogFooter>
@@ -205,7 +254,11 @@ export function BlockEditor({
 						>
 							Cancel
 						</Button>
-						<Button disabled={pending || !!error || !draft.name.trim()}>
+						<Button
+							disabled={
+								pending || !!error || objectives.invalid || !draft.name.trim()
+							}
+						>
 							Save block
 						</Button>
 					</DialogFooter>

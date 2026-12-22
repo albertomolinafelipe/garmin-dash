@@ -44,6 +44,7 @@ export interface WeekObjective {
 	sport: string | null;
 	metric: string;
 	target: unknown;
+	planner_managed?: boolean | null;
 }
 
 export interface WeekNote {
@@ -165,6 +166,7 @@ export interface WeekTotals {
 	runH: number;
 	climbH: number;
 	weightsH: number;
+	mobilityH: number;
 }
 
 export function computeWeekTotals(
@@ -176,7 +178,14 @@ export function computeWeekTotals(
 		const key = dayKey(startOfWeek(new Date(a.start_time)));
 		let t = map.get(key);
 		if (!t) {
-			t = { runKm: 0, runVert: 0, runH: 0, climbH: 0, weightsH: 0 };
+			t = {
+				runKm: 0,
+				runVert: 0,
+				runH: 0,
+				climbH: 0,
+				weightsH: 0,
+				mobilityH: 0,
+			};
 			map.set(key, t);
 		}
 		const hours = num(a.duration_s) / 3600;
@@ -189,6 +198,8 @@ export function computeWeekTotals(
 			t.climbH += hours;
 		} else if (category === "strength") {
 			t.weightsH += hours;
+		} else if (category === "mobility") {
+			t.mobilityH += hours;
 		}
 	}
 	return map;

@@ -706,7 +706,7 @@ function SampleChart({
 function ActivityShell() {
 	return (
 		<div
-			className="flex flex-col gap-4 p-4 lg:min-h-svh"
+			className="flex flex-col gap-4 p-(--page-padding) lg:min-h-svh"
 			aria-busy="true"
 			aria-label="Loading activity"
 		>
@@ -953,7 +953,7 @@ export function ActivityDetail() {
 	// the height the summary and notes leave over, so the window size sets the
 	// chart height. Narrow screens stack the cards at fixed heights.
 	return (
-		<div className="flex flex-col gap-4 p-4 lg:min-h-svh">
+		<div className="flex flex-col gap-4 p-(--page-padding) lg:min-h-svh">
 			{hasMap && (
 				<Dialog open={expanded} onOpenChange={setExpanded}>
 					<DialogContent

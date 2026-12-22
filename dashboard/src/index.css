@@ -15,6 +15,9 @@
    ========================================================================= */
 
 :root {
+	--page-padding: 1.5rem;
+	--page-content-height: calc(100svh - 2 * var(--page-padding));
+
 	--radius: 0.625rem; /* corner roundness across the app */
 
 	/* base surfaces */

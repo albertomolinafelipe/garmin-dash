@@ -24,6 +24,7 @@ import {
 	useInsertWeekObjectiveMutation,
 	useSportsQuery,
 	useUpdateWeekObjectiveMutation,
+	useWeekObjectivesQuery,
 } from "@/graphql/hooks";
 import type { WeekObjective } from "./model";
 import {
@@ -58,6 +59,14 @@ export function ObjectiveDialog({
 	const [sport, setSport] = useState(ALL_SPORTS);
 	const [metric, setMetric] = useState<string>(METRICS[0]);
 	const [target, setTarget] = useState<number | null>(null);
+	const objectives = useWeekObjectivesQuery(!!dialogTarget);
+	const conflict = objectives.data?.some(
+		(o) =>
+			o.planner_managed &&
+			o.week === dialogTarget?.week &&
+			o.sport === sport &&
+			o.metric === metric,
+	);
 	const meta = METRIC_META[metric as Metric];
 	const SportIcon = sportIcon(sport === ALL_SPORTS ? null : sport);
 	const sportLabel =
@@ -78,7 +87,7 @@ export function ObjectiveDialog({
 	}, [dialogTarget]);
 
 	const save = async () => {
-		if (!dialogTarget || target === null || busy) return;
+		if (!dialogTarget || target === null || conflict || busy) return;
 		const fields = {
 			sport: sport === ALL_SPORTS ? null : sport,
 			metric,
@@ -203,6 +212,11 @@ export function ObjectiveDialog({
 						</div>
 					</div>
 				</div>
+				{conflict && (
+					<p role="alert" className="text-sm text-muted-foreground">
+						This objective is managed in Planner.
+					</p>
+				)}
 				<DialogFooter>
 					{editing ? (
 						<Button
@@ -218,7 +232,7 @@ export function ObjectiveDialog({
 						Cancel
 					</Button>
 					<Button
-						disabled={target === null || busy}
+						disabled={target === null || conflict || busy}
 						onClick={() => void save()}
 					>
 						{busy ? "Saving…" : saveLabel}

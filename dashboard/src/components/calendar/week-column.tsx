@@ -1,3 +1,4 @@
+import { useNavigate } from "react-router-dom";
 import { Plus, WeekNoteIcon } from "@/theme/icons";
 import type { ReactNode } from "react";
 
@@ -76,7 +77,7 @@ export function WeekTotalsBlock({ totals }: { totals?: WeekTotals }) {
 					</div>
 				</div>
 			</div>
-			<div className="flex items-center gap-3">
+			<div className="flex flex-wrap items-center gap-x-3 gap-y-1">
 				<TotalRow
 					category="climbing"
 					value={`${(totals?.climbH ?? 0).toFixed(1)} h`}
@@ -87,6 +88,13 @@ export function WeekTotalsBlock({ totals }: { totals?: WeekTotals }) {
 					value={`${(totals?.weightsH ?? 0).toFixed(1)} h`}
 					zero={!totals?.weightsH}
 				/>
+				{totals?.mobilityH ? (
+					<TotalRow
+						category="mobility"
+						value={`${Math.round(totals.mobilityH * 60)} min`}
+						zero={false}
+					/>
+				) : null}
 			</div>
 		</div>
 	);
@@ -154,6 +162,7 @@ export function WeekObjectives({
 	onAdd: () => void;
 	onEdit: (objective: WeekObjective) => void;
 }) {
+	const navigate = useNavigate();
 	const ordered = [...objectives].sort(
 		(a, b) => sportRank(a.sport) - sportRank(b.sport),
 	);
@@ -169,7 +178,12 @@ export function WeekObjectives({
 					<button
 						key={String(o.id)}
 						type="button"
-						onClick={() => onEdit(o)}
+						title={o.planner_managed ? "Edit in Planner" : undefined}
+						onClick={() =>
+							o.planner_managed
+								? navigate("/planner?mode=saved&week=" + o.week)
+								: onEdit(o)
+						}
 						className="hover:bg-accent/60 flex items-center gap-1.5 rounded px-0.5 py-0.5 transition-colors"
 					>
 						<ObjectiveBar

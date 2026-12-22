@@ -1,14 +1,15 @@
 # Training Planner — product design
 
-**Draft for review · No implementation yet**
+**Preview and saved plans**
+
+`/planner` uses temporary sample seasons and targets alongside real activities and races. `/planner?mode=saved` reads and writes saved plans. Apply Nhost migrations 21 (Mobility) and 22 (Planner objectives) before deploying the dashboard. The latter uses PostgreSQL's `btree_gist` extension. On rollback, Planner targets become ordinary Calendar objectives; remove references to Mobility before rolling back its sport entry.
 
 Plan a season around what each block is meant to achieve. Sketch the whole season without deciding every number, then fill in one block at a time. The Planner is where you set weekly objectives; the Calendar shows those objectives alongside what you actually did.
 
 ## Planning model
 
 - **Plan and season mean the same thing.** A season groups blocks. There is no separate annual hierarchy.
-- **A block has one intention.** Choose a reusable block type, add free text and select consecutive weeks. The intention determines the length, not a four-week template. Blocks cannot overlap. Weeks can remain unassigned. Recovery is a separate block, even if it lasts only one week.
-- **A mark describes an objective’s direction within a block.** Pick from a fixed vocabulary, initially proposed as *steady*, *ramp up* and *reduce*. A mark never fills, changes or validates a number.
+- **A block has one intention.** Choose a period, add free text and select consecutive weeks. Blocks cannot overlap. Week types are independent: a Base block can contain a Recovery week.
 - **Targets are always weekly.** No block totals, redistribution or credit carried between weeks. A blank means undecided, not zero, missed or completed.
 
 ## A season in use
@@ -17,21 +18,20 @@ Open Planner to see week cards grouped visually by block. Select unassigned week
 
 | Weeks | Block | Intention |
 | --- | --- | --- |
-| 12–14 | Aerobic base | Build running volume while keeping climbing steady. |
-| 15 | Recovery | Reduce load before the next build. |
+| 12–15 | Aerobic base | Build running volume, then recover in week 15. |
 | 16–20 | Mountain endurance | Extend sustained climbs. |
 | 21 | Unassigned | Travel dates uncertain. |
 
-Inside **Aerobic base**, each row is an objective and each column is a week:
+Select **Objectives** beside **Edit block**. The first week's value can fill an entire row. Each later column can copy the previous week. Arrow keys move between cells, and Enter moves down. Save once for the block. The plots and selected-week summary use the same targets.
 
-| Objective | Mark | W12 | W13 | W14 |
-| --- | --- | ---: | ---: | ---: |
-| Running distance (km) | Ramp up | 40 | 45 | — |
-| Running ascent (m) | Steady | 900 | 900 | — |
-| Strength (min, minimum) | Steady | 60 | 60 | 60 |
-| Mobility (sessions) | Steady | 2 | 2 | 2 |
+| Objective | W12 B | W13 B | W14 B | W15 R |
+| --- | ---: | ---: | ---: | ---: |
+| Running distance (km) | 40 | 45 | — | 25 |
+| Running ascent (m) | 900 | 900 | — | 500 |
+| Strength (min) | 60 | 60 | 60 | 30 |
+| Mobility (min) | 45 | 45 | 45 | 60 |
 
-Week 14 already has strength and mobility objectives. Running remains open. Entering 43 km later is valid even though the mark says *ramp up*. Doing 120 minutes of strength in week 12 does not satisfy week 13.
+Planner cells are keyed by ISO week, sport and metric. Resizing or deleting a block does not remove them. Calendar-owned targets are read-only in this grid. Selecting a Planner target in Calendar opens the corresponding saved week. Garmin Yoga counts toward Mobility without modifying the source activity.
 
 ## Delivery phases
 
@@ -39,11 +39,11 @@ Week 14 already has strength and mobility objectives. Running remains open. Ente
 
 Add a Planner page with week cards, season creation, reusable block types, free-text intentions and week selection. Show existing races by date. Support creating, editing and resizing blocks while preserving gaps and preventing overlaps.
 
-**Review:** Recreate the example season, including its one-week recovery block. Verify a block can cross a month or year boundary without duplicating weeks. Existing Calendar data stays untouched.
+**Review:** Recreate the example season, including its recovery week. Verify a block can cross a month or year boundary without duplicating weeks. Existing Calendar data stays untouched.
 
 ### 2 · Set weekly objectives and connect the Calendar
 
-Add the block grid, fixed marks and optional weekly values. Start with the existing calendar metrics: distance, ascent, duration and session count by sport. Add Mobility as a sport throughout the dashboard. Classify Garmin Yoga as Mobility, including historical activities, without rewriting the source activity type.
+Use the block grid and optional weekly values for running distance, ascent, strength time and mobility time. Add Mobility as a sport throughout the dashboard. Classify Garmin Yoga as Mobility, including historical activities, without rewriting the source activity type.
 
 Use the existing weekly objectives for Calendar progress. A planner-managed target has one editing path through Planner. Preserve existing standalone objectives; never silently replace them or double-count a conflicting target.
 
@@ -73,6 +73,6 @@ Add race creation and editing from Planner using the same race records as Calend
 These are starting points, not settled requirements:
 
 - Use a continuous grid of ISO weeks with month labels. Each week appears once.
-- Save a block to update its Calendar objectives; no separate publishing step initially. Clearing a previously saved target removes only its planner-managed objective.
+- Save objectives to update Calendar; no separate publishing step initially. Clearing a previously saved target removes only its planner-managed objective.
 - Keep daily workout editing on Calendar initially. Link planner-managed weekly objectives back to their block. Leave standalone objectives editable until a migration path is agreed.
 - Treat months as navigation, not another objective period. Revisit monthly intentions and race priorities only if needed after trying the season view.

@@ -241,7 +241,7 @@ export function Shoes() {
 		.sort((a, b) => Date.parse(b.start_time!) - Date.parse(a.start_time!));
 
 	return (
-		<div className="grid gap-4 p-4 lg:h-svh lg:grid-cols-[22rem_minmax(0,1fr)] lg:grid-rows-1">
+		<div className="grid gap-4 p-(--page-padding) lg:h-svh lg:grid-cols-[22rem_minmax(0,1fr)] lg:grid-rows-1">
 			<aside className="max-h-72 min-h-0 space-y-4 overflow-y-auto lg:max-h-none">
 				{groups.map(({ sport, active, archived }) => {
 					const Icon = categoryIcon[sport];

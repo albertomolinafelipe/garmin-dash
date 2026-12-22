@@ -19,6 +19,7 @@ export type Category =
 	| "climbing"
 	| "skiing"
 	| "strength"
+	| "mobility"
 	| "hiking"
 	| "swimming"
 	| "cycling"
@@ -30,6 +31,7 @@ export const CATEGORY_ORDER: Category[] = [
 	"climbing",
 	"skiing",
 	"strength",
+	"mobility",
 	"hiking",
 	"swimming",
 	"cycling",
@@ -86,6 +88,7 @@ export function categoryOf(
 ): Category {
 	if (isClimbingSubtype(subtype)) return "climbing";
 	const at = (activityType ?? "").toLowerCase();
+	if (at === "yoga" || at === "mobility") return "mobility";
 	if (CLIMBING_GARMIN.has(at)) return "climbing";
 	if (at.includes("running")) return "running";
 	if (at.includes("swimming")) return "swimming";
@@ -216,6 +219,7 @@ export const categoryIcon: Record<Category, IconComponent> = {
 	climbing: glyphs.climbing,
 	skiing: glyphs.skiing,
 	strength: glyphs.strength,
+	mobility: glyphs.mobility,
 	hiking: glyphs.hiking,
 	swimming: glyphs.swimming,
 	cycling: glyphs.cycling,

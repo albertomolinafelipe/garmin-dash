@@ -262,6 +262,7 @@ query WeekObjectives {
     metric
     target
     notes
+    planner_managed
   }
 }
 
@@ -306,11 +307,21 @@ mutation SaveTrainingBlock(
   $id: bigint!
   $weeks: [training_weeks_insert_input!]!
   $clear: [date!]!
+  $clearTargets: [week_objectives_bool_exp!]!
+  $targets: [week_objectives_insert_input!]!
 ) {
   insert_training_blocks_one(object: $block) @include(if: $create) { id }
   update_training_blocks_by_pk(pk_columns: {id: $id}, _set: $changes) @skip(if: $create) { id }
   delete_training_weeks(where: {start_week: {_in: $clear}}) { affected_rows }
   insert_training_weeks(objects: $weeks, on_conflict: {constraint: training_weeks_pkey, update_columns: [week_type]}) { affected_rows }
+  delete_week_objectives(where: {planner_managed: {_eq: true}, _or: $clearTargets}) {
+    affected_rows
+  }
+  insert_week_objectives(objects: $targets, on_conflict: {
+    constraint: week_objectives_planner_key, update_columns: [target]
+  }) {
+    affected_rows
+  }
 }
 
 mutation RemoveTrainingBlock($id: bigint!) {

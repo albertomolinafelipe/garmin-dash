@@ -436,7 +436,10 @@ function objectiveByDay(
 		if (r.sport !== null && r.sport !== objective.sport) continue;
 		perWeek.set(r.week, (perWeek.get(r.week) ?? 0) + Number(r.target));
 	}
-	const fromBase = METRIC_META[objective.metric].fromBase;
+	const fromBase =
+		objective.metric === "duration"
+			? (seconds: number) => seconds / 3600
+			: METRIC_META[objective.metric].fromBase;
 	const out: (number | null)[] = [];
 	for (let i = spanDays - 1; i >= 0; i--) {
 		const day = new Date(end);
@@ -697,12 +700,25 @@ const EFFORT_SERIES: LoadSeries[] = [
 	},
 	{
 		key: "weights",
-		label: "Weights",
+		label: "Strength",
 		unit: "h",
 		color: categoryColor.strength,
+		objective: { sport: "strength", metric: "duration" },
 		axis: "left",
 		contribution: (a) =>
 			categoryOf(a.activity_type, a.subtype) === "strength"
+				? num(a.duration_s) / 3600
+				: null,
+	},
+	{
+		key: "mobility",
+		label: "Mobility",
+		unit: "h",
+		axis: "left",
+		color: categoryColor.mobility,
+		objective: { sport: "mobility", metric: "duration" },
+		contribution: (a) =>
+			categoryOf(a.activity_type, a.subtype) === "mobility"
 				? num(a.duration_s) / 3600
 				: null,
 	},
@@ -1220,19 +1236,15 @@ function WeekPanel({ className }: { className?: string }) {
 	);
 }
 
-// Page spacing, set once here and read by every row as CSS variables.
 // Between panels: both between rows and between panels in a row.
 const PANEL_GAP = "1.5rem";
-// From the panels to the edges of the page.
-const PAGE_PADDING = "1.5rem";
 
 const SPACING = {
 	"--panel-gap": PANEL_GAP,
-	"--page-padding": PAGE_PADDING,
 	// What rows are sized against: the window minus the page padding and two
 	// gaps, so the first rows fit the window together.
 	"--rows-height":
-		"calc(100svh - 2 * var(--page-padding) - 2 * var(--panel-gap))",
+		"calc(var(--page-content-height) - 2 * var(--panel-gap))",
 } as CSSProperties;
 
 // A row of panels side by side on md+, stacked below. Widths are integer
@@ -1274,7 +1286,7 @@ function AnalysisPanels() {
 					className="h-[280px] md:h-full md:w-[calc((100%-var(--panel-gap))/2)] md:flex-none"
 				/>
 				<LoadPanel
-					title="Climbing & weights load"
+					title="Climbing, strength & mobility"
 					series={EFFORT_SERIES}
 					// Whatever the calendar leaves; this is the one that gives way.
 					className="h-[280px] md:h-full md:min-w-0 md:flex-1"

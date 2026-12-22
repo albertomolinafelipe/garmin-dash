@@ -214,7 +214,7 @@ function CalendarInner() {
 	});
 
 	return (
-		<div className="flex h-full min-h-[520px] flex-col gap-4 p-4">
+		<div className="flex h-full min-h-[520px] flex-col gap-4 p-(--page-padding)">
 			<DayPlanDialog target={planTarget} onClose={() => setPlanTarget(null)} />
 			<ObjectiveDialog
 				target={objectiveTarget}
@@ -474,6 +474,13 @@ function CalendarInner() {
 										value={`${(t?.weightsH ?? 0).toFixed(1)} h`}
 										zero={!t?.weightsH}
 									/>
+									{t?.mobilityH ? (
+										<TotalRow
+											category="mobility"
+											value={`${Math.round(t.mobilityH * 60)} min`}
+											zero={false}
+										/>
+									) : null}
 									<WeekObjectives
 										objectives={objectivesByWeek.get(week) ?? []}
 										activities={activitiesByWeek.get(week) ?? []}

@@ -5,7 +5,7 @@ import { weekRail, weekColors } from "@/theme/colors";
 import { Plus } from "@/theme/icons";
 import {
 	type Block,
-	type Week,
+	type FeedWeek,
 	weekTypes,
 	type WeekRace,
 	raceTone,
@@ -18,34 +18,32 @@ export function WeekCard({
 	selected,
 	onSelect,
 }: {
-	week: Week;
+	week: FeedWeek;
 	block?: Block;
 	race?: WeekRace;
 	selected: boolean;
 	onSelect: () => void;
 }) {
 	// Browsing another season shouldn't promote it to the active plan.
-	const upcoming = week.season.upcoming;
+	const upcoming = week.season?.upcoming ?? true;
 	const token = week.type && weekColors[week.type];
-	const active = token && week.season.current;
+	const active = token && week.season?.current;
 	return (
 		<button
 			type="button"
-			data-week={week.index}
+			data-week={week.index ?? week.key}
 			data-date={week.key}
 			style={active ? weekRail(token) : undefined}
 			aria-current={week.today ? "date" : undefined}
 			aria-pressed={selected}
-			title={`${week.range} · ${week.type ? weekTypes[week.type] + " · " : ""}${block?.name ?? "Unassigned"}${race ? ` · ${race.name}` : ""}`}
+			title={`${week.range} · ${week.type ? weekTypes[week.type] + " · " : ""}${block?.name ?? (week.season ? "Unassigned" : "Start a season")}${race ? ` · ${race.name}` : ""}`}
 			onClick={onSelect}
 			className={cn(
-				"@container/week flex min-h-24 min-w-0 cursor-pointer flex-col justify-between gap-2 p-2.5 @4xl:p-3.5 overflow-hidden rounded-lg border text-left text-xs hover:ring-1",
+				"@container/week flex min-h-24 min-w-0 cursor-pointer flex-col justify-between gap-3 px-1.5 py-3 @lg:px-3 @4xl:p-4 @6xl:p-5 overflow-hidden rounded-lg border text-left text-xs hover:brightness-125",
 				week.today ? "bg-calendar-day" : "bg-background",
 				!active && "text-muted-foreground",
 				(upcoming || (!block && !week.type)) && "border-dashed",
-				selected &&
-					!week.today &&
-					"ring-2 ring-foreground ring-offset-1 ring-offset-background",
+				selected && !week.today && "bg-muted",
 			)}
 		>
 			<span className="flex flex-wrap items-baseline justify-between gap-x-1 tabular-nums">

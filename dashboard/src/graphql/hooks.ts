@@ -263,8 +263,9 @@ export function useDeleteJournalEntryMutation() {
 	});
 }
 
-export function useWeekObjectivesQuery() {
+export function useWeekObjectivesQuery(enabled = true) {
 	return useQuery({
+		enabled,
 		queryKey: ["week-objectives"],
 		queryFn: () => graphQLClient.request(WeekObjectivesDocument),
 		select: (data) => data.week_objectives,
@@ -312,10 +313,16 @@ export function useCreateSeasonMutation() {
 	);
 }
 export function useSaveBlockMutation() {
-	return usePlannerMutation(
-		(variables: GeneratedSaveTrainingBlockMutationVariables) =>
+	const client = useQueryClient();
+	return useMutation({
+		mutationFn: (variables: GeneratedSaveTrainingBlockMutationVariables) =>
 			graphQLClient.request(SaveTrainingBlockDocument, variables),
-	);
+		onSuccess: () =>
+			Promise.all([
+				client.invalidateQueries({ queryKey: ["planner"] }),
+				client.invalidateQueries({ queryKey: ["week-objectives"] }),
+			]),
+	});
 }
 export function useRemoveBlockMutation() {
 	return usePlannerMutation(

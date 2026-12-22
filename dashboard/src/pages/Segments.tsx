@@ -519,7 +519,7 @@ export function Segments() {
 	return (
 		// On lg the page is exactly the window's height, so it never scrolls: the
 		// efforts table takes what is left and scrolls inside itself.
-		<div className="flex flex-col gap-4 p-4 lg:h-svh">
+		<div className="flex flex-col gap-4 p-(--page-padding) lg:h-svh">
 			{isPending ? (
 				<p className="text-muted-foreground text-sm">Loading segments…</p>
 			) : isError ? (

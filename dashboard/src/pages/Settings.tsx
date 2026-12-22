@@ -262,7 +262,7 @@ function ExercisesCard() {
 
 export function Settings() {
 	return (
-		<div className="grid grid-cols-1 items-start gap-4 p-4 lg:grid-cols-2">
+		<div className="grid grid-cols-1 items-start gap-4 p-(--page-padding) lg:grid-cols-2">
 			<GapCurveCard />
 			<ExercisesCard />
 		</div>

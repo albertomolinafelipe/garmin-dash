@@ -289,14 +289,14 @@ export function Theme() {
 		},
 	];
 	return (
-		<main className="p-4">
+		<main className="p-(--page-padding)">
 			<Tabs
 				value={section}
 				onValueChange={(value) => {
 					setSection(value);
 					setSearch("");
 				}}
-				className="gap-4 lg:h-[calc(100svh-2rem)]"
+				className="gap-4 lg:h-(--page-content-height)"
 			>
 				<div className="sticky top-0 z-20 flex flex-wrap items-center justify-between gap-3 bg-background py-1">
 					<TabsList aria-label="Theme reference">

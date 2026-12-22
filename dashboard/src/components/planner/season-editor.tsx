@@ -17,18 +17,33 @@ import { monday, type Week } from "./model";
 
 export function SeasonEditor({
 	weeks,
+	requestedStart,
+	onClose,
 	onCreated,
 }: {
 	weeks: Week[];
+	requestedStart?: string | null;
+	onClose?: () => void;
 	onCreated: (date: string) => void;
 }) {
-	const [open, setOpen] = useState(false);
+	const [open, setOpen] = useState(!!requestedStart);
+	function close() {
+		setOpen(false);
+		onClose?.();
+	}
 	const preview = usePreview();
 	const create = useCreateSeasonMutation();
 	const compact = weeks.length > 0;
 	const first = weeks.at(-1)?.key;
-	const [from, setStart] = useState("");
-	const [to, setEnd] = useState("");
+	const [from, setStart] = useState(requestedStart ?? "");
+	const [to, setEnd] = useState(() => {
+		if (!requestedStart) return "";
+		const limit = weeks.find((w) => w.key > requestedStart);
+		const end = monday(addWeeks(parseISO(requestedStart), 11));
+		return limit && limit.key <= end
+			? monday(addWeeks(parseISO(limit.key), -1))
+			: end;
+	});
 	const overlap = weeks.find((w) => from <= w.key && w.key <= to);
 	const error =
 		to && to < from
@@ -60,7 +75,7 @@ export function SeasonEditor({
 			<Dialog
 				open={open}
 				onOpenChange={(value) => {
-					if (!create.isPending) setOpen(value);
+					if (!create.isPending && !value) close();
 				}}
 			>
 				<DialogContent aria-describedby={undefined}>
@@ -77,7 +92,7 @@ export function SeasonEditor({
 							if (!name || !from || !to || error) return;
 							const season = { name, start_week: from, end_week: to };
 							const onSuccess = () => {
-								setOpen(false);
+								close();
 								onCreated(from);
 							};
 							if (preview) {
@@ -106,7 +121,7 @@ export function SeasonEditor({
 								type="button"
 								variant="outline"
 								disabled={create.isPending}
-								onClick={() => setOpen(false)}
+								onClick={close}
 							>
 								Cancel
 							</Button>

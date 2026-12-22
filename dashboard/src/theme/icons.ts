@@ -110,6 +110,7 @@ export const glyphNames = {
 	running: "tabler:run",
 	skiing: "tabler:ski-jumping",
 	strength: "tabler:barbell",
+	mobility: "tabler:yoga",
 	hiking: "tabler:trekking",
 	swimming: "tabler:swimming",
 	cycling: "tabler:bike",

@@ -1,3 +1,4 @@
+import type { Targets, ObjectiveChange } from "./objectives";
 import { createContext, useContext, useState } from "react";
 import { addWeeks, startOfISOWeek } from "date-fns";
 import type { GeneratedPlannerQuery } from "@/graphql/generated";
@@ -29,6 +30,68 @@ export function previewPlan(now = new Date()) {
 			end_week: date(start + types.length - 1),
 		};
 	}
+	// Sample kilometres, ascent and minutes of strength and mobility.
+	const targets = new Map<string, Targets>();
+	function sampleTargets(start: number, values: [number, number][]) {
+		values.forEach(([distance, elevation], i) =>
+			targets.set(date(start + i), {
+				distance,
+				elevation,
+				strength: distance < 30 ? 45 : 90,
+				mobility: distance < 30 ? 60 : 45,
+			}),
+		);
+	}
+	sampleTargets(-16, [
+		[28, 450],
+		[32, 600],
+		[36, 800],
+		[22, 350],
+		[38, 950],
+		[42, 1100],
+		[26, 400],
+		[44, 1400],
+		[48, 1600],
+		[40, 1250],
+		[25, 500],
+		[30, 950],
+	]);
+	sampleTargets(-4, [
+		[24, 350],
+		[28, 500],
+		[18, 200],
+		[32, 600],
+		[36, 750],
+		[40, 900],
+		[24, 350],
+		[44, 1500],
+		[48, 1900],
+		[28, 650],
+		[52, 2300],
+		[58, 2700],
+		[34, 950],
+		[22, 400],
+		[54, 3200],
+		[12, 100],
+	]);
+	sampleTargets(12, [
+		[12, 100],
+		[18, 150],
+		[25, 250],
+		[30, 350],
+		[34, 400],
+		[38, 450],
+		[22, 200],
+		[42, 550],
+		[46, 600],
+		[50, 450],
+		[30, 200],
+		[54, 400],
+		[60, 500],
+		[40, 250],
+		[26, 150],
+		[46, 180],
+	]);
 	const seasons = [
 		{
 			id: "past",
@@ -138,6 +201,7 @@ export function previewPlan(now = new Date()) {
 		},
 	];
 	return {
+		targets,
 		data: {
 			seasons,
 			training_periods: periods,
@@ -181,6 +245,18 @@ export function usePreviewPlan() {
 	const [plan, setPlan] = useState(() => previewPlan());
 	return {
 		...plan,
+		saveObjectives(changes: ObjectiveChange[]) {
+			setPlan((p) => {
+				const targets = new Map(p.targets);
+				for (const { date, metric, value } of changes) {
+					const next = { ...targets.get(date) };
+					if (value === null) delete next[metric];
+					else next[metric] = value;
+					targets.set(date, next);
+				}
+				return { ...p, targets };
+			});
+		},
 		saveBlock(vars: ReturnType<typeof blockVariables>) {
 			const id = vars.create ? crypto.randomUUID() : String(vars.id);
 			setPlan((p) => ({ ...p, data: savePreviewBlock(p.data, vars, id) }));

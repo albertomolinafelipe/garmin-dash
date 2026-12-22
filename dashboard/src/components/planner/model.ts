@@ -1,5 +1,6 @@
 import {
 	addDays,
+	addMonths,
 	addWeeks,
 	differenceInCalendarISOWeeks,
 	format,
@@ -34,17 +35,17 @@ export type Season = {
 	current: boolean;
 	upcoming: boolean;
 };
-export type Week = {
-	index: number;
+type CalendarWeek = {
 	key: string;
 	number: string;
 	start: string;
 	end: string;
 	range: string;
-	season: Season;
 	type?: WeekType;
 	today: boolean;
 };
+export type Week = CalendarWeek & { index: number; season: Season };
+export type FeedWeek = Week | (CalendarWeek & { index: null; season: null });
 export function contains(block: Pick<Block, "start" | "end">, index: number) {
 	return block.start <= index && index <= block.end;
 }
@@ -68,7 +69,20 @@ export function buildPlanner(data: GeneratedPlannerQuery, now = new Date()) {
 	);
 	const weeks: Week[] = [];
 	const blocks: Block[] = [];
-	const groups = new Map<string, Week[]>();
+	function calendarWeek(date: Date): CalendarWeek {
+		const key = monday(date);
+		const from = format(date, "d MMM"),
+			to = format(addDays(date, 6), "d MMM");
+		return {
+			key,
+			number: format(date, "'W'II"),
+			start: from,
+			end: to,
+			range: from + " – " + to,
+			type: assignments.get(key),
+			today: key === today,
+		};
+	}
 	const seasons = data.seasons.map((row) => {
 		const first = parseISO(String(row.start_week));
 		const start = weeks.length;
@@ -84,24 +98,7 @@ export function buildPlanner(data: GeneratedPlannerQuery, now = new Date()) {
 		};
 		for (let index = start; index <= season.end; index++) {
 			const date = addWeeks(first, index - start);
-			const key = monday(date);
-			const from = format(date, "d MMM"),
-				to = format(addDays(date, 6), "d MMM");
-			const week = {
-				index,
-				key,
-				number: format(date, "'W'II"),
-				start: from,
-				end: to,
-				range: `${from} – ${to}`,
-				season,
-				type: assignments.get(key),
-				today: key === today,
-			};
-			weeks.push(week);
-			const month = format(date, "MM/yy");
-			if (!groups.has(month)) groups.set(month, []);
-			groups.get(month)!.push(week);
+			weeks.push({ ...calendarWeek(date), season, index });
 		}
 		for (const b of row.training_blocks) {
 			blocks.push({
@@ -115,6 +112,27 @@ export function buildPlanner(data: GeneratedPlannerQuery, now = new Date()) {
 		}
 		return season;
 	});
+	// Fill gaps in the feed, not in the season data used for blocks and objectives.
+	const groups = new Map<string, FeedWeek[]>();
+	const planned = new Map(weeks.map((w) => [w.key, w]));
+	const horizon = monday(addMonths(now, 12));
+	const first = weeks[0]?.key ?? today;
+	const last = weeks.at(-1)?.key ?? today;
+	const end = parseISO(last > horizon ? last : horizon);
+	for (
+		let date = parseISO(first < today ? first : today);
+		date <= end;
+		date = addWeeks(date, 1)
+	) {
+		const week = planned.get(monday(date)) ?? {
+			...calendarWeek(date),
+			index: null,
+			season: null,
+		};
+		const month = format(date, "MM/yy");
+		if (!groups.has(month)) groups.set(month, []);
+		groups.get(month)!.push(week);
+	}
 	const initial =
 		weeks.find((w) => w.today) ??
 		weeks.find((w) => w.season.upcoming) ??
