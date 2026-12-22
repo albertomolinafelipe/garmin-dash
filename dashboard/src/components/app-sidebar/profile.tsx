@@ -10,7 +10,9 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { dayKey } from "@/lib/format";
 import { type ProfileChange, useProfile } from "@/lib/profile";
-import { Pencil, Plus } from "@/theme/icons";
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
+import { useCoachNotes } from "@/lib/coach-notes";
+import { Flag, Pencil, Plus } from "@/theme/icons";
 
 type UpdateDraft = Extract<ProfileChange, { kind: "add" | "edit" }>;
 
@@ -89,6 +91,95 @@ function UpdateEditor({
 }
 
 export default function Profile({ userId }: { userId: string }) {
+	return (
+		<Tabs defaultValue="about" className="gap-5">
+			<TabsList className="w-full" aria-label="Profile sections">
+				<TabsTrigger value="about">About me</TabsTrigger>
+				<TabsTrigger value="notes">Coach notes</TabsTrigger>
+			</TabsList>
+			<TabsContent
+				value="about"
+				forceMount
+				className="data-[state=inactive]:hidden"
+			>
+				<ProfileEditor userId={userId} />
+			</TabsContent>
+			<TabsContent value="notes">
+				<CoachNotes userId={userId} />
+			</TabsContent>
+		</Tabs>
+	);
+}
+
+function CoachNotes({ userId }: { userId: string }) {
+	const { query, flag } = useCoachNotes(userId);
+	if (query.isError)
+		return (
+			<p role="alert">
+				Could not load coach notes.{" "}
+				<Button variant="outline" onClick={() => void query.refetch()}>
+					Retry
+				</Button>
+			</p>
+		);
+	if (!query.data) return <p role="status">Loading coach notes…</p>;
+	if (!query.data.length)
+		return <p className="text-sm text-muted-foreground">No coach notes yet.</p>;
+	return (
+		<div className="space-y-6">
+			{flag.isError && (
+				<p role="alert" className="text-sm text-destructive">
+					Could not update the flag. Check the note and try again.
+				</p>
+			)}
+			{(["decision", "observation"] as const).map((type) => {
+				const notes = query.data.filter((n) => n.type === type);
+				if (!notes.length) return null;
+				const heading = type === "decision" ? "Decisions" : "Observations";
+				return (
+					<section key={type} aria-label={heading}>
+						<h3 className="font-semibold">{heading}</h3>
+						{notes.map((note) => (
+							<article
+								key={note.id}
+								className="space-y-2 border-b py-3 last:border-0"
+							>
+								<div className="flex items-start gap-2">
+									<div className="min-w-0 flex-1">
+										<h4 className="text-sm font-medium [overflow-wrap:anywhere]">
+											{note.title}
+										</h4>
+										<time
+											className="text-xs text-muted-foreground"
+											dateTime={note.updated_at}
+										>
+											{format(parseISO(note.updated_at), "d MMM yyyy")}
+										</time>
+									</div>
+									<Button
+										variant="ghost"
+										size="icon"
+										className="size-7 text-muted-foreground aria-pressed:text-primary"
+										aria-pressed={note.flagged}
+										aria-label={`Flag for review: ${note.title}`}
+										title={note.flagged ? "Remove flag" : "Flag for review"}
+										disabled={flag.isPending}
+										onClick={() => flag.mutate(note)}
+									>
+										<Flag fill={note.flagged ? "currentColor" : "none"} />
+									</Button>
+								</div>
+								<Content text={note.body} />
+							</article>
+						))}
+					</section>
+				);
+			})}
+		</div>
+	);
+}
+
+function ProfileEditor({ userId }: { userId: string }) {
 	const [aboutDraft, setAbout] = useState<string | null>(null);
 	const [update, setUpdate] = useState<UpdateDraft | null>(null);
 	const { query, change } = useProfile(userId);

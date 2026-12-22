@@ -5,7 +5,7 @@ it doesn't start Garmin sync, need Postgres credentials, or require the dashboar
 The CLI prints a JSON document on success. Errors go to stderr with nonzero exit.
 
 See the [data model](data-model.md) for units, relationships and visibility.
-Only profile and updates are account-filtered; other training data is shared.
+Only profile, updates and coach notes are account-filtered; other training data is shared.
 
 ## Setup
 
@@ -78,6 +78,51 @@ ignoring case. Both filters apply before pagination (`--limit` 1–100).
 Use recent statements for current circumstances and older ones for background.
 Only the signed-in user's rows are visible through the `user` role. The coaching
 agent receives the Markdown in its context, so omit secrets from your notes.
+
+## Coach notes
+
+Apply migration 26 and the Hasura **table and function** metadata. Open
+**Profile → Coach notes** to read Decisions and Observations and toggle a flag
+for reconsideration. Edits preserve flags; the athlete clears them in Profile.
+This is separate from About me, dated updates, the journal and weekly notes.
+
+```sh
+coach notes                         # all, flagged first, then most recently edited
+coach notes --flagged
+coach notes --type observation --search climbing --limit 10 --offset 0
+```
+
+Returns `notes` with `id`, `type`, `title`, Markdown `body`, `flagged`,
+`created_at` and `updated_at`. Search is literal, case insensitive over title
+and body. `--type` accepts `decision` or `observation`; limit is optional (1–100).
+
+For a recap, write a private JSON file outside the repository. Example only:
+
+```json
+[
+  {"op":"add","type":"decision","title":"Base phase","body":"Prioritize consistent weeks before adding intensity."},
+  {"op":"edit","id":7,"body":"Two short strength sessions have been easier to sustain than one long one."},
+  {"op":"remove","id":9}
+]
+```
+
+Use IDs from `coach notes` once per recap. Adds require all three content
+fields. Edits replace only specified fields **in place**; removal is permanent.
+There is no history. Do not include flags, timestamps or user IDs.
+
+1. Run `coach notes apply FILE`. This reads current notes without writing and
+   returns `changes` with before/after content and a `confirm` token. Null means
+   no changes. Show the entire proposed recap, including removals, and wait for
+   explicit approval. Calendar approvals are separate.
+2. Only after approval run `coach notes apply FILE --confirm TOKEN`. The token
+   binds the account, endpoint, recap and current notes. A stale preview requires
+   fresh review. The database checks note versions and flags under lock and
+   applies the batch in one transaction. After a timeout, read back before retrying.
+3. Verify with `coach notes` and remove the temporary file on completion or cancellation.
+
+Approval is a CLI safeguard, not a second authentication factor. The same
+Nhost account can invoke the mutation. Hasura supplies the owner from its
+session, and ordinary table updates are restricted to the owner's flag column.
 
 ## Inspect training
 

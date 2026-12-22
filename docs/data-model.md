@@ -2,11 +2,11 @@
 
 Use this to interpret records; see [coach queries](coach.md) for retrieval and
 [training planner](training-planner.md) for editing. This describes the application
-schema through migration 25, not a guarantee of historical coverage. Source of truth:
+schema through migration 26, not a guarantee of historical coverage. Source of truth:
 [forward migrations](../nhost/migrations/default) and [Hasura metadata](../nhost/metadata/databases/default/tables).
 
-**Access:** this is a single-athlete dataset. Only `athlete_profiles` and
-`athlete_updates` filter reads by Nhost user ID. All other application relations
+**Access:** this is a single-athlete dataset. Only `athlete_profiles`,
+`athlete_updates` and `coach_notes` filter reads by Nhost user ID. All other application relations
 below have unrestricted row filters for the `user` role. Restrict account access;
 a login does not isolate tracks, journal or medical context between users.
 
@@ -87,6 +87,12 @@ after the last day. ISO weeks start Monday and can cross calendar years.
 - `athlete_profiles.about`: one Markdown description per account. `athlete_updates`:
   dated Markdown `body`, multiple per day, newest date then ID. Neither is the
   Calendar journal. Use the latest relevant statement for current circumstances.
+- `coach_notes`: current Markdown `title` and `body` per account and ID. `type`
+  is `decision` (agreed approach and rationale) or `observation` (evidence-based
+  pattern). `created_at` and `updated_at` track content, not flag changes. The
+  athlete sets `flagged` for review. The `apply_coach_notes` mutation takes a
+  reviewed batch, scopes changes to the authenticated user and preserves flags
+  on edits. No version history. See [review workflow](coach.md#coach-notes).
 - `journal_entries`: `kind` references `journal_kinds` (trip, illness, injury,
   feeling, life, note), title, optional note, severity 1–5 and optional JSON data.
   Ranges are inclusive. Null `end_date` means ongoing; a single day has equal

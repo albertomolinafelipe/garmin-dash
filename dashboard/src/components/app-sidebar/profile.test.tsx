@@ -12,6 +12,8 @@ import { dayKey } from "@/lib/format";
 import { MemoryRouter } from "react-router-dom";
 import { SidebarProvider } from "@/components/ui/sidebar";
 import { AppSidebar } from "./app-sidebar";
+// Load the lazy Markdown dependencies during collection, not the first interaction.
+import "./profile";
 vi.mock("./nav-needs-annotation", () => ({ NavNeedsAnnotation: () => null }));
 
 const request = vi.hoisted(() => vi.fn());
@@ -64,7 +66,9 @@ it("opens beside the sidebar and saves Markdown directly without navigating", as
 	const { user } = await setup();
 	expect(screen.getByRole("complementary", { name: "Profile" })).toBeVisible();
 	expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
-	expect(screen.queryByRole("tab")).not.toBeInTheDocument();
+	expect(
+		screen.queryByRole("tab", { name: "Preview" }),
+	).not.toBeInTheDocument();
 	const about = within(screen.getByRole("region", { name: "About me" }));
 	expect(about.getByText("Save")).toBeDisabled();
 	await user.type(about.getByRole("textbox"), "**Uphill**");
@@ -155,4 +159,87 @@ it("edits and confirms deletion by id without affecting another note that day", 
 		{ id: 8 },
 	]);
 	expect(screen.getByText("Easy days")).toBeInTheDocument();
+});
+
+const note = {
+	id: 7,
+	type: "decision",
+	title: "Base phase",
+	body: "Keep it **easy**.",
+	flagged: false,
+	updated_at: "2026-12-22T13:00:00Z",
+};
+it("shows read-only grouped Markdown notes, flags and unflags without losing profile edits", async () => {
+	request.mockResolvedValueOnce(empty);
+	const { user } = await setup();
+	await user.type(
+		screen.getByLabelText("About me", { selector: "textarea" }),
+		"Draft",
+	);
+	const observation = {
+		...note,
+		id: 8,
+		type: "observation",
+		title: "Climbing",
+		body: "Weekly",
+	};
+	const feed = { coach_notes: [note, observation] };
+	const saved = { update_coach_notes: { affected_rows: 1 } };
+	request
+		.mockResolvedValueOnce(feed)
+		.mockResolvedValueOnce(saved)
+		.mockResolvedValueOnce({
+			coach_notes: [{ ...note, flagged: true }, observation],
+		})
+		.mockResolvedValueOnce(saved)
+		.mockResolvedValueOnce(feed);
+	await user.click(screen.getByRole("tab", { name: "Coach notes" }));
+	const decisions = within(
+		await screen.findByRole("region", { name: "Decisions" }),
+	);
+	expect(decisions.getByText("easy").tagName).toBe("STRONG");
+	expect(
+		within(screen.getByRole("region", { name: "Observations" })).getByText(
+			"Climbing",
+		),
+	).toBeVisible();
+	expect(decisions.queryByRole("textbox")).toBeNull();
+	const toggle = decisions.getByRole("button", {
+		name: "Flag for review: Base phase",
+	});
+	await user.click(toggle);
+	await waitFor(() => expect(toggle).toHaveAttribute("aria-pressed", "true"));
+	expect(request.mock.calls[2]).toEqual([
+		expect.stringContaining("update_coach_notes"),
+		{ id: 7, updated: note.updated_at, flagged: true },
+	]);
+	await user.click(toggle);
+	await waitFor(() => expect(toggle).toHaveAttribute("aria-pressed", "false"));
+	await user.click(screen.getByRole("tab", { name: "About me" }));
+	expect(screen.getByRole("textbox")).toHaveValue("Draft");
+});
+
+it("refreshes rather than claiming success for a stale flag and separates accounts", async () => {
+	request
+		.mockResolvedValueOnce(empty)
+		.mockResolvedValueOnce({ coach_notes: [note] })
+		.mockResolvedValueOnce({ update_coach_notes: { affected_rows: 0 } })
+		.mockResolvedValueOnce({ coach_notes: [{ ...note, title: "Revised" }] });
+	const { user, switchTo, open } = await setup();
+	await user.click(screen.getByRole("tab", { name: "Coach notes" }));
+	await user.click(
+		await screen.findByRole("button", { name: /Flag for review/ }),
+	);
+	expect(await screen.findByRole("alert")).toHaveTextContent(
+		"Could not update",
+	);
+	expect(await screen.findByText("Revised")).toBeVisible();
+	request
+		.mockResolvedValueOnce(empty)
+		.mockResolvedValueOnce({ coach_notes: [] });
+	switchTo("a2");
+	await open();
+	await user.click(screen.getByRole("tab", { name: "Coach notes" }));
+	expect(await screen.findByText("No coach notes yet.")).toBeVisible();
+	expect(screen.queryByText("Revised")).toBeNull();
 });

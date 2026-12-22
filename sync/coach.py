@@ -10,7 +10,7 @@ import requests
 
 from coach_auth import credentials, login, logout
 from coach_plan import CATALOG, METRICS, STATE, CoachError, apply_plan, week
-from garmin_sync import coach_reads
+from garmin_sync import coach_notes, coach_reads
 from garmin_sync.coach_metrics import record_session
 from garmin_sync.config import load_dotenv
 
@@ -86,8 +86,8 @@ query Recovery($start: date!, $end: date!) {
 """
 
 
-def query(document, variables):
-    url, headers = credentials()
+def query(document, variables, *, connection=None):
+    url, headers = connection or credentials()
     try:
         response = requests.post(
             url,
@@ -302,6 +302,7 @@ def main(argv=None):
         help="Confirmation from the dry run; omit for preview",
     )
     coach_reads.add_reads(commands)
+    coach_notes.register(commands)
     for name, help_text in [
         ("schedule", "Daily workout plans starting on the reference date"),
         ("history", "Weekly actuals and objectives"),
@@ -354,6 +355,11 @@ def main(argv=None):
         elif args.command == "profile":
             profiles = query(PROFILE, {})["athlete_profiles"]
             result = {"about": profiles[0]["about"] if profiles else ""}
+        elif args.command == "notes":
+            if args.action == "apply":
+                result = coach_notes.apply_recap(args, query, credentials())
+            else:
+                result = coach_notes.read(args, query)
         elif args.command == "updates":
             if args.offset < 0:
                 parser.error("--offset cannot be negative")
