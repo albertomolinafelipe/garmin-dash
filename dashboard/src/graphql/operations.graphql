@@ -296,6 +296,10 @@ query Planner {
   training_weeks { start_week week_type }
 }
 
+mutation RemoveSeason($id: bigint!) {
+  delete_seasons_by_pk(id: $id) { id }
+}
+
 mutation CreateSeason($season: seasons_insert_input!) {
   insert_seasons_one(object: $season) { id }
 }

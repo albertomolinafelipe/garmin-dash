@@ -73,6 +73,7 @@ const objectiveQuery = vi.fn(() => ({
 	}[],
 }));
 const updateRace = vi.fn();
+const removeSeason = vi.fn();
 const save = vi.fn(),
 	remove = vi.fn(),
 	create = vi.fn();
@@ -85,6 +86,7 @@ vi.mock("@/graphql/hooks", () => ({
 	useWeekObjectivesQuery: () => objectiveQuery(),
 	useSaveBlockMutation: () => ({ mutate: save }),
 	useRemoveBlockMutation: () => ({ mutate: remove }),
+	useRemoveSeasonMutation: () => ({ mutate: removeSeason, isPending: false }),
 	useCreateSeasonMutation: () => ({ mutate: create, reset: vi.fn() }),
 	useRacesQuery: () => ({
 		data: [
@@ -535,4 +537,34 @@ it("sends only changed planner cells in base units and locks standalone Calendar
 			},
 		],
 	});
+});
+
+it("requires a second press to delete the selected season and its blocks", async () => {
+	const { user, panel } = setup();
+	const button = panel.getByRole("button", {
+		name: /Delete season Sierra ultra/,
+	});
+	await user.click(button);
+	expect(removeSeason).not.toHaveBeenCalled();
+	await user.keyboard("{Escape}");
+	expect(button).toHaveAccessibleName(/Delete season Sierra ultra/);
+	await user.click(
+		panel.getByRole("button", { name: "Go forward one season" }),
+	);
+	const next = panel.getByRole("button", {
+		name: /Delete season City marathon/,
+	});
+	await user.click(next);
+	expect(removeSeason).not.toHaveBeenCalled();
+	expect(next).toHaveAccessibleName(/Confirm: delete season city marathon/);
+	const clock = vi
+		.spyOn(performance, "now")
+		.mockReturnValue(performance.now() + 500);
+	try {
+		await user.click(next);
+	} finally {
+		clock.mockRestore();
+	}
+	expect(removeSeason).toHaveBeenCalledTimes(1);
+	expect(removeSeason.mock.calls[0][0]).toEqual({ id: "2" });
 });

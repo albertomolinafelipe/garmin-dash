@@ -5,7 +5,8 @@ import { NavFooter } from "@/components/app-sidebar/nav-footer";
 import { NavMain } from "@/components/app-sidebar/nav-main";
 import { NavNeedsAnnotation } from "@/components/app-sidebar/nav-needs-annotation";
 import { Button } from "@/components/ui/button";
-import { X } from "@/theme/icons";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { ClipboardList, ProfileIcon, X } from "@/theme/icons";
 import { NhostLogo } from "@/components/nhost-logo";
 import {
 	Sidebar,
@@ -42,23 +43,43 @@ export function AppSidebar({ userId }: { userId?: string }) {
 						: "sticky top-0 h-svh w-[min(26rem,38vw)] shrink-0 border-r"
 			}
 		>
-			<SidebarHeader className="flex-row items-center justify-between border-b px-5 py-3">
-				<h2 className="font-semibold">Profile</h2>
-				<Button
-					variant="ghost"
-					size="icon"
-					className="size-8"
-					aria-label="Close profile"
-					onClick={() => setProfileOpen(false)}
-				>
-					<X />
-				</Button>
-			</SidebarHeader>
-			<SidebarContent className="p-5">
-				<Suspense fallback={null}>
-					<Profile userId={userId} />
-				</Suspense>
-			</SidebarContent>
+			<Tabs defaultValue="about" className="min-h-0 flex-1 gap-0">
+				<SidebarHeader className="flex-row items-center border-b px-5 py-3">
+					<h2 className="mr-auto font-semibold">Profile</h2>
+					<TabsList className="h-8 p-0.5" aria-label="Profile sections">
+						<TabsTrigger
+							value="about"
+							className="h-7 w-8 px-0"
+							aria-label="About me"
+							title="About me"
+						>
+							<ProfileIcon />
+						</TabsTrigger>
+						<TabsTrigger
+							value="notes"
+							className="h-7 w-8 px-0"
+							aria-label="Coach notes"
+							title="Coach notes"
+						>
+							<ClipboardList />
+						</TabsTrigger>
+					</TabsList>
+					<Button
+						variant="ghost"
+						size="icon"
+						className="size-8"
+						aria-label="Close profile"
+						onClick={() => setProfileOpen(false)}
+					>
+						<X />
+					</Button>
+				</SidebarHeader>
+				<SidebarContent className="p-5">
+					<Suspense fallback={null}>
+						<Profile userId={userId} />
+					</Suspense>
+				</SidebarContent>
+			</Tabs>
 		</Sidebar>
 	);
 	return (

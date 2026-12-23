@@ -5,6 +5,8 @@ import {
 	ActivitiesSmokeDocument,
 	PlannerDocument,
 	CreateSeasonDocument,
+	RemoveSeasonDocument,
+	type GeneratedRemoveSeasonMutationVariables,
 	SaveTrainingBlockDocument,
 	RemoveTrainingBlockDocument,
 	type GeneratedCreateSeasonMutationVariables,
@@ -305,6 +307,17 @@ function usePlannerMutation<T>(mutationFn: (variables: T) => Promise<unknown>) {
 		mutationFn,
 		onSuccess: () => client.invalidateQueries({ queryKey: ["planner"] }),
 	});
+}
+export function useRemoveSeasonMutation() {
+	return usePlannerMutation(
+		async (variables: GeneratedRemoveSeasonMutationVariables) => {
+			const result = await graphQLClient.request(
+				RemoveSeasonDocument,
+				variables,
+			);
+			if (!result.delete_seasons_by_pk) throw new Error("Season not found");
+		},
+	);
 }
 export function useCreateSeasonMutation() {
 	return usePlannerMutation(

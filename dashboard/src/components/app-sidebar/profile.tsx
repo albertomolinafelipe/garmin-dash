@@ -10,7 +10,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { dayKey } from "@/lib/format";
 import { type ProfileChange, useProfile } from "@/lib/profile";
-import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
+import { TabsContent } from "@/components/ui/tabs";
 import { useCoachNotes } from "@/lib/coach-notes";
 import { Flag, Pencil, Plus } from "@/theme/icons";
 
@@ -92,11 +92,7 @@ function UpdateEditor({
 
 export default function Profile({ userId }: { userId: string }) {
 	return (
-		<Tabs defaultValue="about" className="gap-5">
-			<TabsList className="w-full" aria-label="Profile sections">
-				<TabsTrigger value="about">About me</TabsTrigger>
-				<TabsTrigger value="notes">Coach notes</TabsTrigger>
-			</TabsList>
+		<>
 			<TabsContent
 				value="about"
 				forceMount
@@ -107,7 +103,7 @@ export default function Profile({ userId }: { userId: string }) {
 			<TabsContent value="notes">
 				<CoachNotes userId={userId} />
 			</TabsContent>
-		</Tabs>
+		</>
 	);
 }
 

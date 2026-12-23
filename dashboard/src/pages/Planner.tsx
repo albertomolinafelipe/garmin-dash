@@ -1,3 +1,5 @@
+import { ConfirmDeleteButton } from "@/components/confirm-delete-button";
+import { toast } from "sonner";
 import { Pencil } from "@/theme/icons";
 import { WeeklyProgress } from "@/components/planner/weekly-progress";
 import { useWeeklyLoad } from "@/components/planner/use-weekly-load";
@@ -9,7 +11,11 @@ import { WeekMix } from "@/components/planner/week-mix";
 import { WeekCard } from "@/components/planner/week-card";
 import { raceIcon as RaceIcon } from "@/lib/plans";
 
-import { usePlannerQuery, useRacesQuery } from "@/graphql/hooks";
+import {
+	usePlannerQuery,
+	useRacesQuery,
+	useRemoveSeasonMutation,
+} from "@/graphql/hooks";
 import { RacesCard } from "@/components/planner/races-card";
 import { BlockEditor } from "@/components/planner/block-editor";
 import { SeasonPanel } from "@/components/planner/season-panel";
@@ -83,6 +89,7 @@ function Calendar({ model }: { model: PlannerModel }) {
 	const week = weeks[focus];
 	const race = weekRaces.get(week.key);
 	const season = week.season;
+	const removeSeason = useRemoveSeasonMutation();
 	const selectedBlock = blocks.find((b) => contains(b, focus));
 	const blockWeeks = selectedBlock
 		? weeks.slice(selectedBlock.start, selectedBlock.end + 1)
@@ -223,6 +230,23 @@ function Calendar({ model }: { model: PlannerModel }) {
 										latest={() => jump(weeks.length - 1)}
 									/>
 								)}
+								<ConfirmDeleteButton
+									key={`delete-${season.id}`}
+									label={`Delete season ${season.name} and its blocks`}
+									pending={
+										removeSeason.isPending &&
+										removeSeason.variables?.id === season.id
+									}
+									onConfirm={() =>
+										removeSeason.mutate(
+											{ id: season.id },
+											{
+												onError: () =>
+													toast.error("Could not delete season. Try again."),
+											},
+										)
+									}
+								/>
 								<SeasonEditor
 									key={seasonStart}
 									requestedStart={seasonStart}
