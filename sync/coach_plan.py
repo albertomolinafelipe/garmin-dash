@@ -34,7 +34,7 @@ STATE = """query PlanState($start: date!, $end: date!, $weeks: [String!]!) {
   }
   training_weeks(where:{start_week:{_gte:$start,_lte:$end}},order_by:{start_week:asc}) { start_week week_type }
   week_objectives(where:{week:{_in:$weeks}},order_by:{id:asc}) {week sport metric target planner_managed}
-  day_plans(where:{date:{_gte:$start,_lte:$end}},order_by:{id:asc}) {id date note sport}
+  day_plans(where:{date:{_gte:$start,_lte:$end}},order_by:{id:asc}) {id date note sport source}
 }"""
 
 
@@ -319,6 +319,7 @@ def daily(tx, items, rows, sports, start, end):
                 ),
                 "Duplicate day plan.",
             )
+            patch["source"] = "coach"
             tx.changes.append({"create": "day_plans", "after": patch})
             new.append(patch)
     tx.insert("day_plans", new)

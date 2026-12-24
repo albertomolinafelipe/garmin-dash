@@ -55,7 +55,7 @@ query Weeks($start: date!, $end: date!, $weeks: [String!]!) {
 SCHEDULE = """
 query Schedule($start: date!, $end: date!) {
   day_plans(where: {date: {_gte: $start, _lte: $end}}, order_by: [{date: asc}, {id: asc}]) {
-    id date sport note
+    id date sport note source
   }
 }
 """
@@ -103,6 +103,24 @@ def query(document, variables, *, connection=None):
         body = response.json()
     except requests.RequestException:
         raise CoachError("Cannot reach Hasura or parse its response.") from None
+    # Older deployments can still display schedules, but never silently write
+    # coach suggestions as athlete-authored plans.
+    errors = body.get("errors") if isinstance(body, dict) else None
+    if (
+        errors
+        and len(errors) == 1
+        and "field 'source' not found in type: 'day_plans'"
+        in errors[0].get("message", "")
+    ):
+        if document == SCHEDULE:
+            data = query(SCHEDULE.replace("note source", "note"), variables)
+            for row in data["day_plans"]:
+                row["source"] = "athlete"
+            return data
+        if document == STATE:
+            raise CoachError(
+                "Apply migration 27 and reload Hasura metadata before saving plans."
+            )
     # Pre-22 databases only have standalone Calendar objectives. Never
     # downgrade a mutation or a validation request to the older schema.
     if isinstance(body, dict) and any(
@@ -304,7 +322,7 @@ def main(argv=None):
     coach_reads.add_reads(commands)
     coach_notes.register(commands)
     for name, help_text in [
-        ("schedule", "Daily workout plans starting on the reference date"),
+        ("schedule", "Daily workout plans with athlete or coach source"),
         ("history", "Weekly actuals and objectives"),
         (
             "objectives",

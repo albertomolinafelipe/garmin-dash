@@ -32,6 +32,7 @@ export function addDays(d: Date, n: number): Date {
 }
 
 export interface DayPlan {
+	source: "athlete" | "coach";
 	id: unknown;
 	date: string;
 	sport: string | null;

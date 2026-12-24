@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toActivitySetInput, type AnnotationInput } from "@/lib/annotations";
+import { ClientError } from "graphql-request";
 import { graphQLClient } from "./client";
 import {
 	ActivitiesSmokeDocument,
@@ -23,6 +24,7 @@ import {
 	type GeneratedInsertExerciseMutationVariables,
 	SportsDocument,
 	DayPlansDocument,
+	type GeneratedDayPlansQuery,
 	WeekNotesDocument,
 	WeekObjectivesDocument,
 	RacesDocument,
@@ -174,10 +176,38 @@ export function useDeleteRaceMutation() {
 	});
 }
 
+// Migration 27 adds attribution. Keep the calendar readable during rollout.
+export async function fetchDayPlans(): Promise<GeneratedDayPlansQuery> {
+	try {
+		return await graphQLClient.request(DayPlansDocument);
+	} catch (error) {
+		if (
+			!(error instanceof ClientError) ||
+			error.response.errors?.length !== 1 ||
+			!error.response.errors[0].message.includes(
+				"field 'source' not found in type: 'day_plans'",
+			)
+		)
+			throw error;
+		type LegacyPlan = Omit<
+			GeneratedDayPlansQuery["day_plans"][number],
+			"source"
+		>;
+		const { day_plans } = await graphQLClient.request<{
+			day_plans: LegacyPlan[];
+		}>(
+			`query LegacyDayPlans { day_plans(order_by: {date: asc}) { id date sport note } }`,
+		);
+		return {
+			day_plans: day_plans.map((plan) => ({ ...plan, source: "athlete" })),
+		};
+	}
+}
+
 export function useDayPlansQuery() {
 	return useQuery({
 		queryKey: ["day-plans"],
-		queryFn: () => graphQLClient.request(DayPlansDocument),
+		queryFn: fetchDayPlans,
 		select: (data) => data.day_plans,
 	});
 }

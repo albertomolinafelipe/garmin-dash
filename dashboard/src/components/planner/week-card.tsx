@@ -25,9 +25,10 @@ export function WeekCard({
 	onSelect: () => void;
 }) {
 	// Browsing another season shouldn't promote it to the active plan.
-	const upcoming = week.season?.upcoming ?? true;
+	const upcoming =
+		!week.season || (week.season.upcoming && !week.season.highlighted);
 	const token = week.type && weekColors[week.type];
-	const active = token && week.season?.current;
+	const active = token && week.season?.highlighted;
 	return (
 		<button
 			type="button"

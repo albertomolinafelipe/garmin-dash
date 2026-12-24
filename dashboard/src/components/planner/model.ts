@@ -33,7 +33,7 @@ export type Season = {
 	name: string;
 	start: number;
 	end: number;
-	current: boolean;
+	highlighted: boolean;
 	upcoming: boolean;
 };
 type CalendarWeek = {
@@ -84,6 +84,8 @@ export function buildPlanner(data: GeneratedPlannerQuery, now = new Date()) {
 			today: key === today,
 		};
 	}
+	// Planner returns seasons in start-week order. Keep the next plan in color between seasons.
+	const highlighted = data.seasons.find((row) => today <= String(row.end_week));
 	const seasons = data.seasons.map((row) => {
 		const first = parseISO(String(row.start_week));
 		const start = weeks.length;
@@ -94,7 +96,7 @@ export function buildPlanner(data: GeneratedPlannerQuery, now = new Date()) {
 			name: row.name,
 			start,
 			end: indexOf(row.end_week),
-			current: String(row.start_week) <= today && today <= String(row.end_week),
+			highlighted: row === highlighted,
 			upcoming: String(row.start_week) > today,
 		};
 		for (let index = start; index <= season.end; index++) {

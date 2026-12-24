@@ -1,4 +1,4 @@
-import { DragIcon } from "@/theme/icons";
+import { ClipboardList, DragIcon } from "@/theme/icons";
 import { type Category, CATEGORY_ORDER } from "@/lib/activity-types";
 import { dayKey } from "@/lib/format";
 import { sportIcon } from "@/lib/plans";
@@ -21,22 +21,32 @@ function DayPlanChip({
 }) {
 	const dnd = useDayPlanDnd();
 	const Icon = sportIcon(plan.sport);
+	const coach = plan.source === "coach";
+	const label = coach ? `Coach suggestion: ${plan.note}` : plan.note;
 	return (
 		<div
 			{...dayPlanDragProps(dnd, plan)}
 			className={cn(
 				"border-muted-foreground/40 bg-accent/40 text-muted-foreground group/chip flex items-start gap-1 rounded-md border-l-2 leading-tight transition-colors",
+				coach && "border-plan/70",
 				dnd && "md:cursor-grab md:active:cursor-grabbing",
 				isPast && "opacity-70",
 			)}
-			title={plan.note}
+			title={label}
 		>
 			<button
 				type="button"
 				onClick={() => onEdit(plan)}
+				aria-label={label}
 				className="hover:bg-accent flex min-w-0 flex-1 items-center gap-1.5 rounded-md px-2 py-1.5"
 			>
 				<Icon size={16} className="shrink-0" />
+				{coach && (
+					<ClipboardList
+						aria-hidden="true"
+						className="hidden size-3.5 shrink-0 text-plan md:block"
+					/>
+				)}
 				<span className="hidden truncate text-sm font-medium md:inline">
 					{plan.note}
 				</span>

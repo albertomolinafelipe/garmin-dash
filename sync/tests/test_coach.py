@@ -192,6 +192,7 @@ def test_legacy_objectives_are_read_only(api, capsys):
 
 def test_schedule(api, capsys):
     run(api, capsys, "schedule --date 2025-12-31 --days 2", {"day_plans": []})
+    assert "note source" in api.call_args.kwargs["json"]["query"]
     assert api.call_args.kwargs["json"]["variables"] == {
         "start": "2025-12-31",
         "end": "2026-01-01",
@@ -263,7 +264,8 @@ def test_apply_one_transaction(plan):
     assert mutation.startswith("mutation Apply") and "Easy 30 minutes" not in mutation
     assert variables["v0"][0]["training_blocks"]["data"][0]["period_id"] == 1
     assert {r["target"] for r in variables["v2"]} == {12500, 2100}
-    assert variables["v3"] == doc["days"]
+    assert variables["v3"] == [{**doc["days"][0], "source": "coach"}]
+    assert preview["changes"][-1]["after"]["source"] == "coach"
 
 
 def test_revalidate_snapshot(plan):
@@ -691,3 +693,34 @@ def test_gear_and_routes(api, capsys):
 def test_invalid_read_before_request(api, command):
     assert coach.main(command.split()) == 1
     api.assert_not_called()
+
+
+@pytest.mark.parametrize("source", ["athlete", "coach"])
+def test_edit_day_plan_preserves_original_source(plan, source):
+    doc, _, state, apply = plan
+    state["day_plans"] = [{**doc["days"][0], "id": 17, "source": source}]
+    doc["days"] = [{"id": 17, "note": "Easy 40 minutes"}]
+    preview, _ = apply()
+    _, calls = apply(preview["confirm"])
+    mutation, variables = calls[-1].args
+    assert "update_day_plans_by_pk" in mutation
+    assert variables["v4"] == {"note": "Easy 40 minutes"}
+    doc["days"][0]["source"] = "coach"
+    with pytest.raises(coach.CoachError, match="Allowed fields"):
+        apply()
+
+
+def test_legacy_schedule_is_read_only(api, capsys):
+    error = {"errors": [{"message": "field 'source' not found in type: 'day_plans'"}]}
+    api.return_value.json.side_effect = [
+        error,
+        {"data": {"day_plans": [{"id": 2}]}},
+        error,
+    ]
+    assert coach.main(["schedule"]) == 0
+    assert json.loads(capsys.readouterr().out)["day_plans"] == [
+        {"id": 2, "source": "athlete"}
+    ]
+    assert "source" not in api.call_args.kwargs["json"]["query"]
+    with pytest.raises(coach.CoachError, match="migration 27"):
+        coach.query(coach.STATE, {})

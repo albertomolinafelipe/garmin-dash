@@ -38,24 +38,7 @@ export function LoadChart({
 	}
 	const maximums = metrics.map(scale);
 	return (
-		<section
-			aria-label="Running load"
-			className="mt-5 grid grid-cols-[var(--label-width)_minmax(0,1fr)]"
-		>
-			<div className="flex flex-col justify-center gap-2 pr-1 text-xs">
-				<h3 className="text-sm font-semibold">Running</h3>
-				<div className="flex flex-col gap-1.5 text-muted-foreground">
-					{metrics.map((metric) => (
-						<span key={metric} className="flex items-center gap-1.5">
-							<span
-								className="size-2.5 shrink-0 rounded-xs"
-								style={{ backgroundColor: dimensions[metric].color }}
-							/>
-							{dimensions[metric].label}({dimensions[metric].unit})
-						</span>
-					))}
-				</div>
-			</div>
+		<section aria-label="Running load" className="mt-5">
 			<div className="relative grid h-32" style={grid}>
 				{[0, 0.5, 1].map((tick) => (
 					<div
@@ -173,9 +156,23 @@ export function LoadChart({
 					);
 				})}
 			</div>
-			<div className="col-start-2 mt-1 flex justify-between text-xs text-muted-foreground">
+			<div className="mt-1 flex justify-between text-xs text-muted-foreground">
 				<span>{rows[0].week.number}</span>
 				{rows.length > 1 && <span>{rows[rows.length - 1].week.number}</span>}
+			</div>
+			<div className="mt-2 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-xs">
+				<h3 className="font-semibold">Running</h3>
+				<div className="flex flex-wrap gap-x-4 gap-y-1 text-muted-foreground">
+					{metrics.map((metric) => (
+						<span key={metric} className="flex items-center gap-1.5">
+							<span
+								className="size-2.5 shrink-0 rounded-xs"
+								style={{ backgroundColor: dimensions[metric].color }}
+							/>
+							{dimensions[metric].label} ({dimensions[metric].unit})
+						</span>
+					))}
+				</div>
 			</div>
 		</section>
 	);

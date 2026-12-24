@@ -172,6 +172,7 @@ query DayPlans {
     date
     sport
     note
+    source
   }
 }
 

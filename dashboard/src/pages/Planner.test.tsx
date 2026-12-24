@@ -568,3 +568,93 @@ it("requires a second press to delete the selected season and its blocks", async
 	expect(removeSeason).toHaveBeenCalledTimes(1);
 	expect(removeSeason.mock.calls[0][0]).toEqual({ id: "2" });
 });
+
+it("highlights only the earliest unfinished season, including between seasons", () => {
+	const highlighted = (offset: number) =>
+		buildPlanner(data, parseISO(key(offset))).seasons.map((s) => s.highlighted);
+	expect(highlighted(-3)).toEqual([true, false]);
+	expect(highlighted(5)).toEqual([true, false]);
+	expect(highlighted(6)).toEqual([false, true]);
+	expect(highlighted(20)).toEqual([false, false]);
+});
+
+it("keeps the first upcoming season's colored rails solid", () => {
+	query.mockReturnValueOnce({ data: { ...data, seasons: [data.seasons[1]] } });
+	const { feed } = setup();
+	const first = feed.querySelector('[data-week="0"]');
+	expect(first).not.toHaveClass("border-dashed");
+	expect(first).toHaveStyle({ borderLeftWidth: "5px" });
+});
+
+it("slides the timeline and chart one week at a time and follows calendar selections", async () => {
+	const long = {
+		...data.seasons[0],
+		end_week: key(23),
+		training_blocks: [
+			{ ...data.seasons[0].training_blocks[0], end_week: key(23) },
+		],
+	};
+	query.mockReturnValueOnce({ data: { ...data, seasons: [long] } });
+	const { user, panel, feed } = setup();
+	const chart = within(panel.getByLabelText("Running load"));
+	const previous = panel.getByLabelText("Previous timeline week");
+	const next = panel.getByLabelText("Next timeline week");
+	expect(previous).toBeDisabled();
+	expect(panel.getAllByLabelText(/^Jump to W/)).toHaveLength(20);
+	expect(chart.getAllByRole("button")).toHaveLength(20);
+	await user.click(next);
+	expect(next).toBeEnabled();
+	expect(panel.getByText("Weeks 2–21 of 25")).toBeVisible();
+	expect(panel.getAllByLabelText(/^Jump to W/)).toHaveLength(20);
+	expect(panel.getByTitle("Aerobic base · Base")).toBeVisible();
+	expect(chart.getAllByRole("button")).toHaveLength(20);
+	expect(feed.querySelector('[data-week="1"]')).toHaveAttribute(
+		"aria-pressed",
+		"true",
+	);
+	await user.click(next);
+	expect(panel.getByText("Weeks 3–22 of 25")).toBeVisible();
+	expect(feed.querySelector('[data-week="2"]')).toHaveAttribute(
+		"aria-pressed",
+		"true",
+	);
+	await user.click(previous);
+	expect(panel.getByText("Weeks 2–21 of 25")).toBeVisible();
+	await user.click(previous);
+	expect(panel.getByText("Weeks 1–20 of 25")).toBeVisible();
+	await user.click(feed.querySelector('[data-week="24"]')!);
+	expect(next).toBeDisabled();
+	expect(panel.getByText("Weeks 6–25 of 25")).toBeVisible();
+	expect(chart.getAllByRole("button")[19]).toHaveAttribute(
+		"aria-pressed",
+		"true",
+	);
+});
+
+it("keeps offscreen block rows and lets their labels reveal the weeks", async () => {
+	const season = data.seasons[0];
+	const first = season.training_blocks[0];
+	const last = {
+		...season.training_blocks[1],
+		start_week: key(24),
+		end_week: key(26),
+	};
+	query.mockReturnValueOnce({
+		data: {
+			...data,
+			seasons: [
+				{ ...season, end_week: key(26), training_blocks: [first, last] },
+			],
+		},
+	});
+	const { user, panel } = setup();
+	const row = (name: string) =>
+		within(panel.getByTitle(name).closest<HTMLElement>('[role="group"]')!);
+	const early = "Aerobic base · Base",
+		late = "Trail endurance · Competition";
+	expect(row(late).queryAllByLabelText(/^Jump to W/)).toHaveLength(0);
+	await user.click(panel.getByTitle(late));
+	expect(row(late).getAllByLabelText(/^Jump to W/)).toHaveLength(1);
+	expect(row(early).queryAllByLabelText(/^Jump to W/)).toHaveLength(0);
+	expect(panel.getAllByLabelText(/^Jump to W/)).toHaveLength(20);
+});

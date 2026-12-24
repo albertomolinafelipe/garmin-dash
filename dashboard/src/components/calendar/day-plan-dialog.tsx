@@ -103,6 +103,7 @@ export function DayPlanDialog({
 				<DialogHeader>
 					<DialogTitle>{editing ? "Edit plan" : "Add plan"}</DialogTitle>
 					<DialogDescription>
+						{editing?.source === "coach" && "Coach suggestion · "}
 						{target
 							? target.day.toLocaleDateString(LOCALE, {
 									weekday: "long",

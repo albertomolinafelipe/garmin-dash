@@ -132,7 +132,7 @@ coach season --date 2027-01-05             # containing season or {"season":null
 coach history --weeks 12                   # sessions, totals, objectives
 coach objectives --weeks 1                 # also target minus actual (negative = over)
 coach recovery --days 14                   # sleep, HRV, latest readiness per day
-coach schedule --date 2027-01-04 --days 7  # daily plan IDs, sports and notes
+coach schedule --date 2027-01-04 --days 7  # daily plan IDs, sports, notes and source
 coach races                                # races on or after today
 ```
 
@@ -317,6 +317,9 @@ and amends an existing workout. It is a **patch**, not a full replacement.
   It refuses edits to Calendar-managed targets. One entry per Monday.
 - New daily plans need `date` and `note`. `sport` may be null or a catalog
   sport code. Sunday of the last week is included. Use `id` for updates.
+  Migration 27 adds `source` to `coach schedule`. New CLI suggestions are marked
+  `coach`; existing plans and dashboard additions default to `athlete`. Never
+  include `source` in a patch. Editing or moving a plan preserves its origin.
 - Activity history, recovery, races and journal entries are never mutated.
 
 ## Tests

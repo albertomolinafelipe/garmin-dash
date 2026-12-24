@@ -113,7 +113,7 @@ Written by the sync, read-only in the dashboard.
 - **`activities`** annotation columns — `name`, `subtype`, `feeling`, `effort`,
   `food_during`, `food_after`, `caffeine`, `weather`, `notes`, `focus`,
   `hard_tries`, `strength_exercises`. **The sync must never overwrite these.**
-- **`day_plans`** — a dated free-text intention, optional `sport`.
+- **`day_plans`** — a dated free-text intention, optional `sport` and original `source` (`athlete` or `coach`).
 - **`week_objectives`** — a measurable weekly target (`metric` ∈ distance,
   gap_distance, elevation, duration, sessions) diffed against real activity totals.
 - **`week_notes`** — one note per ISO week, `week` is the primary key.
@@ -130,7 +130,7 @@ lexicographically in chronological order, which the calendar relies on.
 Run `coach history`, `coach season` or `coach recovery` for JSON training
 summaries. `coach apply plan.json` previews changes without writing. See
 [Coach CLI](docs/coach.md) for credentials, the plan format, validation rules
-and confirmation. Apply migrations 21, 22, 24, 25 and 26 and the Hasura metadata.
+and confirmation. Apply migrations 21, 22, 24, 25, 26 and 27 and the Hasura metadata.
 
 The **Profile** panel in the left sidebar stores About me and dated Markdown updates
 for the signed-in Nhost account. `coach profile` and `coach updates` read them.

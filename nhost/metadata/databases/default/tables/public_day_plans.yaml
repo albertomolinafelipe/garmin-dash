@@ -19,7 +19,7 @@ insert_permissions:
 update_permissions:
   - role: user
     permission:
-      columns: "*"
+      columns: [date, sport, note]
       filter: {}
       check: {}
 delete_permissions:

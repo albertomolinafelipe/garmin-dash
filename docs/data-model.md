@@ -2,7 +2,7 @@
 
 Use this to interpret records; see [coach queries](coach.md) for retrieval and
 [training planner](training-planner.md) for editing. This describes the application
-schema through migration 26, not a guarantee of historical coverage. Source of truth:
+schema through migration 27, not a guarantee of historical coverage. Source of truth:
 [forward migrations](../nhost/migrations/default) and [Hasura metadata](../nhost/metadata/databases/default/tables).
 
 **Access:** this is a single-athlete dataset. Only `athlete_profiles`,
@@ -119,5 +119,7 @@ after the last day. ISO weeks start Monday and can cross calendar years.
   (running distance/gain or strength/mobility duration); null denotes independent
   Calendar rows which can repeat. The coach's four-column summary is a subset.
 - `day_plans`: dated free-text `note`, optional sport from `sports`, possibly
-  several rows per day. No completion flag or session link. Compare to recorded
+  several rows per day. `source` records the original creator: `athlete` for
+  dashboard and pre-migration plans, `coach` for new CLI suggestions. Edits and
+  moves preserve it. This is attribution, not proof of identity. No completion flag or session link. Compare to recorded
   sessions without assuming adherence. The old `plan_workouts` model was removed.
