@@ -6301,11 +6301,14 @@ export type Date_Comparison_Exp = {
 export type Day_Plans = {
   __typename?: 'day_plans';
   date: Scalars['date']['output'];
+  distance_m?: Maybe<Scalars['numeric']['output']>;
+  duration_min?: Maybe<Scalars['Int']['output']>;
+  effort?: Maybe<Scalars['Int']['output']>;
+  elevation_gain_m?: Maybe<Scalars['numeric']['output']>;
   id: Scalars['bigint']['output'];
-  note: Scalars['String']['output'];
+  note?: Maybe<Scalars['String']['output']>;
   source: Scalars['String']['output'];
   sport?: Maybe<Scalars['String']['output']>;
-  /** An object relationship */
   sportBySport?: Maybe<Sports>;
 };
 
@@ -6404,7 +6407,12 @@ export enum Day_Plans_Constraint {
 /** input type for inserting data into table "day_plans" */
 export type Day_Plans_Insert_Input = {
   date?: InputMaybe<Scalars['date']['input']>;
+  distance_m?: InputMaybe<Scalars['numeric']['input']>;
+  duration_min?: InputMaybe<Scalars['Int']['input']>;
+  effort?: InputMaybe<Scalars['Int']['input']>;
+  elevation_gain_m?: InputMaybe<Scalars['numeric']['input']>;
   note?: InputMaybe<Scalars['String']['input']>;
+  source?: InputMaybe<Scalars['String']['input']>;
   sport?: InputMaybe<Scalars['String']['input']>;
   sportBySport?: InputMaybe<Sports_Obj_Rel_Insert_Input>;
 };
@@ -6488,6 +6496,10 @@ export enum Day_Plans_Select_Column {
 /** input type for updating data in table "day_plans" */
 export type Day_Plans_Set_Input = {
   date?: InputMaybe<Scalars['date']['input']>;
+  distance_m?: InputMaybe<Scalars['numeric']['input']>;
+  duration_min?: InputMaybe<Scalars['Int']['input']>;
+  effort?: InputMaybe<Scalars['Int']['input']>;
+  elevation_gain_m?: InputMaybe<Scalars['numeric']['input']>;
   note?: InputMaybe<Scalars['String']['input']>;
   sport?: InputMaybe<Scalars['String']['input']>;
 };
@@ -20233,7 +20245,12 @@ export type GeneratedDay_Plans_Constraint =
 /** input type for inserting data into table "day_plans" */
 export type GeneratedDay_Plans_Insert_Input = {
   date?: unknown;
+  distance_m?: unknown;
+  duration_min?: number | null | undefined;
+  effort?: number | null | undefined;
+  elevation_gain_m?: unknown;
   note?: string | null | undefined;
+  source?: string | null | undefined;
   sport?: string | null | undefined;
   sportBySport?: GeneratedSports_Obj_Rel_Insert_Input | null | undefined;
 };
@@ -20259,6 +20276,10 @@ export type GeneratedDay_Plans_Select_Column =
 /** input type for updating data in table "day_plans" */
 export type GeneratedDay_Plans_Set_Input = {
   date?: unknown;
+  distance_m?: unknown;
+  duration_min?: number | null | undefined;
+  effort?: number | null | undefined;
+  elevation_gain_m?: unknown;
   note?: string | null | undefined;
   sport?: string | null | undefined;
 };
@@ -21521,7 +21542,7 @@ export type GeneratedSportsQuery = { sports: Array<{ value: string, label: strin
 export type GeneratedDayPlansQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type GeneratedDayPlansQuery = { day_plans: Array<{ id: unknown, date: unknown, sport: string | null, note: string, source: string }> };
+export type GeneratedDayPlansQuery = { day_plans: Array<{ id: unknown, date: unknown, sport: string | null, note: string | null, source: string, effort: number | null, duration_min: number | null, distance_m: unknown, elevation_gain_m: unknown }> };
 
 export type GeneratedInsertDayPlanMutationVariables = Exact<{
   object: GeneratedDay_Plans_Insert_Input;
@@ -21679,7 +21700,7 @@ export const InsertRaceDocument = {"kind":"Document","definitions":[{"kind":"Ope
 export const UpdateRaceDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"UpdateRace"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"id"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"bigint"}}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"set"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"races_set_input"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"update_races_by_pk"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"pk_columns"},"value":{"kind":"ObjectValue","fields":[{"kind":"ObjectField","name":{"kind":"Name","value":"id"},"value":{"kind":"Variable","name":{"kind":"Name","value":"id"}}}]}},{"kind":"Argument","name":{"kind":"Name","value":"_set"},"value":{"kind":"Variable","name":{"kind":"Name","value":"set"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}}]}}]}}]} as unknown as DocumentNode<GeneratedUpdateRaceMutation, GeneratedUpdateRaceMutationVariables>;
 export const DeleteRaceDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"DeleteRace"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"id"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"bigint"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"delete_races_by_pk"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"id"},"value":{"kind":"Variable","name":{"kind":"Name","value":"id"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}}]}}]}}]} as unknown as DocumentNode<GeneratedDeleteRaceMutation, GeneratedDeleteRaceMutationVariables>;
 export const SportsDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"Sports"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"sports"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"order_by"},"value":{"kind":"ObjectValue","fields":[{"kind":"ObjectField","name":{"kind":"Name","value":"sort_order"},"value":{"kind":"EnumValue","value":"asc"}}]}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"value"}},{"kind":"Field","name":{"kind":"Name","value":"label"}}]}}]}}]} as unknown as DocumentNode<GeneratedSportsQuery, GeneratedSportsQueryVariables>;
-export const DayPlansDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"DayPlans"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"day_plans"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"order_by"},"value":{"kind":"ObjectValue","fields":[{"kind":"ObjectField","name":{"kind":"Name","value":"date"},"value":{"kind":"EnumValue","value":"asc"}}]}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"date"}},{"kind":"Field","name":{"kind":"Name","value":"sport"}},{"kind":"Field","name":{"kind":"Name","value":"note"}},{"kind":"Field","name":{"kind":"Name","value":"source"}}]}}]}}]} as unknown as DocumentNode<GeneratedDayPlansQuery, GeneratedDayPlansQueryVariables>;
+export const DayPlansDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"DayPlans"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"day_plans"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"order_by"},"value":{"kind":"ObjectValue","fields":[{"kind":"ObjectField","name":{"kind":"Name","value":"date"},"value":{"kind":"EnumValue","value":"asc"}}]}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"date"}},{"kind":"Field","name":{"kind":"Name","value":"sport"}},{"kind":"Field","name":{"kind":"Name","value":"note"}},{"kind":"Field","name":{"kind":"Name","value":"source"}},{"kind":"Field","name":{"kind":"Name","value":"effort"}},{"kind":"Field","name":{"kind":"Name","value":"duration_min"}},{"kind":"Field","name":{"kind":"Name","value":"distance_m"}},{"kind":"Field","name":{"kind":"Name","value":"elevation_gain_m"}}]}}]}}]} as unknown as DocumentNode<GeneratedDayPlansQuery, GeneratedDayPlansQueryVariables>;
 export const InsertDayPlanDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"InsertDayPlan"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"object"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"day_plans_insert_input"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"insert_day_plans_one"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"object"},"value":{"kind":"Variable","name":{"kind":"Name","value":"object"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}}]}}]}}]} as unknown as DocumentNode<GeneratedInsertDayPlanMutation, GeneratedInsertDayPlanMutationVariables>;
 export const UpdateDayPlanDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"UpdateDayPlan"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"id"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"bigint"}}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"set"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"day_plans_set_input"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"update_day_plans_by_pk"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"pk_columns"},"value":{"kind":"ObjectValue","fields":[{"kind":"ObjectField","name":{"kind":"Name","value":"id"},"value":{"kind":"Variable","name":{"kind":"Name","value":"id"}}}]}},{"kind":"Argument","name":{"kind":"Name","value":"_set"},"value":{"kind":"Variable","name":{"kind":"Name","value":"set"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}}]}}]}}]} as unknown as DocumentNode<GeneratedUpdateDayPlanMutation, GeneratedUpdateDayPlanMutationVariables>;
 export const DeleteDayPlanDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"DeleteDayPlan"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"id"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"bigint"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"delete_day_plans_by_pk"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"id"},"value":{"kind":"Variable","name":{"kind":"Name","value":"id"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}}]}}]}}]} as unknown as DocumentNode<GeneratedDeleteDayPlanMutation, GeneratedDeleteDayPlanMutationVariables>;

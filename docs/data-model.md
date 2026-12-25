@@ -2,7 +2,7 @@
 
 Use this to interpret records; see [coach queries](coach.md) for retrieval and
 [training planner](training-planner.md) for editing. This describes the application
-schema through migration 27, not a guarantee of historical coverage. Source of truth:
+schema through migration 28, not a guarantee of historical coverage. Source of truth:
 [forward migrations](../nhost/migrations/default) and [Hasura metadata](../nhost/metadata/databases/default/tables).
 
 **Access:** this is a single-athlete dataset. Only `athlete_profiles`,
@@ -118,8 +118,26 @@ after the last day. ISO weeks start Monday and can cross calendar years.
   seconds, sessions counts. `planner_managed=true` denotes a unique Planner cell
   (running distance/gain or strength/mobility duration); null denotes independent
   Calendar rows which can repeat. The coach's four-column summary is a subset.
-- `day_plans`: dated free-text `note`, optional sport from `sports`, possibly
+- `day_plans`: dated intentions, optional sport from `sports`, possibly
   several rows per day. `source` records the original creator: `athlete` for
   dashboard and pre-migration plans, `coach` for new CLI suggestions. Edits and
   moves preserve it. This is attribution, not proof of identity. No completion flag or session link. Compare to recorded
   sessions without assuming adherence. The old `plan_workouts` model was removed.
+
+### Day plan targets (migration 28)
+
+Each day plan needs a nonblank `note` or at least one target. Targets are
+independent and nullable. Null means unspecified, not zero.
+
+| Plan field | Meaning | Recorded comparison |
+| --- | --- | --- |
+| `effort` | Perceived effort, integer 1–5, **not an HR zone** | `activities.effort` (athlete annotation) |
+| `duration_min` | Positive whole minutes | `duration_s / 60` |
+| `distance_m` | Positive metres, edited in km in Calendar | `distance_m` |
+| `elevation_gain_m` | Nonnegative metres of ascent | `elevation_gain_m` |
+
+All sports and unspecified sessions support effort and duration. Running,
+hiking, skiing and cycling also support distance and ascent. Swimming supports
+distance only in addition to effort and duration. Season and block context
+comes from the date. Multiple recordings or plans on the same day can be
+ambiguous; never infer adherence from date alone.

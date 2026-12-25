@@ -173,6 +173,10 @@ query DayPlans {
     sport
     note
     source
+    effort
+    duration_min
+    distance_m
+    elevation_gain_m
   }
 }
 

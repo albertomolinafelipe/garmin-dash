@@ -1,4 +1,4 @@
-"""Compile a reviewed season patch into one transaction on the default Hasura source."""
+"""Compile a reviewed season or standalone day-plan patch into one transaction on the default Hasura source."""
 
 import hashlib
 import json
@@ -28,13 +28,19 @@ CATALOG = """query Catalog {
   training_periods(order_by: {name: asc}) {id name}
   sports(order_by: {sort_order: asc}) {value}
 }"""
+DAY_TARGETS = ("effort", "duration_min", "distance_m", "elevation_gain_m")
+DAY_FIELDS = {"date", "sport", "note", *DAY_TARGETS}
+DAY_STATE = """query DayState($dates: [date!]!) {
+  sports(order_by: {value: asc}) {value}
+  day_plans(where:{date:{_in:$dates}}, order_by:{id:asc}) {id date note sport source effort duration_min distance_m elevation_gain_m}
+}"""
 STATE = """query PlanState($start: date!, $end: date!, $weeks: [String!]!) {
   training_blocks(where: {start_week: {_lte: $end}, end_week: {_gte: $start}},order_by:{id:asc}) {
     id season_id period_id name intention start_week end_week
   }
   training_weeks(where:{start_week:{_gte:$start,_lte:$end}},order_by:{start_week:asc}) { start_week week_type }
   week_objectives(where:{week:{_in:$weeks}},order_by:{id:asc}) {week sport metric target planner_managed}
-  day_plans(where:{date:{_gte:$start,_lte:$end}},order_by:{id:asc}) {id date note sport source}
+  day_plans(where:{date:{_gte:$start,_lte:$end}},order_by:{id:asc}) {id date note sport source effort duration_min distance_m elevation_gain_m}
 }"""
 
 
@@ -57,7 +63,7 @@ def fields(obj, allowed, required=()):
     for key in required:
         check(key in obj, f"Missing {key}.")
     for key in ("name", "note", "intention"):
-        if key in obj and not (key == "intention" and obj[key] is None):
+        if key in obj and not (key in ("intention", "note") and obj[key] is None):
             check(
                 isinstance(obj[key], str) and obj[key].strip(),
                 f"{key} must be nonempty text.",
@@ -291,30 +297,74 @@ def weekly(tx, items, state, start, end):
     )
 
 
-def daily(tx, items, rows, sports, start, end):
+def validate_day(plan):
+    check(
+        plan.get("note") or any(plan.get(k) is not None for k in DAY_TARGETS),
+        "Day plan requires a note or at least one target.",
+    )
+    effort = plan.get("effort")
+    if effort is not None:
+        check(
+            type(effort) is int and 1 <= effort <= 5,
+            "Perceived effort must be an integer from 1 to 5.",
+        )
+    duration = plan.get("duration_min")
+    if duration is not None:
+        check(
+            type(duration) is int and 0 < duration < 2**31,
+            "duration_min must be a positive integer.",
+        )
+    uphill = ("running", "hiking", "skiing", "cycling")
+    for key in ("distance_m", "elevation_gain_m"):
+        value = plan.get(key)
+        if value is None:
+            continue
+        distance = key == "distance_m"
+        check(
+            plan.get("sport") in (uphill + ("swimming",) if distance else uphill),
+            f"Sport does not support {key}.",
+        )
+        check(
+            type(value) in (int, float)
+            and math.isfinite(value)
+            and (value > 0 if distance else value >= 0),
+            f"Invalid {key}.",
+        )
+
+
+def daily(tx, items, state, sports, start, end):
+    rows = state["day_plans"]
     existing = {r["id"]: r for r in rows}
     new = []
     for item in items:
-        fields(item, {"date", "sport", "note", "id"})
+        fields(item, DAY_FIELDS | {"id"})
+        if state.get("legacy_day_plans") and (
+            any(k in item for k in DAY_TARGETS)
+            or ("note" in item and item["note"] is None)
+        ):
+            raise CoachError(
+                "Apply migration 28 and reload Hasura metadata before saving day plan targets."
+            )
         patch = item.copy()
         pk = patch.pop("id", None)
         old = existing.pop(pk, None)
         check(pk is None or old, "Unknown or repeated day plan id for this season.")
         result = {**(old or {}), **patch}
         check(
-            "note" in result and start <= parse_date(result.get("date")) <= end,
-            "Day plan requires a note and date inside the season.",
+            start <= parse_date(result.get("date")) <= end,
+            "Day plan requires a date inside the season.",
         )
         check(
             result.get("sport") is None or result["sport"] in sports,
             "Unknown sport. See coach catalog.",
         )
+        validate_day(result)
         if old:
             tx.update("day_plans", old, patch)
         else:
             check(
                 not any(
-                    all(r.get(k) == patch.get(k) for k in ("date", "note", "sport"))
+                    all(r.get(k) == patch.get(k) for k in DAY_FIELDS)
                     for r in [*rows, *new]
                 ),
                 "Duplicate day plan.",
@@ -325,11 +375,30 @@ def daily(tx, items, rows, sports, start, end):
     tx.insert("day_plans", new)
 
 
+def standalone_days(items, query):
+    check(
+        isinstance(items, list) and items, "Provide a nonempty days array or a season."
+    )
+    dates = set()
+    for item in items:
+        fields(item, DAY_FIELDS, ["date"])
+        dates.add(parse_date(item["date"]))
+    state = query(DAY_STATE, {"dates": sorted(d.isoformat() for d in dates)})
+    sports = [r["value"] for r in state["sports"]]
+    tx = Mutation()
+    daily(tx, items, state, sports, min(dates), max(dates))
+    return tx, state
+
+
 def apply_plan(path, confirm, query, endpoint):
     try:
         doc = json.loads(Path(path).read_text(), object_pairs_hook=unique_fields)
     except (OSError, ValueError):
         raise CoachError("Cannot read plan JSON.") from None
+    if isinstance(doc, dict) and "season" not in doc:
+        fields(doc, {"days"}, ["days"])
+        tx, state = standalone_days(doc["days"], query)
+        return review(tx, confirm, query, [endpoint, doc, state])
     fields(doc, {"season", "blocks", "weeks", "days"}, ["season"])
     for key in ("blocks", "weeks", "days"):
         check(isinstance(doc.get(key, []), list), f"{key} must be an array.")
@@ -367,9 +436,13 @@ def apply_plan(path, confirm, query, endpoint):
     periods = {r["name"]: r["id"] for r in catalog["training_periods"]}
     blocks(tx, doc.get("blocks", []), state["training_blocks"], periods, season)
     weekly(tx, doc.get("weeks", []), state, start, last)
-    daily(tx, doc.get("days", []), state["day_plans"], sports, start, end)
+    daily(tx, doc.get("days", []), state, sports, start, end)
+    return review(tx, confirm, query, [endpoint, doc, catalog, state])
+
+
+def review(tx, confirm, query, context):
     # Bind approval to the destination and current DB state, not just the input path.
-    snapshot = json.dumps([endpoint, doc, catalog, state], sort_keys=True).encode()
+    snapshot = json.dumps(context, sort_keys=True).encode()
     token = hashlib.sha256(snapshot).hexdigest()[:20]
     if confirm is None:
         return {

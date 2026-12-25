@@ -1,10 +1,10 @@
-import { ClipboardList, DragIcon } from "@/theme/icons";
+import { CoachIcon, DragIcon } from "@/theme/icons";
 import { type Category, CATEGORY_ORDER } from "@/lib/activity-types";
 import { dayKey } from "@/lib/format";
 import { sportIcon } from "@/lib/plans";
 import { cn } from "@/lib/utils";
 import { dayPlanDragProps, useDayPlanDnd } from "./dnd";
-import type { DayPlan } from "./model";
+import { type DayPlan, dayPlanTargets } from "./model";
 
 // Ordering keeps a day's chips stable as plans are added; sportless plans first.
 const sportRank = (sport: string | null) =>
@@ -22,7 +22,9 @@ function DayPlanChip({
 	const dnd = useDayPlanDnd();
 	const Icon = sportIcon(plan.sport);
 	const coach = plan.source === "coach";
-	const label = coach ? `Coach suggestion: ${plan.note}` : plan.note;
+	const targets = dayPlanTargets(plan);
+	const summary = [plan.note, targets].filter(Boolean).join(" · ");
+	const label = coach ? `Coach suggestion: ${summary}` : summary;
 	return (
 		<div
 			{...dayPlanDragProps(dnd, plan)}
@@ -40,15 +42,19 @@ function DayPlanChip({
 				aria-label={label}
 				className="hover:bg-accent flex min-w-0 flex-1 items-center gap-1.5 rounded-md px-2 py-1.5"
 			>
-				<Icon size={16} className="shrink-0" />
 				{coach && (
-					<ClipboardList
+					<CoachIcon
+						fill="currentColor"
 						aria-hidden="true"
 						className="hidden size-3.5 shrink-0 text-plan md:block"
 					/>
 				)}
-				<span className="hidden truncate text-sm font-medium md:inline">
-					{plan.note}
+				<Icon size={16} className="shrink-0" />
+				<span className="hidden min-w-0 text-left text-sm font-medium md:block">
+					{plan.note && <span className="block truncate">{plan.note}</span>}
+					{targets && (
+						<span className="block text-xs tabular-nums">{targets}</span>
+					)}
 				</span>
 			</button>
 			{dnd ? (

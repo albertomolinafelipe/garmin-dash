@@ -724,3 +724,137 @@ def test_legacy_schedule_is_read_only(api, capsys):
     assert "source" not in api.call_args.kwargs["json"]["query"]
     with pytest.raises(coach.CoachError, match="migration 27"):
         coach.query(coach.STATE, {})
+
+
+def test_standalone_days_preview_confirm_and_revalidate(tmp_path):
+    days = [
+        {"date": "2027-03-16", "note": "Rest"},
+        {"date": "2026-12-30", "sport": "running", "note": "Easy"},
+    ]
+    path = tmp_path / "days.json"
+    path.write_text(json.dumps({"days": days}))
+    state = {"sports": [{"value": "running"}], "day_plans": []}
+    query = Mock(
+        side_effect=[state, state, {"op0": {"affected_rows": 2}}, state, state]
+    )
+    preview = coach.apply_plan(path, None, query, "test")
+    query.assert_called_once_with(
+        coach.DAY_STATE, {"dates": ["2026-12-30", "2027-03-16"]}
+    )
+    assert "season" not in coach.DAY_STATE
+    assert [c["after"] for c in preview["changes"]] == [
+        {**d, "source": "coach"} for d in days
+    ]
+    token = preview["confirm"]
+    result = coach.apply_plan(path, token, query, "test")
+    assert not result["dry_run"]
+    mutation, variables = query.call_args.args
+    assert "insert_day_plans" in mutation and "season" not in mutation
+    assert variables["v0"] == [{**d, "source": "coach"} for d in days]
+    state["day_plans"] = [
+        {
+            "id": 1,
+            "date": days[0]["date"],
+            "note": "Other",
+            "sport": None,
+            "source": "athlete",
+        }
+    ]
+    with pytest.raises(coach.CoachError, match="Preview again"):
+        coach.apply_plan(path, token, query, "test")
+    state["day_plans"][0]["note"] = "Rest"
+    with pytest.raises(coach.CoachError, match="Duplicate day plan"):
+        coach.apply_plan(path, None, query, "test")
+
+
+@pytest.mark.parametrize(
+    "doc",
+    [
+        {"days": []},
+        {"days": [{"note": "Rest"}]},
+        {"days": [{"date": "2027-01-02", "note": "Rest", "id": 1}]},
+        {"weeks": [], "days": [{"date": "2027-01-02", "note": "Rest"}]},
+    ],
+)
+def test_invalid_standalone_days(tmp_path, doc):
+    path = tmp_path / "days.json"
+    path.write_text(json.dumps(doc))
+    query = Mock()
+    with pytest.raises(coach.CoachError):
+        coach.apply_plan(path, None, query, "test")
+    query.assert_not_called()
+
+
+def test_day_targets_preview_and_edit(plan):
+    doc, _, state, apply = plan
+    day = {
+        "date": "2026-01-02",
+        "sport": "running",
+        "effort": 3,
+        "duration_min": 50,
+        "distance_m": 8200.5,
+        "elevation_gain_m": 0,
+    }
+    doc["days"] = [day]
+    preview, _ = apply()
+    _, calls = apply(preview["confirm"])
+    assert calls[-1].args[1]["v3"] == [{**day, "source": "coach"}]
+    state["day_plans"] = [{**day, "id": 4, "note": "Keep easy", "source": "athlete"}]
+    doc["days"] = [{"id": 4, "note": None, "duration_min": 60}]
+    preview, _ = apply()
+    assert preview["changes"][-1]["after"] == {"note": None, "duration_min": 60}
+    state["day_plans"][0]["effort"] = 4
+    with pytest.raises(coach.CoachError, match="Preview again"):
+        apply(preview["confirm"])
+
+
+def test_standalone_swim_and_duplicate_targets(tmp_path):
+    path = tmp_path / "days.json"
+    day = {"date": "2026-01-01", "sport": "swimming", "distance_m": 500}
+    state = {"day_plans": [dict(day, id=1)], "sports": [{"value": "swimming"}]}
+    query = Mock(return_value=state)
+    path.write_text(json.dumps({"days": [day]}))
+    with pytest.raises(coach.CoachError, match="Duplicate"):
+        coach.apply_plan(path, None, query, "test")
+    path.write_text(json.dumps({"days": [dict(day, distance_m=800)]}))
+    assert coach.apply_plan(path, None, query, "test")["confirm"]
+    state["legacy_day_plans"] = True
+    with pytest.raises(coach.CoachError, match="migration 28"):
+        coach.apply_plan(path, None, query, "test")
+
+
+@pytest.mark.parametrize(
+    "bad",
+    [
+        {},
+        {"effort": True},
+        {"effort": 0},
+        {"effort": 6},
+        {"duration_min": 0},
+        {"duration_min": 1.5},
+        {"distance_m": 20},
+        {"sport": "mobility", "distance_m": 200},
+        {"sport": "running", "distance_m": 0},
+        {"sport": "running", "elevation_gain_m": -1},
+        {"sport": "swimming", "elevation_gain_m": 20},
+    ],
+)
+def test_invalid_day_targets(plan, bad):
+    doc, catalog, _, apply = plan
+    catalog["sports"].append({"value": "swimming"})
+    doc["days"] = [{"date": "2026-01-01", **bad}]
+    with pytest.raises(coach.CoachError):
+        apply()
+
+
+def test_pre28_schedule_preserves_source(api, capsys):
+    api.return_value.json.side_effect = [
+        {"errors": [{"message": "field 'effort' not found in type: 'day_plans'"}]},
+        {"data": {"day_plans": [{"source": "coach", "note": "Easy"}]}},
+    ]
+    assert coach.main(["schedule"]) == 0
+    assert json.loads(capsys.readouterr().out)["day_plans"][0]["source"] == "coach"
+    assert (
+        "source" in api.call_args.kwargs["json"]["query"]
+        and "effort" not in api.call_args.kwargs["json"]["query"]
+    )

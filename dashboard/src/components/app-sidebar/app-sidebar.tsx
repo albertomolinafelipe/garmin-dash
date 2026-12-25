@@ -6,7 +6,7 @@ import { NavMain } from "@/components/app-sidebar/nav-main";
 import { NavNeedsAnnotation } from "@/components/app-sidebar/nav-needs-annotation";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { ClipboardList, ProfileIcon, X } from "@/theme/icons";
+import { CoachIcon, ProfileIcon, X } from "@/theme/icons";
 import { NhostLogo } from "@/components/nhost-logo";
 import {
 	Sidebar,
@@ -61,7 +61,7 @@ export function AppSidebar({ userId }: { userId?: string }) {
 							aria-label="Coach notes"
 							title="Coach notes"
 						>
-							<ClipboardList />
+							<CoachIcon fill="currentColor" />
 						</TabsTrigger>
 					</TabsList>
 					<Button

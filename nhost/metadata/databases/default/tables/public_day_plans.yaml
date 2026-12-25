@@ -19,7 +19,14 @@ insert_permissions:
 update_permissions:
   - role: user
     permission:
-      columns: [date, sport, note]
+      columns:
+        - date
+        - sport
+        - note
+        - effort
+        - duration_min
+        - distance_m
+        - elevation_gain_m
       filter: {}
       check: {}
 delete_permissions:

@@ -36,7 +36,21 @@ export interface DayPlan {
 	id: unknown;
 	date: string;
 	sport: string | null;
-	note: string;
+	note: string | null;
+	effort?: number | null;
+	duration_min?: number | null;
+	distance_m?: number | string | null;
+	elevation_gain_m?: number | string | null;
+}
+
+export function dayPlanTargets(plan: DayPlan) {
+	const parts = [];
+	if (plan.effort != null) parts.push(`Effort ${plan.effort}/5`);
+	if (plan.duration_min != null) parts.push(`${plan.duration_min} min`);
+	if (plan.distance_m != null)
+		parts.push(`${Number(plan.distance_m) / 1000} km`);
+	if (plan.elevation_gain_m != null) parts.push(`${plan.elevation_gain_m} m+`);
+	return parts.join(" · ");
 }
 
 export interface WeekObjective {

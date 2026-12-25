@@ -176,30 +176,43 @@ export function useDeleteRaceMutation() {
 	});
 }
 
-// Migration 27 adds attribution. Keep the calendar readable during rollout.
+// Keep existing plans visible while migrations 27 and 28 roll out.
 export async function fetchDayPlans(): Promise<GeneratedDayPlansQuery> {
 	try {
 		return await graphQLClient.request(DayPlansDocument);
 	} catch (error) {
+		if (!(error instanceof ClientError)) throw error;
+		const errors = error.response.errors;
 		if (
-			!(error instanceof ClientError) ||
-			error.response.errors?.length !== 1 ||
-			!error.response.errors[0].message.includes(
-				"field 'source' not found in type: 'day_plans'",
+			!errors?.length ||
+			!errors.every((e) =>
+				/field '(source|effort|duration_min|distance_m|elevation_gain_m)' not found in type: 'day_plans'/.test(
+					e.message,
+				),
 			)
 		)
 			throw error;
-		type LegacyPlan = Omit<
+		const noSource = errors.some((e) => e.message.includes("field 'source'"));
+		type LegacyPlan = Pick<
 			GeneratedDayPlansQuery["day_plans"][number],
-			"source"
-		>;
+			"id" | "date" | "sport" | "note"
+		> & { source?: string };
 		const { day_plans } = await graphQLClient.request<{
 			day_plans: LegacyPlan[];
 		}>(
-			`query LegacyDayPlans { day_plans(order_by: {date: asc}) { id date sport note } }`,
+			noSource
+				? `query LegacyDayPlans { day_plans(order_by:{date:asc}) { id date sport note } }`
+				: `query TextDayPlans { day_plans(order_by:{date:asc}) { id date sport note source } }`,
 		);
 		return {
-			day_plans: day_plans.map((plan) => ({ ...plan, source: "athlete" })),
+			day_plans: day_plans.map((plan) => ({
+				...plan,
+				source: plan.source ?? "athlete",
+				effort: null,
+				duration_min: null,
+				distance_m: null,
+				elevation_gain_m: null,
+			})),
 		};
 	}
 }

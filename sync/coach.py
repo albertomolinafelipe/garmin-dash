@@ -9,7 +9,16 @@ from datetime import date, datetime, timedelta
 import requests
 
 from coach_auth import credentials, login, logout
-from coach_plan import CATALOG, METRICS, STATE, CoachError, apply_plan, week
+from coach_plan import (
+    CATALOG,
+    DAY_STATE,
+    DAY_TARGETS,
+    METRICS,
+    STATE,
+    CoachError,
+    apply_plan,
+    week,
+)
 from garmin_sync import coach_notes, coach_reads
 from garmin_sync.coach_metrics import record_session
 from garmin_sync.config import load_dotenv
@@ -55,7 +64,7 @@ query Weeks($start: date!, $end: date!, $weeks: [String!]!) {
 SCHEDULE = """
 query Schedule($start: date!, $end: date!) {
   day_plans(where: {date: {_gte: $start, _lte: $end}}, order_by: [{date: asc}, {id: asc}]) {
-    id date sport note source
+    id date sport note source effort duration_min distance_m elevation_gain_m
   }
 }
 """
@@ -106,21 +115,33 @@ def query(document, variables, *, connection=None):
     # Older deployments can still display schedules, but never silently write
     # coach suggestions as athlete-authored plans.
     errors = body.get("errors") if isinstance(body, dict) else None
-    if (
-        errors
-        and len(errors) == 1
-        and "field 'source' not found in type: 'day_plans'"
-        in errors[0].get("message", "")
-    ):
-        if document == SCHEDULE:
-            data = query(SCHEDULE.replace("note source", "note"), variables)
-            for row in data["day_plans"]:
-                row["source"] = "athlete"
-            return data
-        if document == STATE:
-            raise CoachError(
-                "Apply migration 27 and reload Hasura metadata before saving plans."
+    if errors and document in (SCHEDULE, STATE, DAY_STATE):
+        missing = {
+            field
+            for field in ("source", *DAY_TARGETS)
+            if any(
+                f"field '{field}' not found in type: 'day_plans'"
+                in error.get("message", "")
+                for error in errors
             )
+        }
+        if missing:
+            if "source" in missing:
+                if document != SCHEDULE:
+                    raise CoachError(
+                        "Apply migration 27 and reload Hasura metadata before saving plans."
+                    )
+                data = query(
+                    SCHEDULE.replace(" source " + " ".join(DAY_TARGETS), ""), variables
+                )
+                for row in data["day_plans"]:
+                    row["source"] = "athlete"
+                return data
+            # Keep note-only plans usable while migration 28 rolls out.
+            legacy = query(document.replace(" " + " ".join(DAY_TARGETS), ""), variables)
+            if document != SCHEDULE:
+                legacy["legacy_day_plans"] = True
+            return legacy
     # Pre-22 databases only have standalone Calendar objectives. Never
     # downgrade a mutation or a validation request to the older schema.
     if isinstance(body, dict) and any(
@@ -311,7 +332,9 @@ def main(argv=None):
     )
     notes.add_argument("--search", help="Case-insensitive text in update Markdown")
     apply = commands.add_parser(
-        "apply", help="Preview a JSON patch or apply a reviewed preview"
+        "apply",
+        help="Preview or confirm a season or standalone day-plan patch",
+        description='For new workouts on any date, omit season: {"days":[{"date":"2027-01-03","note":"Rest"}]}. Preview first.',
     )
     apply.add_argument("file")
     apply.add_argument(

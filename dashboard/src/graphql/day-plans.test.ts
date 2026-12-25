@@ -23,7 +23,16 @@ it("shows existing plans before migration 27 without hiding unrelated failures",
 		.mockRejectedValueOnce(error)
 		.mockResolvedValueOnce({ day_plans: [plan] });
 	expect(await fetchDayPlans()).toEqual({
-		day_plans: [{ ...plan, source: "athlete" }],
+		day_plans: [
+			{
+				...plan,
+				source: "athlete",
+				effort: null,
+				duration_min: null,
+				distance_m: null,
+				elevation_gain_m: null,
+			},
+		],
 	});
 	expect(request.mock.calls[1][0]).not.toContain("source");
 	request.mockRejectedValueOnce(new Error("offline"));

@@ -132,7 +132,7 @@ coach season --date 2027-01-05             # containing season or {"season":null
 coach history --weeks 12                   # sessions, totals, objectives
 coach objectives --weeks 1                 # also target minus actual (negative = over)
 coach recovery --days 14                   # sleep, HRV, latest readiness per day
-coach schedule --date 2027-01-04 --days 7  # daily plan IDs, sports, notes and source
+coach schedule --date 2027-01-04 --days 7  # plans, source, notes and optional targets
 coach races                                # races on or after today
 ```
 
@@ -253,6 +253,38 @@ coach shoes
   elevation. `shoes` includes archive status, linked session count and lifetime
   km including starting mileage. See [data model](data-model.md) for limitations.
 
+## Schedule workouts without a season
+
+Use `coach schedule` to check the dates, then save a days-only patch:
+
+```json
+{"days":[{"date":"2027-01-03","sport":"running","effort":2,"duration_min":40}]}
+```
+
+Run `coach apply days.json` to preview. After explicit approval, run
+`coach apply days.json --confirm TOKEN_FROM_PREVIEW` and verify with
+`coach schedule --date 2027-01-03 --days 1`. Any dates are allowed, including
+between seasons. This form only creates new day plans; omit IDs, season, blocks
+and weeks. No season is created. Existing plans on those dates are checked for
+duplicates and changes between preview and confirmation.
+
+### Day targets
+
+After migration 28 and its Hasura metadata, `coach schedule` and `days` patches
+support any combination of the following fields, inside or outside seasons:
+
+- `effort`: target **perceived effort** from 1 to 5, not a heart rate zone.
+- `duration_min`: positive whole minutes. Like effort, valid even without a sport.
+- `distance_m`: positive metres for running, hiking, cycling, skiing or swimming.
+- `elevation_gain_m`: metres of ascent for the same sports except swimming.
+  Zero means deliberately flat.
+
+Example: `{"date":"2027-01-03","sport":"running","distance_m":8500,"elevation_gain_m":350,"effort":2}`.
+Use `note` for cues, terrain or intervals. Keep at least one target or a nonblank
+note. Omit unchanged fields on edits and use `null` to clear, including targets
+that no longer apply when changing sport. Before migration 28, text-only plans
+remain available. Weekly running targets still use `distance_km` and `elevation_m`.
+
 ## Create a plan
 
 Save this example as `plan.json`, adjusting dates to an unused range from `catalog`:
@@ -306,7 +338,7 @@ and amends an existing workout. It is a **patch**, not a full replacement.
 }
 ```
 
-- `season` is required. Omit an ID to create a season, block or daily plan.
+- `season` is required except for standalone day-plan creation. Omit an ID to create a season, block or daily plan.
   Existing season dates are fixed. No season, block or day deletion is exposed.
 - Week dates are inclusive Mondays. Blocks must fit inside the season. No
   overlapping seasons or blocks. Shrink adjacent blocks first in the array
@@ -315,7 +347,7 @@ and amends an existing workout. It is a **patch**, not a full replacement.
   `T`, `G`; use `null` to clear one. Targets must be positive numbers or
   `null` to clear. The CLI converts km to metres and minutes to seconds.
   It refuses edits to Calendar-managed targets. One entry per Monday.
-- New daily plans need `date` and `note`. `sport` may be null or a catalog
+- New daily plans need `date` and a note or target. `sport` may be null or a catalog
   sport code. Sunday of the last week is included. Use `id` for updates.
   Migration 27 adds `source` to `coach schedule`. New CLI suggestions are marked
   `coach`; existing plans and dashboard additions default to `athlete`. Never

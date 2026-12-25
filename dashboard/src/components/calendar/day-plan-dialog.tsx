@@ -3,6 +3,8 @@ import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { Label } from "@/components/ui/label";
 import {
 	Select,
@@ -36,6 +38,12 @@ export interface DayPlanTarget {
 	plan?: DayPlan;
 }
 
+// Omit unset fields for old schemas. Send explicit null only to clear a saved target.
+function targetValue(input: string, previous: unknown, scale = 1) {
+	if (!input) return previous == null ? undefined : null;
+	return Number(input) * scale;
+}
+
 export function DayPlanDialog({
 	target,
 	onClose,
@@ -51,12 +59,28 @@ export function DayPlanDialog({
 	const editing = target?.plan;
 	const [sport, setSport] = useState(ANY_SPORT);
 	const [note, setNote] = useState("");
+	const [effort, setEffort] = useState("");
+	const [minutes, setMinutes] = useState("");
+	const [distance, setDistance] = useState("");
+	const [gain, setGain] = useState("");
+	const ascentAllowed = ["running", "hiking", "skiing", "cycling"].includes(
+		sport,
+	);
+	const distanceAllowed = ascentAllowed || sport === "swimming";
 
 	// Seed the form whenever the dialog opens on a different target.
 	useEffect(() => {
 		if (!target) return;
 		setSport(target.plan?.sport ?? ANY_SPORT);
 		setNote(target.plan?.note ?? "");
+		setEffort(String(target.plan?.effort ?? ""));
+		setMinutes(String(target.plan?.duration_min ?? ""));
+		setDistance(
+			target.plan?.distance_m == null
+				? ""
+				: String(Number(target.plan.distance_m) / 1000),
+		);
+		setGain(String(target.plan?.elevation_gain_m ?? ""));
 	}, [target]);
 
 	const SportIcon = sportIcon(sport === ANY_SPORT ? null : sport);
@@ -65,11 +89,27 @@ export function DayPlanDialog({
 	const busy = insert.isPending || update.isPending || remove.isPending;
 	const saveLabel = editing ? "Save" : "Add plan";
 
+	const targets = {
+		effort: targetValue(effort, editing?.effort),
+		duration_min: targetValue(minutes, editing?.duration_min),
+		distance_m: targetValue(
+			distanceAllowed ? distance : "",
+			editing?.distance_m,
+			1000,
+		),
+		elevation_gain_m: targetValue(
+			ascentAllowed ? gain : "",
+			editing?.elevation_gain_m,
+		),
+	};
+	const hasContent =
+		!!note.trim() || Object.values(targets).some((value) => value != null);
 	const save = async () => {
-		if (!target || !note.trim() || busy) return;
+		if (!target || !hasContent || busy) return;
 		const fields = {
 			sport: sport === ANY_SPORT ? null : sport,
-			note: note.trim(),
+			note: note.trim() || null,
+			...targets,
 		};
 		try {
 			if (editing) {
@@ -99,7 +139,7 @@ export function DayPlanDialog({
 
 	return (
 		<Dialog open={target !== null} onOpenChange={(open) => !open && onClose()}>
-			<DialogContent className="sm:max-w-md">
+			<DialogContent className="max-h-[90svh] overflow-y-auto sm:max-w-md">
 				<DialogHeader>
 					<DialogTitle>{editing ? "Edit plan" : "Add plan"}</DialogTitle>
 					<DialogDescription>
@@ -113,11 +153,18 @@ export function DayPlanDialog({
 							: "Select a calendar day"}
 					</DialogDescription>
 				</DialogHeader>
-				<div className="flex flex-col gap-4">
+				<form
+					id="day-plan-form"
+					className="flex flex-col gap-4"
+					onSubmit={(event) => {
+						event.preventDefault();
+						void save();
+					}}
+				>
 					<div className="flex flex-col gap-2">
 						<Label>Sport</Label>
 						<Select value={sport} onValueChange={setSport}>
-							<SelectTrigger className="w-full">
+							<SelectTrigger aria-label="Sport" className="w-full">
 								<span className="flex items-center gap-2">
 									<SportIcon className="size-4" />
 									{sportLabel}
@@ -145,16 +192,74 @@ export function DayPlanDialog({
 						</Select>
 					</div>
 					<div className="flex flex-col gap-2">
+						<Label id="day-plan-effort">Perceived effort</Label>
+						<ToggleGroup
+							type="single"
+							aria-labelledby="day-plan-effort"
+							value={effort}
+							onValueChange={setEffort}
+							className="w-full"
+							variant="outline"
+						>
+							{[1, 2, 3, 4, 5].map((level) => (
+								<ToggleGroupItem
+									key={level}
+									value={String(level)}
+									className="flex-1 data-[state=on]:bg-primary data-[state=on]:text-primary-foreground"
+								>
+									{level}
+								</ToggleGroupItem>
+							))}
+						</ToggleGroup>
+					</div>
+					<div className="grid grid-cols-2 gap-3">
+						<Label className="flex-col items-start">
+							Duration (min)
+							<Input
+								type="number"
+								min="1"
+								max="2147483647"
+								step="1"
+								value={minutes}
+								onChange={(e) => setMinutes(e.target.value)}
+							/>
+						</Label>
+						{distanceAllowed && (
+							<Label className="flex-col items-start">
+								Distance (km)
+								<Input
+									type="number"
+									min="0.000001"
+									step="any"
+									value={distance}
+									onChange={(e) => setDistance(e.target.value)}
+								/>
+							</Label>
+						)}
+						{ascentAllowed && (
+							<Label className="flex-col items-start">
+								Elevation gain (m)
+								<Input
+									type="number"
+									min="0"
+									step="any"
+									value={gain}
+									onChange={(e) => setGain(e.target.value)}
+								/>
+							</Label>
+						)}
+					</div>
+					<div className="flex flex-col gap-2">
 						<Label htmlFor="day-plan-note">Note</Label>
 						<Textarea
 							id="day-plan-note"
 							autoFocus
 							value={note}
 							onChange={(event) => setNote(event.target.value)}
-							placeholder="Easy run, 45 min zone 2"
+							placeholder="Optional workout details"
 						/>
 					</div>
-				</div>
+				</form>
 				<DialogFooter>
 					{editing ? (
 						<Button
@@ -169,7 +274,11 @@ export function DayPlanDialog({
 					<Button variant="ghost" onClick={onClose}>
 						Cancel
 					</Button>
-					<Button disabled={!note.trim() || busy} onClick={() => void save()}>
+					<Button
+						type="submit"
+						form="day-plan-form"
+						disabled={!hasContent || busy}
+					>
 						{busy ? "Saving…" : saveLabel}
 					</Button>
 				</DialogFooter>
