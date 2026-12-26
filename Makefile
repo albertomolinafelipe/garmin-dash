@@ -35,3 +35,18 @@ lint:
 
 test:
 	cd sync && ../$(PYTHON) -m pytest tests -q
+
+.PHONY: dashboard-install dashboard-test worker-check worker-deploy
+
+dashboard-install:
+	cd dashboard && npm ci
+
+dashboard-test:
+	cd dashboard && npm test
+
+worker-check:
+	cd dashboard && npm run build && npx --no-install wrangler deploy --dry-run
+
+# Publish the exact dist/ checked by worker-check, without rebuilding with secrets.
+worker-deploy:
+	cd dashboard && npx --no-install wrangler deploy

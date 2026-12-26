@@ -37,6 +37,43 @@ if another local stack is bound to them.
 Copy `.env.example` → `.env` and `.secrets.example` → `.secrets` at the repo
 root, and `dashboard/.env.example` → `dashboard/.env`.
 
+### Publish the dashboard on Cloudflare Workers
+
+[Dashboard checks](.github/workflows/dashboard.yml) runs tests, a type-checked
+Vite build and a Wrangler dry run on pull requests, pushes to `main` and manual
+runs. Only `main` deploys. The Worker serves `dashboard/dist` with an SPA fallback
+so refreshing `/planner` works. Sync and the Nhost backend are not deployed here.
+
+1. Use the Cloudflare account with the active `alpatone.com` zone. Give the deploy
+   API token **Account → Workers Scripts → Edit**, **Zone → Zone → Read** and
+   **Zone → Workers Routes → Edit**, scoped to that account and zone. The first
+   deployment creates or updates the `garmin-dashboard` Worker and provisions DNS
+   and HTTPS for https://dash.alpatone.com. No separate CNAME is needed.
+   The default workers.dev and preview URLs are disabled.
+2. In GitHub **Settings → Secrets and variables → Actions**, set:
+
+   | Kind | Name | Value |
+   | --- | --- | --- |
+   | Variable | `CLOUDFLARE_ACCOUNT_ID` | Cloudflare account ID |
+   | Secret | `CLOUDFLARE_API_TOKEN` | Scoped token from step 1 |
+   | Variable | `VITE_HASURA_GRAPHQL_ENDPOINT` | Hosted Nhost GraphQL URL, including its API path |
+   | Variable | `VITE_NHOST_AUTH_URL` | Hosted Nhost Auth URL ending in `/v1` |
+   | Variable | `VITE_NHOST_STORAGE_URL` | Hosted Storage URL ending in `/v1` (optional for standard Nhost domains) |
+   | Optional secrets | `VITE_MAPTILER_KEY`, `VITE_STADIA_API_KEY` | Browser map keys restricted to the deployed origin |
+
+3. Push to `main` or run **Actions → Dashboard checks → Run workflow** on
+   `main`. Open https://dash.alpatone.com on your phone and sign in by email.
+   Allow that origin in any Nhost CORS restrictions and map provider settings.
+
+The site itself is public. Keep Nhost signup disabled: most training data is
+shared by all authenticated accounts. All `VITE_*` values are public in the
+bundle; never put admin secrets or Garmin credentials there. Use hosted HTTPS
+endpoints, not localhost. Changing build variables requires a new deployment.
+
+To check locally from the repo root without deploying, run
+`make dashboard-install dashboard-test worker-check`. Use
+`make worker-deploy` only to publish the already built assets.
+
 ### Dashboard commands
 
 ```sh

@@ -24,3 +24,6 @@ dashboard/src/**/*.js
 garmin-backup
 .env.staging
 .env.production
+
+# Cloudflare local state
+.wrangler/
