@@ -4,7 +4,6 @@ import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { Label } from "@/components/ui/label";
 import {
 	Select,
@@ -41,7 +40,7 @@ export interface DayPlanTarget {
 // Omit unset fields for old schemas. Send explicit null only to clear a saved target.
 function targetValue(input: string, previous: unknown, scale = 1) {
 	if (!input) return previous == null ? undefined : null;
-	return Number(input) * scale;
+	return Number(input.replace(",", ".")) * scale;
 }
 
 export function DayPlanDialog({
@@ -104,8 +103,11 @@ export function DayPlanDialog({
 	};
 	const hasContent =
 		!!note.trim() || Object.values(targets).some((value) => value != null);
+	const invalid =
+		(targets.duration_min ?? 0) > 2147483647 ||
+		Object.values(targets).some((v) => v != null && !Number.isFinite(v));
 	const save = async () => {
-		if (!target || !hasContent || busy) return;
+		if (!target || !hasContent || invalid || busy) return;
 		const fields = {
 			sport: sport === ANY_SPORT ? null : sport,
 			note: note.trim() || null,
@@ -191,35 +193,21 @@ export function DayPlanDialog({
 							</SelectContent>
 						</Select>
 					</div>
-					<div className="flex flex-col gap-2">
-						<Label id="day-plan-effort">Perceived effort</Label>
-						<ToggleGroup
-							type="single"
-							aria-labelledby="day-plan-effort"
-							value={effort}
-							onValueChange={setEffort}
-							className="w-full"
-							variant="outline"
-						>
-							{[1, 2, 3, 4, 5].map((level) => (
-								<ToggleGroupItem
-									key={level}
-									value={String(level)}
-									className="flex-1 data-[state=on]:bg-primary data-[state=on]:text-primary-foreground"
-								>
-									{level}
-								</ToggleGroupItem>
-							))}
-						</ToggleGroup>
-					</div>
 					<div className="grid grid-cols-2 gap-3">
+						<Label className="flex-col items-start">
+							Perceived effort (1–5)
+							<Input
+								inputMode="numeric"
+								pattern="[1-5]"
+								value={effort}
+								onChange={(e) => setEffort(e.target.value)}
+							/>
+						</Label>
 						<Label className="flex-col items-start">
 							Duration (min)
 							<Input
-								type="number"
-								min="1"
-								max="2147483647"
-								step="1"
+								inputMode="numeric"
+								pattern="0*[1-9][0-9]*"
 								value={minutes}
 								onChange={(e) => setMinutes(e.target.value)}
 							/>
@@ -228,9 +216,8 @@ export function DayPlanDialog({
 							<Label className="flex-col items-start">
 								Distance (km)
 								<Input
-									type="number"
-									min="0.000001"
-									step="any"
+									inputMode="decimal"
+									pattern="(?=.*[1-9])[0-9]*[.,]?[0-9]+"
 									value={distance}
 									onChange={(e) => setDistance(e.target.value)}
 								/>
@@ -240,9 +227,8 @@ export function DayPlanDialog({
 							<Label className="flex-col items-start">
 								Elevation gain (m)
 								<Input
-									type="number"
-									min="0"
-									step="any"
+									inputMode="decimal"
+									pattern="[0-9]*[.,]?[0-9]+"
 									value={gain}
 									onChange={(e) => setGain(e.target.value)}
 								/>
@@ -277,7 +263,7 @@ export function DayPlanDialog({
 					<Button
 						type="submit"
 						form="day-plan-form"
-						disabled={!hasContent || busy}
+						disabled={!hasContent || invalid || busy}
 					>
 						{busy ? "Saving…" : saveLabel}
 					</Button>

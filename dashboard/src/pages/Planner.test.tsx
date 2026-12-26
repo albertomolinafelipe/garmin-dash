@@ -2,6 +2,7 @@ import { toIsoWeek } from "@/lib/plans";
 import {
 	cleanup,
 	fireEvent,
+	waitFor,
 	render,
 	screen,
 	within,
@@ -599,12 +600,13 @@ it("slides the timeline and chart one week at a time and follows calendar select
 	const chart = within(panel.getByLabelText("Running load"));
 	const previous = panel.getByLabelText("Previous timeline week");
 	const next = panel.getByLabelText("Next timeline week");
+	expect(panel.getByText("25 weeks").parentElement).toContainElement(next);
 	expect(previous).toBeDisabled();
 	expect(panel.getAllByLabelText(/^Jump to W/)).toHaveLength(20);
 	expect(chart.getAllByRole("button")).toHaveLength(20);
 	await user.click(next);
 	expect(next).toBeEnabled();
-	expect(panel.getByText("Weeks 2–21 of 25")).toBeVisible();
+	expect(panel.getByText("Weeks 2–21 of 25")).toBeInTheDocument();
 	expect(panel.getAllByLabelText(/^Jump to W/)).toHaveLength(20);
 	expect(panel.getByTitle("Aerobic base · Base")).toBeVisible();
 	expect(chart.getAllByRole("button")).toHaveLength(20);
@@ -613,25 +615,25 @@ it("slides the timeline and chart one week at a time and follows calendar select
 		"true",
 	);
 	await user.click(next);
-	expect(panel.getByText("Weeks 3–22 of 25")).toBeVisible();
+	expect(panel.getByText("Weeks 3–22 of 25")).toBeInTheDocument();
 	expect(feed.querySelector('[data-week="2"]')).toHaveAttribute(
 		"aria-pressed",
 		"true",
 	);
 	await user.click(previous);
-	expect(panel.getByText("Weeks 2–21 of 25")).toBeVisible();
+	expect(panel.getByText("Weeks 2–21 of 25")).toBeInTheDocument();
 	await user.click(previous);
-	expect(panel.getByText("Weeks 1–20 of 25")).toBeVisible();
+	expect(panel.getByText("Weeks 1–20 of 25")).toBeInTheDocument();
 	await user.click(feed.querySelector('[data-week="24"]')!);
 	expect(next).toBeDisabled();
-	expect(panel.getByText("Weeks 6–25 of 25")).toBeVisible();
+	expect(panel.getByText("Weeks 6–25 of 25")).toBeInTheDocument();
 	expect(chart.getAllByRole("button")[19]).toHaveAttribute(
 		"aria-pressed",
 		"true",
 	);
 });
 
-it("keeps offscreen block rows and lets their labels reveal the weeks", async () => {
+it("shows only blocks intersecting the visible timeline", async () => {
 	const season = data.seasons[0];
 	const first = season.training_blocks[0];
 	const last = {
@@ -647,14 +649,90 @@ it("keeps offscreen block rows and lets their labels reveal the weeks", async ()
 			],
 		},
 	});
-	const { user, panel } = setup();
+	const { user, panel, feed } = setup();
 	const row = (name: string) =>
 		within(panel.getByTitle(name).closest<HTMLElement>('[role="group"]')!);
 	const early = "Aerobic base · Base",
 		late = "Trail endurance · Competition";
-	expect(row(late).queryAllByLabelText(/^Jump to W/)).toHaveLength(0);
-	await user.click(panel.getByTitle(late));
+	expect(panel.queryByTitle(late)).toBeNull();
+	expect(panel.getByTitle(early)).toBeVisible();
+	await user.click(feed.querySelector('[data-week="25"]')!);
 	expect(row(late).getAllByLabelText(/^Jump to W/)).toHaveLength(1);
-	expect(row(early).queryAllByLabelText(/^Jump to W/)).toHaveLength(0);
+	expect(panel.queryByTitle(early)).toBeNull();
 	expect(panel.getAllByLabelText(/^Jump to W/)).toHaveLength(20);
+});
+
+const storedPhotos = new Map<
+	string,
+	{ week: string; slot: number; file_id: string }
+>();
+vi.mock("@/graphql/week-photos", () => ({
+	photoOwner: () => "athlete",
+	slots: [1, 2, 3],
+	photoTypes: ["image/png"],
+	listPhotos: async () => Array.from(storedPhotos.values()),
+	addPhoto: async (_season: string, week: string, slot: number, file: File) =>
+		storedPhotos.set(file.name, { file_id: file.name, week, slot }),
+	loadPhoto: async (id: string) => new File(["test"], id),
+	removePhoto: async (id: string) => storedPhotos.delete(id),
+}));
+it("carries photos forward, skips empty weeks and limits each banner to three photos", async () => {
+	const { user, panel, feed } = setup();
+	const gallery = within(
+		await panel.findByRole("region", { name: "Season photos" }),
+	);
+	const select = (index: number) =>
+		user.click(feed.querySelector(`[data-week="${index}"]`)!);
+	const upload = (...names: string[]) =>
+		user.upload(
+			gallery.getByLabelText("Choose weekly photos"),
+			names.map((name) => new File(["test"], name, { type: "image/png" })),
+		);
+	const create = vi.fn((file: File) => `blob:${file.name}`);
+	const revoke = vi.fn();
+	vi.stubGlobal(
+		"URL",
+		Object.assign(class extends URL {}, {
+			createObjectURL: create,
+			revokeObjectURL: revoke,
+		}),
+	);
+	try {
+		await select(0);
+		await upload("first");
+		await gallery.findByRole("presentation");
+		await select(3);
+		expect(gallery.getByText("1 / 7")).toBeVisible();
+		expect(gallery.getByRole("presentation")).toHaveAttribute(
+			"src",
+			"blob:first",
+		);
+		await upload("a", "b", "c", "d");
+		await waitFor(() => expect(create).toHaveBeenCalledTimes(4));
+		expect(gallery.getAllByRole("presentation")).toHaveLength(3);
+		expect(gallery.getByText("4 / 7")).toBeVisible();
+		await user.click(gallery.getByLabelText("Next season photo"));
+		expect(gallery.getByText("1 / 7")).toBeVisible();
+		await user.click(gallery.getByLabelText("Previous season photo"));
+		expect(gallery.getByText("4 / 7")).toBeVisible();
+		await user.click(gallery.getByLabelText("Remove photo 2"));
+		const now = vi
+			.spyOn(performance, "now")
+			.mockReturnValue(performance.now() + 500);
+		try {
+			await user.click(gallery.getByLabelText("Confirm: remove photo 2"));
+		} finally {
+			now.mockRestore();
+		}
+		await waitFor(() => expect(storedPhotos.has("b")).toBe(false));
+		await waitFor(() =>
+			expect(gallery.getAllByRole("presentation")).toHaveLength(2),
+		);
+		expect(gallery.getAllByRole("presentation")).toHaveLength(2);
+		cleanup();
+		expect(revoke).toHaveBeenCalledTimes(create.mock.calls.length);
+		storedPhotos.clear();
+	} finally {
+		vi.unstubAllGlobals();
+	}
 });

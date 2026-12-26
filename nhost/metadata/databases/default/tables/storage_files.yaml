@@ -72,5 +72,78 @@
         "foreign_key_constraint_on": "bucket_id"
       }
     }
+  ],
+  "select_permissions": [
+    {
+      "role": "user",
+      "permission": {
+        "columns": [
+          "bucket_id",
+          "created_at",
+          "etag",
+          "id",
+          "is_uploaded",
+          "metadata",
+          "mime_type",
+          "name",
+          "size",
+          "updated_at",
+          "uploaded_by_user_id"
+        ],
+        "filter": {
+          "bucket_id": {
+            "_eq": "week-photos"
+          },
+          "uploaded_by_user_id": {
+            "_eq": "X-Hasura-User-Id"
+          }
+        }
+      }
+    }
+  ],
+  "insert_permissions": [
+    {
+      "role": "user",
+      "permission": {
+        "columns": [
+          "id",
+          "bucket_id",
+          "name",
+          "size",
+          "mime_type"
+        ],
+        "set": {
+          "uploaded_by_user_id": "x-hasura-user-id"
+        },
+        "check": {
+          "bucket_id": {
+            "_eq": "week-photos"
+          },
+          "mime_type": {
+            "_in": [
+              "image/jpeg",
+              "image/webp",
+              "image/png",
+              "image/avif"
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "delete_permissions": [
+    {
+      "role": "user",
+      "permission": {
+        "filter": {
+          "bucket_id": {
+            "_eq": "week-photos"
+          },
+          "uploaded_by_user_id": {
+            "_eq": "X-Hasura-User-Id"
+          }
+        }
+      }
+    }
   ]
 }

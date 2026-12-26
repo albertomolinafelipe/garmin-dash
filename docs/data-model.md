@@ -2,11 +2,11 @@
 
 Use this to interpret records; see [coach queries](coach.md) for retrieval and
 [training planner](training-planner.md) for editing. This describes the application
-schema through migration 28, not a guarantee of historical coverage. Source of truth:
+schema through migration 29, not a guarantee of historical coverage. Source of truth:
 [forward migrations](../nhost/migrations/default) and [Hasura metadata](../nhost/metadata/databases/default/tables).
 
 **Access:** this is a single-athlete dataset. Only `athlete_profiles`,
-`athlete_updates` and `coach_notes` filter reads by Nhost user ID. All other application relations
+`athlete_updates`, `week_photos` and `coach_notes` filter reads by Nhost user ID. All other application relations
 below have unrestricted row filters for the `user` role. Restrict account access;
 a login does not isolate tracks, journal or medical context between users.
 

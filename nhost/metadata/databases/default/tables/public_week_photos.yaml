@@ -1,0 +1,17 @@
+table:
+  name: week_photos
+  schema: public
+select_permissions:
+  - role: user
+    permission:
+      columns: [season_id, week, slot, file_id]
+      filter:
+        owner_id: {_eq: X-Hasura-User-Id}
+insert_permissions:
+  - role: user
+    permission:
+      columns: [season_id, week, slot, file_id]
+      set:
+        owner_id: x-hasura-user-id
+      check:
+        owner_id: {_eq: X-Hasura-User-Id}

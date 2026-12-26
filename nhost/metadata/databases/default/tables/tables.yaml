@@ -25,6 +25,7 @@
 - "!include public_training_readiness.yaml"
 - "!include public_training_weeks.yaml"
 - "!include public_week_notes.yaml"
+- "!include public_week_photos.yaml"
 - "!include public_week_objectives.yaml"
 - "!include auth_oauth2_auth_requests.yaml"
 - "!include auth_oauth2_authorization_codes.yaml"

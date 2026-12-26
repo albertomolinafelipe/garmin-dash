@@ -45,12 +45,11 @@ export interface DayPlan {
 
 export function dayPlanTargets(plan: DayPlan) {
 	const parts = [];
-	if (plan.effort != null) parts.push(`Effort ${plan.effort}/5`);
 	if (plan.duration_min != null) parts.push(`${plan.duration_min} min`);
 	if (plan.distance_m != null)
 		parts.push(`${Number(plan.distance_m) / 1000} km`);
 	if (plan.elevation_gain_m != null) parts.push(`${plan.elevation_gain_m} m+`);
-	return parts.join(" · ");
+	return parts.join(", ");
 }
 
 export interface WeekObjective {

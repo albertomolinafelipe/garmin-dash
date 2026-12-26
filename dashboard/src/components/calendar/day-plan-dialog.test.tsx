@@ -43,7 +43,8 @@ it("creates a structured plan without a note and converts km to metres", async (
 	expect(save).toBeDisabled();
 	expect(screen.queryByLabelText("Distance (km)")).toBeNull();
 	await choose("running");
-	await user.click(screen.getByRole("radio", { name: "2" }));
+	expect(screen.queryByRole("spinbutton")).toBeNull();
+	await user.type(screen.getByLabelText(/Perceived effort/), "2");
 	await user.type(screen.getByLabelText("Duration (min)"), "45");
 	await user.type(screen.getByLabelText("Distance (km)"), "8.5");
 	await user.type(screen.getByLabelText("Elevation gain (m)"), "0");
@@ -60,7 +61,7 @@ it("creates a structured plan without a note and converts km to metres", async (
 		},
 	});
 });
-it("clears incompatible targets and allows deselecting effort on edit", async () => {
+it("clears incompatible targets and allows clearing effort on edit", async () => {
 	const { user, choose } = setup({
 		id: 9,
 		source: "coach",
@@ -71,12 +72,12 @@ it("clears incompatible targets and allows deselecting effort on edit", async ()
 		distance_m: 3000,
 		elevation_gain_m: 400,
 	});
-	expect(screen.getByLabelText("Distance (km)")).toHaveValue(3);
+	expect(screen.getByLabelText("Distance (km)")).toHaveValue("3");
 	await choose("swimming");
 	expect(screen.queryByLabelText("Elevation gain (m)")).toBeNull();
-	expect(screen.getByLabelText("Distance (km)")).toHaveValue(3);
+	expect(screen.getByLabelText("Distance (km)")).toHaveValue("3");
 	await choose("strength");
-	await user.click(screen.getByRole("radio", { name: "3" }));
+	await user.clear(screen.getByLabelText(/Perceived effort/));
 	const save = screen.getByRole("button", { name: "Save" });
 	expect(save).toBeDisabled();
 	await user.type(screen.getByLabelText("Duration (min)"), "25");

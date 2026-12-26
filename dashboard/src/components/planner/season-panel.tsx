@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from "react";
+import { type ReactNode, useLayoutEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { ChevronLeft, ChevronRight } from "@/theme/icons";
 import { LoadChart } from "./load-chart";
@@ -75,7 +75,8 @@ function BlockLabel({
 				{block?.name ?? "Unassigned"}
 				{block && (
 					<span className="font-normal text-muted-foreground">
-						{" "}· {block.period.name}
+						{" "}
+						· {block.period.name}
 					</span>
 				)}
 			</span>
@@ -84,6 +85,7 @@ function BlockLabel({
 }
 
 export function SeasonPanel({
+	actions,
 	weeks,
 	loads,
 	blocks,
@@ -91,6 +93,7 @@ export function SeasonPanel({
 	week,
 	jump,
 }: {
+	actions: ReactNode;
 	weeks: Week[];
 	loads: LoadRow[];
 	blocks: Block[];
@@ -129,40 +132,55 @@ export function SeasonPanel({
 		grid: { gridTemplateColumns: `repeat(${span.length},minmax(0,1fr))` },
 	};
 	const at = (index: number) => blocks.find((b) => contains(b, index));
-	// Keep the row layout stable as the window slides. Clip only the week markers.
-	const rows = weeks
-		.slice(season.start, season.end + 1)
-		.filter((w) => w.index === season.start || at(w.index) !== at(w.index - 1));
+	const rows = span.filter(
+		(w) => w.index === start || at(w.index) !== at(w.index - 1),
+	);
 	const grid = chart.grid;
 	return (
 		<div className="text-sm">
-			{total > PAGE_SIZE && (
-				<div className="mb-1 flex items-center justify-end gap-1 text-xs text-muted-foreground">
-					<Button
-						size="icon"
-						variant="ghost"
-						className="size-7"
-						aria-label="Previous timeline week"
-						disabled={offset === 0}
-						onClick={() => slide(-1)}
-					>
-						<ChevronLeft />
-					</Button>
-					<span aria-live="polite" className="tabular-nums">
-						Weeks {offset + 1}–{offset + span.length} of {total}
-					</span>
-					<Button
-						size="icon"
-						variant="ghost"
-						className="size-7"
-						aria-label="Next timeline week"
-						disabled={end === season.end}
-						onClick={() => slide(1)}
-					>
-						<ChevronRight />
-					</Button>
+			<div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+				<div className="flex min-w-0 flex-wrap items-center gap-x-3">
+					<h2 className="min-w-0 break-words text-xl font-semibold tracking-tight">
+						{season.name}
+					</h2>
+					<div className="flex items-center gap-1 text-muted-foreground">
+						<span
+							className="whitespace-nowrap"
+							title={`${weeks[season.start].number} – ${weeks[season.end].number}`}
+						>
+							{total} {total === 1 ? "week" : "weeks"}
+						</span>
+						{total > PAGE_SIZE && (
+							<div className="flex items-center text-muted-foreground">
+								<Button
+									size="icon"
+									variant="ghost"
+									className="size-7"
+									aria-label="Previous timeline week"
+									disabled={offset === 0}
+									onClick={() => slide(-1)}
+								>
+									<ChevronLeft />
+								</Button>
+								<span aria-live="polite" className="sr-only">
+									Weeks {offset + 1}–{offset + span.length} of {total}
+								</span>
+								<Button
+									size="icon"
+									variant="ghost"
+									className="size-7"
+									aria-label="Next timeline week"
+									disabled={end === season.end}
+									onClick={() => slide(1)}
+								>
+									<ChevronRight />
+								</Button>
+							</div>
+						)}
+					</div>
 				</div>
-			)}
+				{actions}
+			</div>
 			<div className="relative grid gap-3">
 				<div
 					className="pointer-events-none absolute inset-y-0 inset-x-0 grid"
@@ -176,11 +194,8 @@ export function SeasonPanel({
 				</div>
 				{rows.map((w, i) => {
 					const b = at(w.index);
-					const last = (rows[i + 1]?.index ?? season.end + 1) - 1;
-					const visible = weeks.slice(
-						Math.max(start, w.index),
-						Math.min(end, last) + 1,
-					);
+					const last = (rows[i + 1]?.index ?? end + 1) - 1;
+					const visible = weeks.slice(w.index, last + 1);
 					return (
 						<div
 							role="group"
@@ -195,10 +210,8 @@ export function SeasonPanel({
 						>
 							<BlockLabel
 								block={b}
-								before={
-									visible.length ? Math.max(0, w.index - start) : span.length
-								}
-								after={visible.length ? Math.max(0, end - last) : 0}
+								before={w.index - start}
+								after={end - last}
 								count={span.length}
 								onClick={() => jump(w.index)}
 							/>

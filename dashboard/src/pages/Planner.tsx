@@ -18,6 +18,7 @@ import {
 } from "@/graphql/hooks";
 import { RacesCard } from "@/components/planner/races-card";
 import { BlockEditor } from "@/components/planner/block-editor";
+import { WeekBanner } from "@/components/planner/week-banner";
 import { SeasonPanel } from "@/components/planner/season-panel";
 import {
 	type Block,
@@ -205,65 +206,58 @@ function Calendar({ model }: { model: PlannerModel }) {
 				</Card>
 				<aside className="flex min-w-0 flex-col gap-3 @4xl:overflow-y-auto [scrollbar-width:thin]">
 					<Card className="gap-4 p-4">
-						<div className="flex items-start justify-between gap-2">
-							<div className="flex min-w-0 flex-wrap items-baseline gap-x-3">
-								<h2 className="min-w-0 break-words text-xl font-semibold tracking-tight">
-									{season.name}
-								</h2>
-								<span className="whitespace-nowrap text-sm text-muted-foreground">
-									{season.end - season.start + 1}{" "}
-									{season.end === season.start ? "week" : "weeks"} (
-									{weeks[season.start].number} - {weeks[season.end].number})
-								</span>
-							</div>
-							<div className="flex shrink-0 items-center gap-1 text-muted-foreground">
-								{seasons.length > 1 && (
-									<PanelNav
-										unit="season"
-										canForward={season.end < weeks.length - 1}
-										back={() =>
-											jump(
-												seasons[Math.max(0, seasons.indexOf(season) - 1)].start,
+						<SeasonPanel
+							actions={
+								<div className="flex shrink-0 items-center gap-1 text-muted-foreground">
+									{seasons.length > 1 && (
+										<PanelNav
+											unit="season"
+											canForward={season.end < weeks.length - 1}
+											back={() =>
+												jump(
+													seasons[Math.max(0, seasons.indexOf(season) - 1)]
+														.start,
+												)
+											}
+											forward={() => jump(season.end + 1)}
+											latest={() => jump(weeks.length - 1)}
+										/>
+									)}
+									<ConfirmDeleteButton
+										key={`delete-${season.id}`}
+										label={`Delete season ${season.name} and its blocks`}
+										pending={
+											removeSeason.isPending &&
+											removeSeason.variables?.id === season.id
+										}
+										onConfirm={() =>
+											removeSeason.mutate(
+												{ id: season.id },
+												{
+													onError: () =>
+														toast.error(
+															"Could not delete season. Remove its photos first, then try again.",
+														),
+												},
 											)
 										}
-										forward={() => jump(season.end + 1)}
-										latest={() => jump(weeks.length - 1)}
 									/>
-								)}
-								<ConfirmDeleteButton
-									key={`delete-${season.id}`}
-									label={`Delete season ${season.name} and its blocks`}
-									pending={
-										removeSeason.isPending &&
-										removeSeason.variables?.id === season.id
-									}
-									onConfirm={() =>
-										removeSeason.mutate(
-											{ id: season.id },
-											{
-												onError: () =>
-													toast.error("Could not delete season. Try again."),
-											},
-										)
-									}
-								/>
-								<SeasonEditor
-									key={seasonStart}
-									requestedStart={seasonStart}
-									onClose={() => setSeasonStart(null)}
-									weeks={weeks}
-									onCreated={(date) => {
-										setSelected(date);
-										requestAnimationFrame(() =>
-											feed.current
-												?.querySelector('[data-date="' + date + '"]')
-												?.scrollIntoView({ block: "nearest" }),
-										);
-									}}
-								/>
-							</div>
-						</div>
-						<SeasonPanel
+									<SeasonEditor
+										key={seasonStart}
+										requestedStart={seasonStart}
+										onClose={() => setSeasonStart(null)}
+										weeks={weeks}
+										onCreated={(date) => {
+											setSelected(date);
+											requestAnimationFrame(() =>
+												feed.current
+													?.querySelector('[data-date="' + date + '"]')
+													?.scrollIntoView({ block: "nearest" }),
+											);
+										}}
+									/>
+								</div>
+							}
 							loads={load.rows}
 							weeks={weeks}
 							weekRaces={weekRaces}
@@ -332,6 +326,7 @@ function Calendar({ model }: { model: PlannerModel }) {
 								{race.name}
 							</div>
 						)}
+						<WeekBanner week={week} weeks={weeks} jump={jump} />
 					</Card>
 					<RacesCard />
 				</aside>

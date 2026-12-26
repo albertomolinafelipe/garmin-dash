@@ -76,3 +76,17 @@ These are starting points, not settled requirements:
 - Save objectives to update Calendar; no separate publishing step initially. Clearing a previously saved target removes only its planner-managed objective.
 - Keep daily workout editing on Calendar initially. Link planner-managed weekly objectives back to their block. Leave standalone objectives editable until a migration path is agreed.
 - Treat months as navigation, not another objective period. Revisit monthly intentions only if needed after trying the season view.
+
+## Weekly photos
+
+Apply migration 29 and the Hasura metadata together. The dashboard derives Storage
+from standard `*.auth.*.nhost.run` URLs. For custom domains set
+`VITE_NHOST_STORAGE_URL` to the project's Storage endpoint including `/v1`.
+
+Each account can attach three private JPEG, PNG, WebP or AVIF files (10 MiB each)
+per season Monday. `week_photos` records the slot and the file ID, not a public URL.
+The banner carries photos forward within the season. Adding a photo always targets
+the selected week. Use the arrows to visit a photo's original week to delete it.
+Remove photos before deleting a season. Deleting through Storage removes the
+corresponding row automatically. Empty `week-photos` via Storage before rollback.
+Database backups alone do not include the image objects.

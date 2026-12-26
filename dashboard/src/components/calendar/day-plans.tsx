@@ -23,13 +23,14 @@ function DayPlanChip({
 	const Icon = sportIcon(plan.sport);
 	const coach = plan.source === "coach";
 	const targets = dayPlanTargets(plan);
-	const summary = [plan.note, targets].filter(Boolean).join(" · ");
+	const effort = plan.effort == null ? null : `${plan.effort}/5`;
+	const summary = [plan.note, targets, effort].filter(Boolean).join(", ");
 	const label = coach ? `Coach suggestion: ${summary}` : summary;
 	return (
 		<div
 			{...dayPlanDragProps(dnd, plan)}
 			className={cn(
-				"border-muted-foreground/40 bg-accent/40 text-muted-foreground group/chip flex items-start gap-1 rounded-md border-l-2 leading-tight transition-colors",
+				"border-muted-foreground/40 bg-accent/40 text-muted-foreground group/chip flex min-w-0 items-center gap-1 rounded-md border-l-2 leading-tight transition-colors",
 				coach && "border-plan/70",
 				dnd && "md:cursor-grab md:active:cursor-grabbing",
 				isPast && "opacity-70",
@@ -40,7 +41,7 @@ function DayPlanChip({
 				type="button"
 				onClick={() => onEdit(plan)}
 				aria-label={label}
-				className="hover:bg-accent flex min-w-0 flex-1 items-center gap-1.5 rounded-md px-2 py-1.5"
+				className="hover:bg-accent flex min-w-0 flex-1 items-center gap-1.5 overflow-hidden rounded-md px-2 py-1.5 text-sm whitespace-nowrap tabular-nums"
 			>
 				{coach && (
 					<CoachIcon
@@ -50,12 +51,18 @@ function DayPlanChip({
 					/>
 				)}
 				<Icon size={16} className="shrink-0" />
-				<span className="hidden min-w-0 text-left text-sm font-medium md:block">
-					{plan.note && <span className="block truncate">{plan.note}</span>}
-					{targets && (
-						<span className="block text-xs tabular-nums">{targets}</span>
-					)}
-				</span>
+				{plan.note && (
+					<span className="min-w-0 truncate font-medium [flex-shrink:4]">
+						{plan.note}
+					</span>
+				)}
+				{targets && (
+					<span className="min-w-0 truncate">
+						{targets}
+						{effort && ","}
+					</span>
+				)}
+				{effort && <span className="shrink-0">{effort}</span>}
 			</button>
 			{dnd ? (
 				<DragIcon

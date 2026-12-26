@@ -56,7 +56,7 @@ it("displays the targets when there is no note, including zero ascent", () => {
 	);
 	expect(
 		screen.getByRole("button", {
-			name: "Coach suggestion: Effort 2/5 · 45 min · 8.5 km · 0 m+",
+			name: "Coach suggestion: 45 min, 8.5 km, 0 m+, 2/5",
 		}),
 	).toBeInTheDocument();
 });
